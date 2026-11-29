@@ -57,7 +57,7 @@ eps.forEach((ep, k) => {
   if (!hasMath) W(w, 'no math task (number/balance)');
   const last = (ep.steps || [])[ep.steps.length - 1];
   if (!last || last.t !== 'read') E(w, 'last step must be a read (cliffhanger)');
-  if (!arr(ep.quiz, 5, 5)) E(w, 'quiz must have exactly 5 questions');
+  if (!arr(ep.quiz, 5, 7)) E(w, 'quiz must have 5 questions (+ up to 2 higher-level ones)');
   (ep.quiz || []).forEach((q, j) => {
     const wq = `${w}.quiz${j + 1}`; nikudOk(wq + '.q', q.q);
     if (q.tf) { if (JSON.stringify(q.options) !== JSON.stringify(['נָכוֹן', 'לֹא נָכוֹן'])) E(wq, "tf options must be ['נָכוֹן','לֹא נָכוֹן']"); }
