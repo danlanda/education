@@ -5,7 +5,7 @@ import AdminShell from '@/components/admin/AdminShell';
 import { LifelineCard, RedemptionCard, ReplyBox } from '@/components/admin/Cards';
 import { KeeperHead } from '@/components/Art';
 import { KinderLearn } from '@/components/admin/KinderView';
-import LingCard from '@/components/admin/LingCard';
+import LingCard, { TimesCard } from '@/components/admin/LingCard';
 import VideosCard from '@/components/admin/VideosCard';
 import { api, vowelize, fmtTime, type Row } from '@/lib/admin';
 import { LEVELS, DEFAULT_SETTINGS } from '@/lib/game/content.js';
@@ -197,7 +197,7 @@ function Overview({ d, child, settings, setSettings }: { d: Row; child: Row; set
       {(() => { const pend = (VIDEOS as Row[]).filter(v => !v.own && !(settings.videosOk || []).includes(v.id) && !(settings.videosNo || []).includes(v.id)).length;
         return pend && settings.videos !== false ? <a className="a-card" href="?tab=settings" style={{ display: 'block', textDecoration: 'none', color: 'inherit', background: '#fff8e1' }}>🎬 <b>{pend} סרטונים מחכים לאישור שלך</b><div className="a-help">הילד רואה סרטון רק אחרי שאישרת. לחץ כדי לראות ולאשר (בהגדרות).</div></a> : null; })()}
       <JointCard s={s} child={child} settings={settings} setSettings={setSettings} />
-      {child.grade === 0 || child.settings?.mode === 'kinder' ? <KinderLearn s={s} /> : <><LearnCard s={s} settings={settings} child={child} /><LingCard s={s} /></>}
+      {child.grade === 0 || child.settings?.mode === 'kinder' ? <KinderLearn s={s} /> : <><LearnCard s={s} settings={settings} child={child} /><LingCard s={s} /><TimesCard s={s} /></>}
       <div className="a-card"><h2>היום</h2><div className="a-stats">
         <div className="a-stat"><b>{t.pages}/{settings.dailyGoal}</b><span>משימת היום</span></div>
         <div className="a-stat"><b>🎟️ {t.tickets}/{settings.dailyTicketCap}</b><span>כרטיסים היום</span></div>

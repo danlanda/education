@@ -35,3 +35,23 @@ export default function LingCard({ s }: { s: Row }) {
     </div>
   );
 }
+
+/* ✖️ לוח הכפל: טבלה 10×10 – ירוק = יודע (2 פעמים ברצף נכון בניסיון ראשון), צהוב = מתאמן */
+const ORDER = [1, 10, 2, 5, 3, 4, 9, 6, 7, 8];
+const fk = (a: number, b: number) => (a <= b ? `${a}x${b}` : `${b}x${a}`);
+export function TimesCard({ s }: { s: Row }) {
+  const T: Row = s.times; if (!T) return null;
+  const facts: Row = T.facts || {}, cur = ORDER[Math.min(T.at || 0, ORDER.length - 1)];
+  let known = 0; for (let a = 1; a <= 10; a++) for (let b = 1; b <= 10; b++) if ((facts[fk(a, b)]?.streak || 0) >= 2) known++;
+  return (
+    <div className="a-card"><h2>✖️ לוח הכפל</h2>
+      <p className="a-help">מתאמן עכשיו על לוח ה־{cur}. יודע {known} מתוך 100 תרגילים. לוח חדש נפתח כש־8 מתוך 10 התרגילים של הלוח יושבים (סדר: 1, 10, 2, 5, 3, 4, 9, 6, 7, 8). {T.rounds || 0} סבבים עד עכשיו.</p>
+      <div dir="ltr" style={{ display: 'grid', gridTemplateColumns: 'repeat(10,1fr)', gap: 3, maxWidth: 360 }}>
+        {[...Array(100)].map((_, i) => { const a = Math.floor(i / 10) + 1, b = (i % 10) + 1, f = facts[fk(a, b)], k = (f?.streak || 0) >= 2;
+          return <span key={i} title={f ? `${a}×${b}: ${f.ok}/${f.n} נכון` : `${a}×${b}`} style={{ fontSize: 11, fontWeight: 700, textAlign: 'center', padding: '5px 0', borderRadius: 6,
+            background: k ? '#bff0cf' : f?.n ? '#fff1c2' : '#f2f0f7', color: k ? '#11663a' : f?.n ? '#7a5a00' : '#bbb', outline: a === cur || b === cur ? '2px solid #7a4cff' : 'none', outlineOffset: -2 }}>{a * b}</span>; })}
+      </div>
+      <div className="a-help" style={{ marginTop: 6 }}>🟩 יודע · 🟨 מתאמן · ⬜ עוד לא</div>
+    </div>
+  );
+}

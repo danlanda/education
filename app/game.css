@@ -543,7 +543,7 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .pr-goal b{margin-inline-start:12px;font-family:var(--display);font-weight:700;font-size:21px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .pr-goal b .ico{width:28px;height:28px}
 .pr-goal.done{box-shadow:inset 0 2px 0 rgba(255,255,255,.15),0 6px 0 var(--ui-edge),0 0 26px rgba(47,207,111,.45)}
-.stations{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
 .station{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:10px;text-align:right;border-radius:24px;padding:16px 18px 14px;color:var(--ink);
   background:linear-gradient(170deg,var(--parch1),var(--parch2));border:3px solid var(--ink);box-shadow:inset 0 6px 0 var(--sc),0 6px 0 var(--ink),0 16px 30px rgba(0,0,0,.3);transition:transform .12s}
 .station:active{transform:translateY(4px);box-shadow:inset 0 6px 0 var(--sc),0 2px 0 var(--ink)}
@@ -1574,3 +1574,12 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .tk-kind span{font-size:44px;line-height:1}.tk-kind b{font-size:20px}
 .tk-kind.on{border-color:var(--ink);background:#fff3c4;box-shadow:0 5px 0 var(--ink)}
 .qlabel.ling{background:#e1f4ff;color:#0b5f93}
+
+/* ✖️ לוח הכפל */
+.station.st-times{--sc:#ff9f43}
+.st-x{font-size:44px;line-height:1}
+.tdots{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0;color:#7a4cff;font-size:20px;letter-spacing:3px;line-height:1.1}
+.tgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:340px;margin:0 auto 12px}
+.tgrid i{font-style:normal;font-size:11px;font-weight:700;text-align:center;padding:5px 0;border-radius:6px;background:#efe9df;color:#a99}
+.tgrid i.p{background:#fff1c2;color:#7a5a00}.tgrid i.k1{background:#dcf7e4;color:#2b7a4b}.tgrid i.k{background:#bff0cf;color:#11663a}
+.tgrid i.hl{outline:2px solid #7a4cff;outline-offset:-2px}
