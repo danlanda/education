@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server';
    - מקריא רק שורות שבאמת מופיעות בסיפורי המשחק (כדי שאף אחד לא ישתמש במפתח לדברים אחרים).
    - התשובה נשמרת ב־CDN של Vercel: אותה שורה מוקראת רק פעם אחת, וכל השאר מגיעים מהמטמון.
    ספק הקול – לפי משתני הסביבה ב־Vercel (מספיק אחד):
+     GOOGLE_TTS_KEY                         → Google Cloud Text-to-Speech, קול עברי (ברירת מחדל he-IL-Wavenet-B; אפשר לשנות ב־TTS_VOICE)
      OPENAI_API_KEY                         → קול מספר סיפורים חם ומלא הבעה (gpt-4o-mini-tts)
      AZURE_SPEECH_KEY + AZURE_SPEECH_REGION → אבי, קול עברי טבעי של מיקרוסופט (he-IL-AvriNeural)
    GET /api/tts?probe=1 → האם יש קול טבעי מוגדר */
@@ -16,7 +17,7 @@ Language: native Israeli Hebrew. Follow the nikud (vowel marks) exactly for pron
 Pace: unhurried and clear, a little slower than normal conversation, with short natural pauses between sentences.
 Tone: excited at surprises, suspenseful at cliffhangers, gentle at sad moments, playful at jokes. Never robotic or flat.`;
 
-const provider = () => process.env.OPENAI_API_KEY ? 'openai' : process.env.AZURE_SPEECH_KEY && process.env.AZURE_SPEECH_REGION ? 'azure'
+const provider = () => process.env.GOOGLE_TTS_KEY ? 'google' : process.env.OPENAI_API_KEY ? 'openai' : process.env.AZURE_SPEECH_KEY && process.env.AZURE_SPEECH_REGION ? 'azure'
   : process.env.TTS_MOCK === '1' ? 'mock' : null;   // mock – רק לבדיקות אוטומטיות: חצי שנייה של שקט
 const silence = () => { const n = 8000, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o: number, t: string) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
   w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 16000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
@@ -51,6 +52,21 @@ const esc = (s: string) => s.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;
 
 async function speak(text: string): Promise<ArrayBuffer> {
   if (provider() === 'mock') return silence();
+  if (provider() === 'google') {
+    // Google Cloud Text-to-Speech. הטקסט נשלח עם הניקוד (עוזר להגייה). TTS_NIKUD=0 – בלי ניקוד, אם יתברר שזה טוב יותר לקול שנבחר
+    const voice = process.env.TTS_VOICE || 'he-IL-Wavenet-B';
+    const input = process.env.TTS_NIKUD === '0' ? text.replace(/[\u0591-\u05C7]/g, '') : text;
+    const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', {
+      method: 'POST', headers: { 'x-goog-api-key': process.env.GOOGLE_TTS_KEY as string, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ input: { text: input }, voice: { languageCode: 'he-IL', name: voice },
+        audioConfig: { audioEncoding: 'MP3', ...(/Chirp/i.test(voice) ? {} : { speakingRate: Number(process.env.TTS_RATE || 0.9), pitch: 0 }) } }),
+      signal: AbortSignal.timeout(25000),
+    });
+    if (!r.ok) throw new Error('google ' + r.status + ' ' + (await r.text()).slice(0, 200));
+    const j = await r.json();
+    const buf = Buffer.from(j.audioContent, 'base64');
+    return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
+  }
   if (provider() === 'openai') {
     const r = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
