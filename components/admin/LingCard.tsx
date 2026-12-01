@@ -27,6 +27,7 @@ export default function LingCard({ s }: { s: Row }) {
   return (
     <div className="a-card"><h2>🔤 ידע לשוני והבנת הנקרא (כיתה ג)</h2>
       <p className="a-help">לפי תוכנית הלימודים של משרד החינוך: הלשון נלמדת מתוך הטקסט שקוראים. בכל פרק יש 2 שאלות של ידע לשוני על משפטים מהסיפור – פעלים, שמות תואר, מילות זמן, כינויי גוף ועוד. האחוז = תשובה נכונה בניסיון הראשון.</p>
+      {(s.soloWords || 0) > 0 && <div className="a-msg" style={{ background: '#eef7ff' }}>📖 קרא לבד {s.soloPages || 0} עמודים · {(s.soloWords || 0).toLocaleString()} מילים (בלי הקראה; קריאה בתורות נספרת כחצי)</div>}
       {weak.length > 0 && <div className="a-msg" style={{ background: '#fff3c4' }}>💡 כדאי לחזק: {weak.join(', ')}</div>}
       <h3 style={{ fontSize: 15, margin: '12px 0 4px' }}>ידע לשוני</h3>
       {TOPICS.filter(([k], i) => i < 4 || ling[k]).map(([k, t]) => <Bar key={k} label={t} r={ling[k]} />)}
