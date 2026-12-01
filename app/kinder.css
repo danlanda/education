@@ -307,3 +307,35 @@
 
 /* מסכים נמוכים (טלפון): הכפתורים תמיד בתוך המסך */
 @media (max-height:760px){.kd-meet{gap:10px}.kd-meet .kd-word{width:88px;height:88px;font-size:50px}.kd-meet .btn.big{margin-top:0}}
+
+/* ===== 🧠 משחקי חשיבה וחשבון חדשים ===== */
+.kd-add .kd-ask,.kd-bond .kd-ask,.kd-pattern .kd-ask,.kd-odd .kd-ask,.kd-riddle .kd-ask,.kd-shapes .kd-ask,.kd-cmp .kd-ask,.kd-hop .kd-ask,.kd-draw .kd-ask{font-size:54px;border:0;background:none;display:block;margin:0 auto 6px}
+.kd-riddle .kd-ask.big{font-size:96px;position:relative}.kd-riddle .kd-ask small{position:absolute;bottom:4px;inset-inline-end:-6px;font-size:30px}
+.kd-pattern,.kd-odd,.kd-riddle,.kd-shapes,.kd-cmp,.kd-hop,.kd-bond,.kd-draw{display:flex;flex-direction:column;align-items:center;gap:16px}
+.kd-opts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.kd-opts.four{display:grid;grid-template-columns:repeat(2,1fr);max-width:300px}
+.kd-opt{width:110px;height:110px;border:0;border-radius:28px;background:#fff;font-size:64px;box-shadow:0 8px 0 rgba(43,29,85,.22);display:grid;place-items:center;cursor:pointer}
+.kd-opt svg{width:80px;height:80px}
+.kd-opt.right,.kd-num.right{background:#d7ffe2;box-shadow:0 8px 0 #2fcf6f}
+.kd-opt.glow,.kd-num.glow{animation:kdglow 1s ease-in-out infinite}
+.kd-seq{display:flex;gap:4px;flex-wrap:nowrap;justify-content:center;background:#fff;border-radius:22px;padding:10px 12px;box-shadow:0 6px 0 rgba(43,29,85,.15)}
+.kd-seq span{font-size:clamp(28px,9vw,44px);line-height:1.2}.kd-seq .q{color:#a06bff;font-weight:900;font-family:var(--display);animation:kdbreathe 1.2s ease-in-out infinite}
+.kd-frame{display:grid;gap:6px;background:#fff;padding:10px;border-radius:18px;box-shadow:0 6px 0 rgba(43,29,85,.15)}
+.kd-frame.f10{grid-template-columns:repeat(5,52px)}.kd-frame.f5{grid-template-columns:repeat(5,52px)}
+.kd-frame span{height:52px;border-radius:12px;border:3px dashed #d9cff5;display:grid;place-items:center;font-size:32px}
+.kd-frame span.full{border:3px solid #ffc928;background:#fff9e3}
+.kd-o{display:inline-block;transition:transform .5s,opacity .5s}.kd-o.poof{transform:scale(.2) translateY(-40px);opacity:0}
+.kd-num.big{width:130px;height:130px}.kd-num.big b{font-size:72px}
+.kd-line{display:flex;gap:2px;justify-content:center;width:100%;max-width:560px}
+.kd-line span{flex:1;min-width:0;height:74px;border-bottom:5px solid #2b1d55;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:26px;position:relative}
+.kd-line span b{font-family:var(--display);font-size:18px;color:#2b1d55;transform:translateY(26px)}
+.kd-line span.frog{font-size:34px}
+.kd-hop .kd-nums{margin-top:24px}
+.kd-draw canvas{border-radius:22px;background:#fff;box-shadow:0 8px 0 rgba(43,29,85,.2);touch-action:none;max-width:100%}
+.kd-paints{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.kd-paint{width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 0 rgba(43,29,85,.3);font-size:22px;background:#fff}
+.kd-paint.on{transform:scale(1.18);border-color:#2b1d55}
+.kd-prac{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.kd-pbtn{font-size:52px}
+@keyframes kdglow{50%{box-shadow:0 0 0 8px #ffe066,0 8px 0 rgba(43,29,85,.22)}}
+@media (max-height:760px){.kd-opt{width:96px;height:96px;font-size:54px}.kd-frame.f10,.kd-frame.f5{grid-template-columns:repeat(5,44px)}.kd-frame span{height:44px;font-size:26px}}

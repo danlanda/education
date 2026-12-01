@@ -13,6 +13,7 @@ export interface AdminApi {
   child(id: string): Promise<Row>;
   state(id: string): Promise<Row>;
   events(id: string, limit?: number): Promise<Row[]>;
+  drawings(id: string): Promise<Row[]>;
   ledger(id: string): Promise<Row[]>;
   redemptions(childIds: string[], pendingOnly?: boolean): Promise<Row[]>;
   decide(redemptionId: string, approve: boolean): Promise<void>;
@@ -45,6 +46,7 @@ function cloudApi(): AdminApi {
     async child(id) { return must(db.from('children').select('*').eq('id', id).single()); },
     async state(id) { const r = await must(db.from('game_states').select('state,updated_at').eq('child_id', id).maybeSingle()); return { ...(r?.state || {}), _updated: r?.updated_at }; },
     async events(id, limit = 30) { return (await must(db.from('events').select('*').eq('child_id', id).order('created_at', { ascending: false }).limit(limit))) || []; },
+    async drawings(id) { return (await must(db.from('events').select('*').eq('child_id', id).eq('type', 'drawing').order('created_at', { ascending: false }).limit(12))) || []; },
     async ledger(id) { return (await must(db.from('ticket_ledger').select('*').eq('child_id', id).order('created_at', { ascending: false }).limit(200))) || []; },
     async redemptions(ids, pendingOnly = false) {
       if (!ids.length) return [];
@@ -92,6 +94,7 @@ function demoApi(): AdminApi {
     async child(id) { const g = gan(); return id === 'gan' && g ? { ...g.child, id: 'gan', grade: 0 } : { ...d().child, grade: 3, intake: {} }; },
     async state(id) { const g = gan(); return id === 'gan' && g ? g.state || {} : d().state; },
     async events(id) { const g = gan(); return id === 'gan' && g ? [...(g.events || [])].reverse().slice(0, 60) : [...d().events].reverse().slice(0, 30); },
+    async drawings(id) { const g = gan(); const evs = id === 'gan' && g ? g.events || [] : d().events; return [...evs].filter((e: Row) => e.type === 'drawing').reverse().slice(0, 12); },
     async ledger() { return [...d().ledger].reverse(); },
     async redemptions(_ids, pendingOnly) { const r = [...d().redemptions].reverse(); return pendingOnly ? r.filter((x: Row) => x.status === 'pending') : r; },
     async decide(id, approve) { upd(x => { const r = x.redemptions.find((y: Row) => y.id === id); if (r && r.status === 'pending') { r.status = approve ? 'approved' : 'declined'; r.decided_at = now(); if (approve) x.ledger.push({ delta: -r.tickets, reason: 'מימוש', created_at: now() }); } }); },

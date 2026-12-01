@@ -43,10 +43,10 @@ function ChildView({ child }: { child: Row }) {
   useEffect(() => { const t = new URLSearchParams(window.location.search).get('tab'); if (t) setTab(t); }, []);
   const load = useCallback(async () => {
     const a = api(), id = child.id;
-    const [state, events, ledger, reds, letters, lifelines, riddles] = await Promise.all([
-      a.state(id), a.events(id, 40), a.ledger(id), a.redemptions([id]), a.letters(id), a.lifelines([id]), a.riddles(id),
+    const [state, events, ledger, reds, letters, lifelines, riddles, drawings] = await Promise.all([
+      a.state(id), a.events(id, 40), a.ledger(id), a.redemptions([id]), a.letters(id), a.lifelines([id]), a.riddles(id), a.drawings(id).catch(() => []),
     ]);
-    setD({ state, events, ledger, reds, letters, lifelines, riddles, balance: ledger.reduce((s: number, r: Row) => s + r.delta, 0) });
+    setD({ state, events: events.filter((e: Row) => e.type !== 'drawing'), drawings, ledger, reds, letters, lifelines, riddles, balance: ledger.reduce((s: number, r: Row) => s + r.delta, 0) });
   }, [child.id]);
   useEffect(() => { load(); return api().live(load); }, [load]);
 
@@ -197,6 +197,11 @@ function Overview({ d, child, settings, setSettings }: { d: Row; child: Row; set
       {(() => { const pend = (VIDEOS as Row[]).filter(v => !v.own && !(settings.videosOk || []).includes(v.id) && !(settings.videosNo || []).includes(v.id)).length;
         return pend && settings.videos !== false ? <a className="a-card" href="?tab=settings" style={{ display: 'block', textDecoration: 'none', color: 'inherit', background: '#fff8e1' }}>🎬 <b>{pend} סרטונים מחכים לאישור שלך</b><div className="a-help">הילד רואה סרטון רק אחרי שאישרת. לחץ כדי לראות ולאשר (בהגדרות).</div></a> : null; })()}
       <JointCard s={s} child={child} settings={settings} setSettings={setSettings} />
+      {(d.drawings || []).length > 0 && <div className="a-card"><h2>🎨 הציורים של {child.name}</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(140px,1fr))', gap: 10 }}>{(d.drawings as Row[]).map((e, i) => <figure key={i} style={{ margin: 0 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={e.data?.img} alt="" style={{ width: '100%', borderRadius: 12, border: '2px solid #eee', background: '#fff' }} />
+          <figcaption className="a-help">{fmtTime(e.created_at)}</figcaption></figure>)}</div></div>}
       {child.grade === 0 || child.settings?.mode === 'kinder' ? <KinderLearn s={s} /> : <><LearnCard s={s} settings={settings} child={child} /><LingCard s={s} /><TimesCard s={s} /></>}
       <div className="a-card"><h2>היום</h2><div className="a-stats">
         <div className="a-stat"><b>{t.pages}/{settings.dailyGoal}</b><span>משימת היום</span></div>
