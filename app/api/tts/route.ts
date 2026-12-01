@@ -50,11 +50,11 @@ function allowedLines() {
 const clean = (line: string, name: string) => line.replace(/\{name\}/g, name).replace(/[\p{Extended_Pictographic}‍️]/gu, '').replace(/\s+/g, ' ').trim();
 const esc = (s: string) => s.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c] as string));
 
-async function speak(text: string): Promise<ArrayBuffer> {
+async function speak(text: string, voiceOverride = ''): Promise<ArrayBuffer> {
   if (provider() === 'mock') return silence();
   if (provider() === 'google') {
     // Google Cloud Text-to-Speech. הטקסט נשלח עם הניקוד (עוזר להגייה). TTS_NIKUD=0 – בלי ניקוד, אם יתברר שזה טוב יותר לקול שנבחר
-    const voice = process.env.TTS_VOICE || 'he-IL-Wavenet-B';
+    const voice = voiceOverride || process.env.TTS_VOICE || 'he-IL-Wavenet-B';
     const input = process.env.TTS_NIKUD === '0' ? text.replace(/[\u0591-\u05C7]/g, '') : text;
     const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', {
       method: 'POST', headers: { 'x-goog-api-key': process.env.GOOGLE_TTS_KEY as string, 'Content-Type': 'application/json' },
@@ -108,7 +108,9 @@ export async function GET(req: Request) {
   if (!line || (!known && !gameText(line))) return NextResponse.json({ error: 'not a game line' }, { status: 403 });
   if (!known && !rateOk(req)) return NextResponse.json({ error: 'slow down' }, { status: 429 });
   try {
-    const audio = await speak(clean(line, name));
+    // השוואת קולות: ?v=he-IL-… (רק קולות עבריים של Google)
+    const v = (u.searchParams.get('v') || '').match(/^he-IL-[A-Za-z0-9-]{2,40}$/)?.[0] || '';
+    const audio = await speak(clean(line, name), provider() === 'google' ? v : '');
     return new NextResponse(audio, { headers: { 'Content-Type': provider() === 'mock' ? 'audio/wav' : 'audio/mpeg', 'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable' } });
   } catch (e) {
     console.error('tts', e);
