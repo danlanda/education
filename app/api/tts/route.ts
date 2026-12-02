@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server';
    - מקריא רק שורות שבאמת מופיעות בסיפורי המשחק (כדי שאף אחד לא ישתמש במפתח לדברים אחרים).
    - התשובה נשמרת ב־CDN של Vercel: אותה שורה מוקראת רק פעם אחת, וכל השאר מגיעים מהמטמון.
    ספק הקול – לפי משתני הסביבה ב־Vercel (מספיק אחד):
+     ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID → קול משוכפל (ElevenLabs; המודל ב־ELEVENLABS_MODEL, ברירת מחדל eleven_v3)
      GOOGLE_TTS_KEY                         → Google Cloud Text-to-Speech, קול עברי (ברירת מחדל he-IL-Wavenet-B; אפשר לשנות ב־TTS_VOICE)
      OPENAI_API_KEY                         → קול מספר סיפורים חם ומלא הבעה (gpt-4o-mini-tts)
      AZURE_SPEECH_KEY + AZURE_SPEECH_REGION → אבי, קול עברי טבעי של מיקרוסופט (he-IL-AvriNeural)
@@ -17,7 +18,7 @@ Language: native Israeli Hebrew. Follow the nikud (vowel marks) exactly for pron
 Pace: unhurried and clear, a little slower than normal conversation, with short natural pauses between sentences.
 Tone: excited at surprises, suspenseful at cliffhangers, gentle at sad moments, playful at jokes. Never robotic or flat.`;
 
-const provider = () => process.env.GOOGLE_TTS_KEY ? 'google' : process.env.OPENAI_API_KEY ? 'openai' : process.env.AZURE_SPEECH_KEY && process.env.AZURE_SPEECH_REGION ? 'azure'
+const provider = () => process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID ? 'eleven' : process.env.GOOGLE_TTS_KEY ? 'google' : process.env.OPENAI_API_KEY ? 'openai' : process.env.AZURE_SPEECH_KEY && process.env.AZURE_SPEECH_REGION ? 'azure'
   : process.env.TTS_MOCK === '1' ? 'mock' : null;   // mock – רק לבדיקות אוטומטיות: חצי שנייה של שקט
 const silence = () => { const n = 8000, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o: number, t: string) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
   w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 16000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
@@ -52,6 +53,18 @@ const esc = (s: string) => s.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;
 
 async function speak(text: string, voiceOverride = ''): Promise<ArrayBuffer> {
   if (provider() === 'mock') return silence();
+  if (provider() === 'eleven') {
+    // קול משוכפל. ELEVENLABS_NIKUD=0 → שולחים בלי ניקוד (אם יתברר שזה נשמע טוב יותר)
+    const input = process.env.ELEVENLABS_NIKUD === '0' ? text.replace(/[\u0591-\u05C7]/g, '') : text;
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${process.env.ELEVENLABS_VOICE_ID}?output_format=mp3_44100_64`, {
+      method: 'POST', headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY as string, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+      body: JSON.stringify({ text: input, model_id: process.env.ELEVENLABS_MODEL || 'eleven_v3', language_code: 'he',
+        voice_settings: { stability: 0.5, similarity_boost: 0.85, style: 0.2, use_speaker_boost: true, speed: Number(process.env.TTS_RATE || 0.92) } }),
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!r.ok) throw new Error('eleven ' + r.status + ' ' + (await r.text()).slice(0, 200));
+    return r.arrayBuffer();
+  }
   if (provider() === 'google') {
     // Google Cloud Text-to-Speech. הטקסט נשלח עם הניקוד (עוזר להגייה). TTS_NIKUD=0 – בלי ניקוד, אם יתברר שזה טוב יותר לקול שנבחר
     const voice = voiceOverride || process.env.TTS_VOICE || 'he-IL-Wavenet-B';
@@ -97,9 +110,12 @@ function rateOk(req: Request) {
   return a.length <= 240;
 }
 
+/** מזהה קצר של הקול הנוכחי – נכנס לכתובת של כל משפט, כך שהחלפת קול לא משמיעה הקלטות ישנות מהמטמון */
+const voiceVer = () => { const p = provider(); return p === 'eleven' ? 'e' + String(process.env.ELEVENLABS_VOICE_ID).slice(0, 6) : p === 'google' ? 'g' + (process.env.TTS_VOICE || 'B').slice(-2) : p || ''; };
+
 export async function GET(req: Request) {
   const u = new URL(req.url);
-  if (u.searchParams.get('probe')) return NextResponse.json({ ok: !!provider() }, { headers: { 'Cache-Control': 'no-store' } });
+  if (u.searchParams.get('probe')) return NextResponse.json({ ok: !!provider(), ver: voiceVer() }, { headers: { 'Cache-Control': 'no-store' } });
   if (!provider()) return NextResponse.json({ error: 'no voice configured' }, { status: 404 });
   const line = (u.searchParams.get('t') || '').slice(0, 1200);
   const name = (u.searchParams.get('n') || '').replace(/[^֐-׿a-zA-Z ]/g, '').slice(0, 20).trim() || 'שׁוֹמֵר הַזְּמַן';
