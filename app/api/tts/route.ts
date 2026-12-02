@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server';
    - מקריא רק שורות שבאמת מופיעות בסיפורי המשחק (כדי שאף אחד לא ישתמש במפתח לדברים אחרים).
    - התשובה נשמרת ב־CDN של Vercel: אותה שורה מוקראת רק פעם אחת, וכל השאר מגיעים מהמטמון.
    ספק הקול – לפי משתני הסביבה ב־Vercel (מספיק אחד):
-     ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID → קול משוכפל (ElevenLabs; המודל ב־ELEVENLABS_MODEL, ברירת מחדל eleven_v3)
+     ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID → קול משוכפל (ElevenLabs; המודל ב־ELEVENLABS_MODEL, ברירת מחדל eleven_v4 – החדש והחזק ביותר)
      GOOGLE_TTS_KEY                         → Google Cloud Text-to-Speech, קול עברי (ברירת מחדל he-IL-Wavenet-B; אפשר לשנות ב־TTS_VOICE)
      OPENAI_API_KEY                         → קול מספר סיפורים חם ומלא הבעה (gpt-4o-mini-tts)
      AZURE_SPEECH_KEY + AZURE_SPEECH_REGION → אבי, קול עברי טבעי של מיקרוסופט (he-IL-AvriNeural)
@@ -55,11 +55,14 @@ async function speak(text: string, voiceOverride = ''): Promise<ArrayBuffer> {
   if (provider() === 'mock') return silence();
   if (provider() === 'eleven') {
     // קול משוכפל. ELEVENLABS_NIKUD=0 → שולחים בלי ניקוד (אם יתברר שזה נשמע טוב יותר)
+    const model = process.env.ELEVENLABS_MODEL || 'eleven_v4';
     const input = process.env.ELEVENLABS_NIKUD === '0' ? text.replace(/[\u0591-\u05C7]/g, '') : text;
     const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${process.env.ELEVENLABS_VOICE_ID}?output_format=mp3_44100_64`, {
       method: 'POST', headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY as string, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-      body: JSON.stringify({ text: input, model_id: process.env.ELEVENLABS_MODEL || 'eleven_v3', language_code: 'he',
-        voice_settings: { stability: 0.5, similarity_boost: 0.85, style: 0.2, use_speaker_boost: true, speed: Number(process.env.TTS_RATE || 0.92) } }),
+      body: JSON.stringify({ text: input, model_id: model, language_code: 'he',
+        // v3/v4: אין speed ואין speaker_boost (רק במודלים הישנים). similarity גבוה = הכי קרוב לקול המשוכפל
+        voice_settings: /eleven_v[34]/.test(model) ? { stability: 0.5, similarity_boost: 0.95 }
+          : { stability: 0.5, similarity_boost: 0.95, style: 0.1, use_speaker_boost: true, speed: Number(process.env.TTS_RATE || 0.92) } }),
       signal: AbortSignal.timeout(30000),
     });
     if (!r.ok) throw new Error('eleven ' + r.status + ' ' + (await r.text()).slice(0, 200));
@@ -111,7 +114,7 @@ function rateOk(req: Request) {
 }
 
 /** מזהה קצר של הקול הנוכחי – נכנס לכתובת של כל משפט, כך שהחלפת קול לא משמיעה הקלטות ישנות מהמטמון */
-const voiceVer = () => { const p = provider(); return p === 'eleven' ? 'e' + String(process.env.ELEVENLABS_VOICE_ID).slice(0, 6) : p === 'google' ? 'g' + (process.env.TTS_VOICE || 'B').slice(-2) : p || ''; };
+const voiceVer = () => { const p = provider(); return p === 'eleven' ? 'e' + String(process.env.ELEVENLABS_VOICE_ID).slice(0, 6) + (process.env.ELEVENLABS_MODEL || 'v4').slice(-2) : p === 'google' ? 'g' + (process.env.TTS_VOICE || 'B').slice(-2) : p || ''; };
 
 export async function GET(req: Request) {
   const u = new URL(req.url);
