@@ -1603,19 +1603,3 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 @media (max-width:520px){#tts .lbl,#tog .lbl{display:none}#tts,#tog{flex:0 0 auto!important;padding-inline:14px}#tts small.cost{display:none}}
 @media (max-height:760px){.tickets-panel .tk-big{transform:scale(.75);margin:-14px auto -10px}.tickets-panel>.story{font-size:19px!important;margin:4px 0}}
 
-/* 🕎 אתגר חנוכה – לוח הכפל */
-.station.st-times.hanuka{--sc:#4f7cff}
-.hanukkiah{display:inline-flex;align-items:flex-end;gap:6px;padding:12px 10px 6px;margin:6px auto 2px;border-bottom:4px solid #c9a227;border-radius:0 0 10px 10px}
-.hanukkiah .cdl{position:relative;display:inline-block;width:10px;height:26px;border-radius:3px;background:linear-gradient(#f4ecd8,#d9c9a3);box-shadow:inset -2px 0 0 rgba(0,0,0,.08)}
-.hanukkiah .cdl.shamash{height:36px;margin:0 4px}
-.hanukkiah .cdl b{position:absolute;left:50%;top:-14px;width:10px;height:14px;margin-left:-5px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff6b0 0 30%,#ffb52e 55%,#ff6a00 80%);opacity:0;transform:scale(.4);transition:.3s}
-.hanukkiah .cdl.on b{opacity:1;transform:scale(1);animation:flick 1.6s ease-in-out infinite alternate}
-.hanukkiah .cdl.now:not(.on){outline:2px dashed #ffb52e;outline-offset:3px}
-.hanukkiah.sm{gap:4px;padding:10px 6px 4px;border-bottom-width:3px;margin:4px 0 0}
-.hanukkiah.sm .cdl{width:7px;height:16px}.hanukkiah.sm .cdl.shamash{height:22px;margin:0 2px}
-.hanukkiah.sm .cdl b{width:7px;height:10px;margin-left:-3.5px;top:-10px}
-@keyframes flick{from{transform:scale(1) rotate(-3deg)}to{transform:scale(1.08,.94) rotate(3deg)}}
-.testline{display:inline-block;font-weight:700;color:#ff9f43;margin-top:2px}
-.plan-res{text-align:center;margin-bottom:8px}.plan-res .hanukkiah{display:flex;width:max-content}
-.quest.hanuka .qb{display:flex;flex-direction:column;align-items:flex-start}
-@media (prefers-reduced-motion:reduce){.hanukkiah .cdl.on b{animation:none}}
