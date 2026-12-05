@@ -208,12 +208,12 @@ function Overview({ d, child, settings, setSettings }: { d: Row; child: Row; set
         <div className="a-stat"><b>🎟️ {t.tickets}/{settings.dailyTicketCap}</b><span>כרטיסים היום</span></div>
         <div className="a-stat"><b>📞 {t.lifelines || 0}/{settings.lifelinesPerDay}</b><span>גלגלי הצלה</span></div>
         <div className="a-stat"><b>🔥 {s.streak?.count || 0}</b><span>ימים ברצף</span></div>
-        <div className="a-stat"><b>📖 {t.pages}/{settings.pagesPerDay + bonus}</b><span>דפים חדשים היום</span></div>
+        <div className="a-stat"><b>📖 {settings.noDailyLimit ? t.pages : `${t.pages}/${settings.pagesPerDay + bonus}`}</b><span>{settings.noDailyLimit ? 'דפים היום (ללא הגבלה)' : 'דפים חדשים היום'}</span></div>
       </div>
-      <div className="a-row" style={{ marginTop: 12 }}>
+      {!settings.noDailyLimit && <div className="a-row" style={{ marginTop: 12 }}>
         <span className="a-grow a-help">כל יום נפתחים {settings.pagesPerDay} דפים חדשים, ואז הוא מקבל &quot;נגמרו הדפים של היום – מחר נפתח דף חדש&quot;. רוצה לפנק?</span>
         <button className="a-btn gold" disabled={busy} onClick={openPage}>📖 פתח לו עוד דף היום</button>
-      </div></div>
+      </div>}</div>
       <div className="a-card"><h2>בסך הכול</h2><div className="a-stats">
         <div className="a-stat"><b>{(s.done || []).length}</b><span>דפים שהציל</span></div>
         <div className="a-stat"><b>{acc}%</b><span>הצלחה בניסיון ראשון<br />(יעד 70%–85%)</span></div>
@@ -364,7 +364,12 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
         <div><label className="a-label">כמה זמן לחכות לתשובה שלך (דקות)</label><input className="a-input" type="number" min={1} max={15} value={Math.round(s.lifelineTimeoutSec / 60 * 10) / 10} onChange={e => setS({ ...s, lifelineTimeoutSec: Math.round(+e.target.value * 60) })} /></div>
       </div>
       <div className="a-card"><h2>🎮 המשחק</h2>
-        {num('pagesPerDay', 'כמה דפים חדשים נפתחים כל יום', 'כשהם נגמרים – "מחר נפתח דף חדש". כך נשאר לו טעם של עוד', 1, 10)}
+        <label className="a-label">מגבלת דפים יומית</label>
+        <div className="a-chips">
+          <button className={'a-chip' + (!s.noDailyLimit ? ' on' : '')} onClick={() => setS({ ...s, noDailyLimit: false })}>עם מגבלה</button>
+          <button className={'a-chip' + (s.noDailyLimit ? ' on' : '')} onClick={() => setS({ ...s, noDailyLimit: true })}>ללא הגבלה</button>
+        </div>
+        {!s.noDailyLimit && num('pagesPerDay', 'כמה דפים חדשים נפתחים כל יום', 'כשהם נגמרים – "מחר נפתח דף חדש". כך נשאר לו טעם של עוד', 1, 10)}
         {num('sessionMin', 'אחרי כמה דקות להציע הפסקה', undefined, 3, 60)}
         <label className="a-label">סדר הגיבורים במפה</label>
         <div className="a-chips">
