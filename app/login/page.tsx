@@ -35,7 +35,8 @@ export default function Login() {
       } else if (mode === 'in') {
         const { error } = await sb().auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.replace('/');
+        const next = new URLSearchParams(window.location.search).get('next') || '';
+        router.replace(/^\/(play|admin)(\/[\w-]*)?$/.test(next) ? next : '/');
       } else {
         const { data, error } = await sb().auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
         if (error) throw error;

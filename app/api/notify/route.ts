@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import * as webpush from 'web-push';
 import { sbServer, sbAdmin, serverConfigured } from '@/lib/supabase/server';
+import { sendToKid } from '@/lib/push-server';
 
 /* שולח התראה לטלפונים של ההורים במשפחה */
 type Msg = { title: string; body: string; url: string; urgent?: boolean };
@@ -22,6 +23,21 @@ function message(kind: string, name: string, childId: string, d: Record<string, 
   }
 }
 
+/* הודעות לטלפון של הילד – כשההורה עונה, שולח חידה או מאשר */
+function kidMessage(kind: string, helper: string, d: Record<string, unknown>): Msg | null {
+  const url = '/play/' + String(d.childId || '');
+  const f = /אִמָּא|סַבְתָּא|אמא|סבתא/.test(helper);   // אמא/סבתא – בלשון נקבה
+  const ana = f ? 'עָנְתָה' : 'עָנָה', shalach = f ? 'שָׁלְחָה' : 'שָׁלַח';
+  switch (kind) {
+    case 'kid-lifeline': return { title: `📞 ${helper} ${ana} לְךָ!`, body: 'הַתְּשׁוּבָה מְחַכָּה בַּמִּשְׂחָק', url, urgent: true };
+    case 'kid-letter': return { title: `✉️ ${helper} ${ana} לַמִּכְתָּב שֶׁלְּךָ`, body: 'הִכָּנֵס לִקְרֹא אוֹתוֹ', url };
+    case 'kid-riddle': return { title: `🧩 חִידָה חֲדָשָׁה מִ${helper}!`, body: 'מִי שֶׁפּוֹתֵר מְקַבֵּל פְּרָס 🎟️', url };
+    case 'kid-tickets': return { title: `🎁 ${helper} ${shalach} לְךָ ${d.n || ''} כַּרְטִיסִים!`, body: String(d.reason || 'כׇּל הַכָּבוֹד!'), url };
+    case 'kid-test': return { title: '🔔 הַהַתְרָאוֹת עוֹבְדוֹת!', body: 'מֵעַכְשָׁו יוּבַל יְסַפֵּר לְךָ כְּשֶׁיֵּשׁ מַשֶּׁהוּ חָדָשׁ', url };
+    default: return null;
+  }
+}
+
 export async function POST(req: Request) {
   if (!serverConfigured || !process.env.VAPID_PRIVATE_KEY || !process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return NextResponse.json({ ok: false, reason: 'push not configured' });
@@ -30,6 +46,16 @@ export async function POST(req: Request) {
   const { data: u } = await db.auth.getUser();
   if (!u.user) return NextResponse.json({ error: 'not signed in' }, { status: 401 });
   const { childId, kind, data = {} } = await req.json().catch(() => ({}));
+
+  if (String(kind).startsWith('kid-')) {
+    const { data: child } = await db.from('children').select('id,settings').eq('id', childId || '').maybeSingle();
+    if (!child) return NextResponse.json({ error: 'not allowed' }, { status: 403 });
+    const helper = String(child.settings?.helperName || 'אַבָּא');
+    const m = kidMessage(String(kind), helper, { ...data, childId: child.id });
+    if (!m) return NextResponse.json({ error: 'unknown kind' }, { status: 400 });
+    const sent = await sendToKid(sbAdmin(), child.id, { ...m, tag: String(kind) });
+    return NextResponse.json({ ok: true, sent });
+  }
 
   let familyId: string, msg: Msg | null;
   if (kind === 'test') {

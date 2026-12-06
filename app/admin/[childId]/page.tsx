@@ -47,7 +47,7 @@ function ChildView({ child }: { child: Row }) {
     const [state, events, ledger, reds, letters, lifelines, riddles, drawings] = await Promise.all([
       a.state(id), a.events(id, 40), a.ledger(id), a.redemptions([id]), a.letters(id), a.lifelines([id]), a.riddles(id), a.drawings(id).catch(() => []),
     ]);
-    setD({ state, events: events.filter((e: Row) => e.type !== 'drawing'), drawings, ledger, reds, letters, lifelines, riddles, balance: ledger.reduce((s: number, r: Row) => s + r.delta, 0) });
+    setD({ state, events: events.filter((e: Row) => e.type !== 'drawing' && e.type !== 'push_sub' && e.type !== 'push_remind'), drawings, ledger, reds, letters, lifelines, riddles, balance: ledger.reduce((s: number, r: Row) => s + r.delta, 0) });
   }, [child.id]);
   useEffect(() => { load(); return api().live(load); }, [load]);
 
@@ -432,6 +432,12 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
         </div>
         {!s.noDailyLimit && num('pagesPerDay', 'כמה דפים חדשים נפתחים כל יום', 'כשהם נגמרים – "מחר נפתח דף חדש". כך נשאר לו טעם של עוד', 1, 10)}
         {num('sessionMin', 'אחרי כמה דקות להציע הפסקה', undefined, 3, 60)}
+        <label className="a-label">🔔 תזכורת יומית לטלפון שלו (בערך ב־16:30, רק אם עוד לא שיחק)</label>
+        <div className="a-chips">
+          <button className={'a-chip' + (s.remind !== false ? ' on' : '')} onClick={() => setS({ ...s, remind: true })}>פועלת</button>
+          <button className={'a-chip' + (s.remind === false ? ' on' : '')} onClick={() => setS({ ...s, remind: false })}>כבויה</button>
+        </div>
+        <p className="a-help">כדי שיקבל תזכורות: פתח את אזור ההורים מהמכשיר שלו, ובכרטיס &quot;📱 המכשיר הזה&quot; בחר שהוא שלו והפעל התראות.</p>
         <label className="a-label">סדר הגיבורים במפה</label>
         <div className="a-chips">
           <button className={'a-chip' + (s.heroOrder !== 'ordered' ? ' on' : '')} onClick={() => setS({ ...s, heroOrder: 'free' })}>בחירה חופשית</button>

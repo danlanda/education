@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { sbServer, serverConfigured } from '@/lib/supabase/server';
+import { sbServer, sbAdmin, serverConfigured } from '@/lib/supabase/server';
 
 /* שומר את הטלפון של ההורה כדי לשלוח אליו התראות */
 export async function POST(req: Request) {
@@ -16,5 +16,7 @@ export async function POST(req: Request) {
     { onConflict: 'endpoint' },
   );
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  // אם המכשיר היה רשום קודם כמכשיר של ילד – עכשיו הוא של ההורה
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) await sbAdmin().from('events').delete().eq('type', 'push_sub').eq('data->>endpoint', sub.endpoint);
   return NextResponse.json({ ok: true });
 }

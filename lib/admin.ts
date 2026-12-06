@@ -31,6 +31,11 @@ export interface AdminApi {
   signOut(): Promise<void>;
 }
 
+/** התראה לטלפון של הילד (אם הוא נרשם לתזכורות). לא מחכים ולא נכשלים בגללה */
+const kidPing = (childId: string | undefined, kind: string, data: Record<string, unknown> = {}) => {
+  if (!childId || typeof fetch === 'undefined') return;
+  fetch('/api/notify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ childId, kind, data }) }).catch(() => {});
+};
 const must = async (q: PromiseLike<{ data: any; error: any }>): Promise<any> => { const { data, error } = await q; if (error) throw error; return data; };
 
 function cloudApi(): AdminApi {
@@ -56,19 +61,19 @@ function cloudApi(): AdminApi {
       return (await must(q)) || [];
     },
     async decide(rid, approve) { await must(db.rpc('decide_redemption', { p_id: rid, p_approve: approve })); },
-    async grant(childId, n, reason) { await must(db.from('ticket_ledger').insert({ child_id: childId, delta: n, reason })); },
+    async grant(childId, n, reason) { await must(db.from('ticket_ledger').insert({ child_id: childId, delta: n, reason })); if (n > 0 && !/^↩️/.test(reason || '')) kidPing(childId, 'kid-tickets', { n, reason }); },
     async markLedger(rowId, reason) { await must(db.from('ticket_ledger').update({ reason }).eq('id', rowId)); },
     async letters(id) { return (await must(db.from('letters').select('*').eq('child_id', id).order('created_at', { ascending: false }).limit(100))) || []; },
-    async reply(letterId, text, nikud) { await must(db.from('letters').update({ reply: text, reply_nikud: nikud, replied_at: new Date().toISOString(), reply_seen: false }).eq('id', letterId)); },
+    async reply(letterId, text, nikud) { const r = await must(db.from('letters').update({ reply: text, reply_nikud: nikud, replied_at: new Date().toISOString(), reply_seen: false }).eq('id', letterId).select('child_id')); kidPing(r?.[0]?.child_id, 'kid-letter'); },
     async lifelines(ids, openOnly = false) {
       if (!ids.length) return [];
       let q = db.from('lifelines').select('*').in('child_id', ids).order('created_at', { ascending: false }).limit(50);
       if (openOnly) q = q.eq('status', 'open');
       return (await must(q)) || [];
     },
-    async answerLifeline(id, text, nikud) { await must(db.from('lifelines').update({ answer: text, answer_nikud: nikud, status: 'answered', answered_at: new Date().toISOString() }).eq('id', id)); },
+    async answerLifeline(id, text, nikud) { const r = await must(db.from('lifelines').update({ answer: text, answer_nikud: nikud, status: 'answered', answered_at: new Date().toISOString() }).eq('id', id).select('child_id')); kidPing(r?.[0]?.child_id, 'kid-lifeline'); },
     async riddles(id) { return (await must(db.from('riddles').select('*').eq('child_id', id).order('created_at', { ascending: false }))) || []; },
-    async addRiddle(childId, r) { await must(db.from('riddles').insert({ child_id: childId, ...r })); },
+    async addRiddle(childId, r) { await must(db.from('riddles').insert({ child_id: childId, ...r })); kidPing(childId, 'kid-riddle'); },
     async archiveRiddle(id) { await must(db.from('riddles').update({ status: 'archived' }).eq('id', id)); },
     async saveSettings(childId, settings) { await must(db.from('children').update({ settings }).eq('id', childId)); },
     live(onChange) {

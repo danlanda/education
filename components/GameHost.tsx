@@ -14,17 +14,30 @@ export default function GameHost({ childId }: { childId: string }) {
     if (!ref.current) return;
     const el = ref.current;
     let game: { destroy: () => void } | null = null;
-    try { localStorage.setItem('kidMode', childId); } catch {}
+    try {
+      localStorage.setItem('kidMode', childId);
+      // נפתח מהאייקון של הילד במסך הבית → המכשיר הזה של הילד
+      if (new URLSearchParams(window.location.search).get('app')) localStorage.setItem('deviceRole', 'kid');
+    } catch {}
     const ganDemo = childId === 'gan';   // הדגמה של גן חובה
     setDemoKey(ganDemo ? 'keepers-gan' : 'keepers-demo');
-    const store = DEMO || childId === 'demo' || ganDemo ? demoStore() : supabaseStore(sb(), childId);
+    const cloud = !(DEMO || childId === 'demo' || ganDemo);
+    const store = cloud ? supabaseStore(sb(), childId) : demoStore();
     const opts = {
       onExit: () => { try { sessionStorage.setItem('adminUnlocked', '1'); } catch {} router.push('/admin'); },   // אחרי קוד נכון
       onLocked: () => { try { sessionStorage.removeItem('adminUnlocked'); } catch {} router.push('/admin'); },   // לאזור ההורים דרך מסך הקוד (וגם "שכחתי את הקוד")
     };
     // ילד בגן חובה (grade 0) – אותו משחק במצב גן: הסיפור מוקרא, והמשימות הן אותיות וחשבון ראשון
-    game = createGame(el, store, opts);
-    return () => { if (game) game.destroy(); };
+    let dead = false;
+    (async () => {
+      // באייפון, אפליקציה במסך הבית לא תמיד מכירה את ההתחברות מספארי → מתחברים פעם אחת וחוזרים לכאן
+      if (cloud) {
+        const { data } = await sb().auth.getSession();
+        if (!data.session) { router.replace('/login?next=' + encodeURIComponent('/play/' + childId)); return; }
+      }
+      if (!dead) game = createGame(el, store, opts);
+    })();
+    return () => { dead = true; if (game) game.destroy(); };
   }, [childId, router]);
   return <div ref={ref} />;
 }
