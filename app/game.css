@@ -782,13 +782,21 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .only-small{display:none!important}
 @media (max-width:420px){
   .only-small{display:flex!important}
-  #exitBtn{display:none}
-  #topbar{gap:4px}
+  #topbar{gap:3px}
   .res{min-width:50px;height:32px;font-size:16px;padding:0 6px;padding-inline-start:19px;margin-inline-start:10px}
   .res .ico{width:30px;height:30px;margin-top:-15px;inset-inline-start:-12px}
   .iconbtn{width:36px;height:36px}
   .iconbtn .ico{width:22px;height:22px}
   .pav{width:40px;height:40px;border-radius:12px}
+}
+/* הגלגל של אזור ההורים תמיד נראה למעלה – גם בטלפון קטן. מפנים מקום: שם השחקן מוסתר בטלפונים צרים */
+@media (max-width:380px){
+  #topbar .pinfo{display:none}
+  #topbar .player{margin-inline-end:5px}
+  .iconbtn{width:30px;height:30px}
+  .iconbtn .ico{width:19px;height:19px}
+  .res{min-width:40px;padding:0 4px;padding-inline-start:15px;margin-inline-start:13px;font-size:14px}
+  .res .ico{width:26px;height:26px;margin-top:-13px;inset-inline-start:-11px}
 }
 
 /* ---------- טלפונים: סרגל פעולה בשתי שורות, מסכים נמוכים ---------- */
