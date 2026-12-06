@@ -13,6 +13,7 @@ import { ITEMS as SHOP } from '@/lib/game/avatar.js';
 import { JOINT, JOINT_CATS } from '@/lib/game/joint.js';
 import { READ_LEVELS, CHALLENGES } from '@/lib/game/learner.js';
 import { VIDEOS } from '@/lib/game/videos.js';
+import { rewardsOf, isOwed, prizeTitle } from '@/lib/game/rewards.js';
 
 const NIKUD = /[֑-ׇ]/g;
 const plain = (s: string) => String(s || '').replace(NIKUD, '');
@@ -53,7 +54,7 @@ function ChildView({ child }: { child: Row }) {
   if (!d) return <div className="a-card">טוען…</div>;
   const s = d.state || {};
   const badge: Record<string, number> = {
-    rewards: d.reds.filter((r: Row) => r.status === 'pending').length,
+    rewards: d.reds.filter((r: Row) => r.status === 'pending').length + d.ledger.filter((r: Row) => isOwed(r.reason)).length,
     letters: d.letters.filter((l: Row) => !l.reply).length,
     lifeline: d.lifelines.filter((l: Row) => l.status === 'open').length,
   };
@@ -66,7 +67,7 @@ function ChildView({ child }: { child: Row }) {
           {t.t}{badge[t.id] ? <span className="a-badge">{badge[t.id]}</span> : null}
         </button>))}</div>
       {tab === 'overview' && <Overview d={d} child={child} settings={settings} setSettings={setSettings} />}
-      {tab === 'rewards' && <Rewards d={d} child={child} settings={settings} reload={load} />}
+      {tab === 'rewards' && <Rewards d={d} child={child} settings={settings} setSettings={setSettings} reload={load} />}
       {tab === 'letters' && <Letters d={d} reload={load} />}
       {tab === 'lifeline' && <Lifelines d={d} reload={load} />}
       {tab === 'riddles' && <Riddles d={d} child={child} reload={load} />}
@@ -250,7 +251,65 @@ function Overview({ d, child, settings, setSettings }: { d: Row; child: Row; set
   );
 }
 
-function Rewards({ d, child, settings, reload }: { d: Row; child: Row; settings: Row; reload: () => void }) {
+/* 🧾 מה אני חייב: כל פרס שהילד קנה (🎁 / ⚽) עד שמסמנים "נתתי" */
+function OwedCard({ d, child, reload }: { d: Row; child: Row; reload: () => void }) {
+  const owed = d.ledger.filter((r: Row) => isOwed(r.reason));
+  const [busy, setBusy] = useState('');
+  const day = () => new Date().toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit' });
+  const given = async (r: Row) => { setBusy(String(r.id)); await api().markLedger(r.id, `${r.reason} · ✅ ניתן ${day()}`); setBusy(''); reload(); };
+  const refund = async (r: Row) => {
+    if (!confirm(`לבטל את "${prizeTitle(r.reason)}" ולהחזיר ל${child.name} ${-r.delta} כרטיסים?`)) return;
+    setBusy(String(r.id)); await api().markLedger(r.id, `${r.reason} · ↩️ בוטל`); await api().grant(child.id, -r.delta, `↩️ החזר: ${prizeTitle(r.reason)}`); setBusy(''); reload();
+  };
+  return (
+    <div className={'a-card' + (owed.length ? ' a-urgent' : '')}><h2>🧾 מה אני חייב ל{child.name}</h2>
+      {owed.length ? <div className="a-list">{owed.map((r: Row) => (
+        <div key={r.id} className="a-row" style={{ alignItems: 'center', borderBottom: '1px solid #eee', padding: '8px 0' }}>
+          <span className="a-grow"><b>{prizeTitle(r.reason)}</b><br /><span className="a-help">{-r.delta} כרטיסים · {fmtTime(r.created_at)}</span></span>
+          <button className="a-btn green" disabled={busy === String(r.id)} onClick={() => given(r)}>✅ נתתי</button>
+          <button className="a-btn" disabled={busy === String(r.id)} onClick={() => refund(r)}>↩️ ביטול</button>
+        </div>))}</div>
+        : <div className="a-help">אין חובות פתוחים 🙂 כשהוא קונה פרס – הוא יופיע כאן עד שתסמן &quot;נתתי&quot;.</div>}
+    </div>
+  );
+}
+
+/* 🎁 חנות הפרסים: ההורה מוסיף, מוחק וקובע מחיר בכרטיסים */
+function PrizeShopEditor({ child, settings, setSettings }: { child: Row; settings: Row; setSettings: (s: Row) => void }) {
+  const [list, setList] = useState<Row[]>(() => rewardsOf(child, settings).map((r: Row) => ({ ...r })));
+  const [msg, setMsg] = useState('');
+  const upd = (i: number, k: string, v: string | number) => setList(l => l.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  const save = async () => {
+    setMsg('שומר…');
+    const clean = await Promise.all(list.filter(r => String(r.title || '').trim() && +r.price > 0).map(async (r, i) => {
+      const t = String(r.title).trim(), plainT = t.replace(/[\u0591-\u05C7]/g, '');
+      // ניקוד אוטומטי לשם (הילד קורא עם ניקוד) – רק אם ההורה כתב בלי ניקוד
+      const title = t === plainT ? await vowelize(t) : t;
+      return { id: r.id || 'r' + Date.now().toString(36) + i, e: r.e || '🎁', title, price: Math.max(1, Math.round(+r.price)) };
+    }));
+    const n = { ...settings, rewards: clean };
+    await api().saveSettings(child.id, n); setSettings(n); setList(clean); setMsg('נשמר ✔ (מופיע לו במשחק תוך חצי דקה)'); setTimeout(() => setMsg(''), 3000);
+  };
+  return (
+    <div className="a-card"><h2>🎁 חנות הפרסים של {child.name}</h2>
+      <p className="a-help">מה אפשר לקנות בכרטיסים (חוץ ממסך וקלפי כדורגל). כרטיסים ביום: עד {settings.dailyTicketCap}. מחיר גבוה = יעד לחסוך אליו.</p>
+      {list.map((r, i) => (
+        <div key={i} className="a-row" style={{ gap: 6, marginTop: 8, alignItems: 'center', flexWrap: 'wrap', borderBottom: '1px solid #eee', paddingBottom: 8 }}>
+          <input className="a-input" style={{ width: 56, flex: '0 0 56px', textAlign: 'center', fontSize: 22 }} value={r.e || ''} onChange={e => upd(i, 'e', e.target.value)} aria-label="אימוג'י" />
+          <input className="a-input" style={{ flex: '1 1 160px', minWidth: 0 }} value={r.title || ''} onChange={e => upd(i, 'title', e.target.value)} placeholder="שם הפרס" />
+          <input className="a-input" type="number" min={1} max={500} style={{ width: 76 }} value={r.price || ''} onChange={e => upd(i, 'price', +e.target.value)} aria-label="מחיר" />
+          <span className="a-help">🎟️</span>
+          <button className="a-btn" onClick={() => setList(l => l.filter((_, j) => j !== i))} aria-label="מחיקה">🗑️</button>
+        </div>))}
+      <div className="a-row" style={{ marginTop: 10 }}>
+        <button className="a-btn" onClick={() => setList(l => [...l, { e: '🎁', title: '', price: 10 }])}>➕ פרס חדש</button>
+        <button className="a-btn green" onClick={save}>💾 שמירה</button><span className="a-help">{msg}</span>
+      </div>
+    </div>
+  );
+}
+
+function Rewards({ d, child, settings, setSettings, reload }: { d: Row; child: Row; settings: Row; setSettings: (s: Row) => void; reload: () => void }) {
   const pending = d.reds.filter((r: Row) => r.status === 'pending');
   const [reason, setReason] = useState('בונוס מאבא');
   const grant = async (n: number) => { await api().grant(child.id, n, reason || 'בונוס'); reload(); };
@@ -258,10 +317,12 @@ function Rewards({ d, child, settings, reload }: { d: Row; child: Row; settings:
     <>
       <div className="a-card" style={{ textAlign: 'center' }}><div style={{ fontSize: 44, fontWeight: 800 }}>🎟️ {d.balance}</div>
         <div className="a-help">= {d.balance * settings.ticketMinutes} דקות מסך · כל כרטיס = {settings.ticketMinutes} דקות (אפשר לשנות בהגדרות)</div></div>
+      <OwedCard d={d} child={child} reload={reload} />
       {pending.length > 0 && <div className="a-card a-urgent"><h2>ממתין לאישור שלך</h2><div className="a-list">{pending.map((r: Row) => <RedemptionCard key={r.id} row={r} onDone={reload} />)}</div></div>}
       <div className="a-card"><h2>לתת כרטיס בונוס</h2>
         <input className="a-input" value={reason} onChange={e => setReason(e.target.value)} placeholder="על מה?" />
         <div className="a-row" style={{ marginTop: 8 }}><button className="a-btn green" onClick={() => grant(1)}>+1 🎟️</button><button className="a-btn green" onClick={() => grant(2)}>+2 🎟️</button></div></div>
+      <PrizeShopEditor child={child} settings={settings} setSettings={setSettings} />
       <div className="a-card"><h2>היסטוריה</h2><div className="a-ledger">
         {d.ledger.map((r: Row, i: number) => <div key={i}><span>{r.reason}</span><span><span className={r.delta > 0 ? 'a-plus' : 'a-minus'}>{r.delta > 0 ? '+' : ''}{r.delta}</span> <span className="a-help">{fmtTime(r.created_at)}</span></span></div>)}
         {!d.ledger.length && <div className="a-help">עוד אין כרטיסים</div>}</div></div>

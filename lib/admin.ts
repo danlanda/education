@@ -18,6 +18,7 @@ export interface AdminApi {
   redemptions(childIds: string[], pendingOnly?: boolean): Promise<Row[]>;
   decide(redemptionId: string, approve: boolean): Promise<void>;
   grant(childId: string, n: number, reason: string): Promise<void>;
+  markLedger(rowId: string | number, reason: string): Promise<void>;
   letters(id: string): Promise<Row[]>;
   reply(letterId: string, text: string, nikud: string): Promise<void>;
   lifelines(childIds: string[], openOnly?: boolean): Promise<Row[]>;
@@ -56,6 +57,7 @@ function cloudApi(): AdminApi {
     },
     async decide(rid, approve) { await must(db.rpc('decide_redemption', { p_id: rid, p_approve: approve })); },
     async grant(childId, n, reason) { await must(db.from('ticket_ledger').insert({ child_id: childId, delta: n, reason })); },
+    async markLedger(rowId, reason) { await must(db.from('ticket_ledger').update({ reason }).eq('id', rowId)); },
     async letters(id) { return (await must(db.from('letters').select('*').eq('child_id', id).order('created_at', { ascending: false }).limit(100))) || []; },
     async reply(letterId, text, nikud) { await must(db.from('letters').update({ reply: text, reply_nikud: nikud, replied_at: new Date().toISOString(), reply_seen: false }).eq('id', letterId)); },
     async lifelines(ids, openOnly = false) {
@@ -98,7 +100,8 @@ function demoApi(): AdminApi {
     async ledger() { return [...d().ledger].reverse(); },
     async redemptions(_ids, pendingOnly) { const r = [...d().redemptions].reverse(); return pendingOnly ? r.filter((x: Row) => x.status === 'pending') : r; },
     async decide(id, approve) { upd(x => { const r = x.redemptions.find((y: Row) => y.id === id); if (r && r.status === 'pending') { r.status = approve ? 'approved' : 'declined'; r.decided_at = now(); if (approve) x.ledger.push({ delta: -r.tickets, reason: 'מימוש', created_at: now() }); } }); },
-    async grant(_c, n, reason) { upd(x => x.ledger.push({ delta: n, reason, created_at: now() })); },
+    async grant(_c, n, reason) { upd(x => x.ledger.push({ id: Math.random().toString(36).slice(2), delta: n, reason, created_at: now() })); },
+    async markLedger(rowId, reason) { upd(x => { const r = x.ledger.find((y: Row) => y.id === rowId); if (r) r.reason = reason; }); },
     async letters() { return [...d().letters].reverse(); },
     async reply(id, text, nikud) { upd(x => { const l = x.letters.find((y: Row) => y.id === id); if (l) { l.reply = text; l.reply_nikud = nikud; l.replied_at = now(); l.reply_seen = false; } }); },
     async lifelines(_ids, openOnly) { const r = [...d().lifelines].reverse(); return openOnly ? r.filter((x: Row) => x.status === 'open') : r; },

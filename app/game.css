@@ -1603,3 +1603,44 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 @media (max-width:520px){#tts .lbl,#tog .lbl{display:none}#tts,#tog{flex:0 0 auto!important;padding-inline:14px}#tts small.cost{display:none}}
 @media (max-height:760px){.tickets-panel .tk-big{transform:scale(.75);margin:-14px auto -10px}.tickets-panel>.story{font-size:19px!important;margin:4px 0}}
 
+
+/* 🎁 חנות הפרסים הגדולים (במסך הכרטיסים) */
+.rw-shop{margin:18px 0 8px;padding-top:14px;border-top:2px dashed rgba(0,0,0,.12);text-align:center}
+.rw-h{font-size:24px;margin:0}.rw-sub{margin:2px 0 10px}
+.rw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.rw-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 10px;border-radius:18px;border:3px solid #e7dcc4;background:#fffaf0;font:inherit;color:inherit;cursor:pointer;box-shadow:0 4px 0 #e2d4b6}
+.rw-item:active{transform:translateY(2px);box-shadow:0 2px 0 #e2d4b6}
+.rw-item.can{border-color:#3ecf7a;background:#effcf3;box-shadow:0 4px 0 #9ee6b8}
+.rw-item.goal{outline:3px solid #ffb52e;outline-offset:2px}
+.rw-e{font-size:42px;line-height:1}.rw-item b{font-size:18px;line-height:1.25}
+.rw-price{display:inline-flex;align-items:center;gap:4px;font-weight:900;font-size:18px}.rw-price svg{width:22px;height:22px}
+.rw-bar{display:block;width:85%;height:8px;border-radius:6px;background:#eadfc8;overflow:hidden}.rw-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb52e,#ff7a2e)}
+.rw-tag{font-size:14px;color:#8a7a5a}.rw-tag.ok{color:#1f9d55;font-weight:800}
+.rw-goal{position:absolute;top:-10px;inset-inline-start:-8px;font-size:24px}
+.rw-owed{margin-top:10px;font-size:16px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.rw-chip{background:#fff1cf;border-radius:999px;padding:3px 10px;font-size:15px}.rw-owed.done .rw-chip{background:#dff6e7}
+
+/* ⚡ זירת הדו־קרב */
+.station.st-duel{--sc:#ff5a7e}
+.duel{text-align:center}
+.du-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.du-p{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;flex:1}
+.du-p b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.du-p small{font-size:13px;opacity:.7}
+.du-av{display:block;width:64px;height:64px}.du-av svg{width:100%;height:100%}
+.du-p.riv .du-av{transform:scaleX(-1)}
+.du-sc{font-size:30px;font-weight:900;min-width:44px;border-radius:12px;background:#fff3d6;padding:0 8px}
+.du-p.me .du-sc{background:#dff6e7}.du-sc.pop{animation:duPop .45s}
+.du-p.won .du-av{filter:drop-shadow(0 0 10px #ffd24a)}
+.du-vs{font-size:34px;display:flex;flex-direction:column;align-items:center;line-height:1}.du-vs small{font-size:13px;opacity:.7}.du-vs.big{font-size:56px}
+.du-qt{font-size:22px}.du-show{font-size:40px;letter-spacing:4px;margin:8px 0;word-break:break-all}
+.du-think{margin:10px auto 12px;max-width:420px;font-size:15px;color:#8a6a4a}
+.du-tbar{height:10px;border-radius:8px;background:#f0e4cc;overflow:hidden;margin-top:4px}.du-tbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb52e,#ff5a7e);transition:width .12s linear}
+.du-tbar i.miss{background:#b9b9b9}
+.du-opts{display:grid;grid-template-columns:1fr;gap:10px;max-width:520px;margin:0 auto}
+.du-opts.big{grid-template-columns:repeat(3,1fr)}
+.du-o{font:inherit;font-size:22px;font-weight:800;padding:14px 10px;border-radius:16px;border:3px solid #e2d4b6;background:#fff;color:#2b1838;cursor:pointer;box-shadow:0 4px 0 #e2d4b6}
+.du-opts.big .du-o{font-size:40px;padding:16px 4px}
+.du-o.right{background:#dff6e7;border-color:#3ecf7a;box-shadow:0 4px 0 #9ee6b8}.du-o.wrong{background:#ffe3e3;border-color:#ff7a7a;opacity:.7}
+.du-say{position:absolute;inset-inline-end:14px;top:14px}
+.kd-pbtn.duel{background:linear-gradient(135deg,#ff5a7e,#ffb52e);color:#fff}
+@keyframes duPop{50%{transform:scale(1.35)}}

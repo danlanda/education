@@ -5,6 +5,7 @@ import { LifelineCard, RedemptionCard, PushCard } from '@/components/admin/Cards
 import { KeeperHead } from '@/components/Art';
 import { api, type Row } from '@/lib/admin';
 import { DEFAULT_SETTINGS } from '@/lib/game/content.js';
+import { isOwed, prizeTitle } from '@/lib/game/rewards.js';
 
 export default function AdminHome() {
   return <AdminShell title="אזור הורים">{kids => <Dashboard kids={kids} />}</AdminShell>;
@@ -14,7 +15,7 @@ function Dashboard({ kids }: { kids: Row[] }) {
   const ids = kids.map(k => k.id);
   const [lifelines, setLifelines] = useState<Row[]>([]);
   const [reds, setReds] = useState<Row[]>([]);
-  const [info, setInfo] = useState<Record<string, { state: Row; balance: number }>>({});
+  const [info, setInfo] = useState<Record<string, { state: Row; balance: number; owed: Row[] }>>({});
   const nameOf = (id: string) => kids.find(k => k.id === id)?.name;
 
   const load = useCallback(async () => {
@@ -23,7 +24,7 @@ function Dashboard({ kids }: { kids: Row[] }) {
     setLifelines(ll); setReds(rr);
     const entries = await Promise.all(kids.map(async k => {
       const [state, ledger] = await Promise.all([a.state(k.id), a.ledger(k.id)]);
-      return [k.id, { state, balance: ledger.reduce((s: number, r: Row) => s + r.delta, 0) }] as const;
+      return [k.id, { state, balance: ledger.reduce((s: number, r: Row) => s + r.delta, 0), owed: ledger.filter((r: Row) => isOwed(r.reason)) }] as const;
     }));
     setInfo(Object.fromEntries(entries));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -41,6 +42,13 @@ function Dashboard({ kids }: { kids: Row[] }) {
       {reds.length > 0 && (
         <div className="a-card a-urgent"><h2>🎟️ בקשות לממש פרס</h2>
           <div className="a-list">{reds.map(r => <RedemptionCard key={r.id} row={r} childName={nameOf(r.child_id)} onDone={load} />)}</div></div>
+      )}
+      {kids.some(k => info[k.id]?.owed?.length) && (
+        <div className="a-card a-urgent"><h2>🧾 מה אני חייב</h2>
+          {kids.filter(k => info[k.id]?.owed?.length).map(k => (
+            <a key={k.id} href={`/admin/${k.id}?tab=rewards`} style={{ textDecoration: 'none', color: 'inherit', display: 'block', padding: '6px 0' }}>
+              <b>{k.name}:</b> {info[k.id].owed.map((r: Row) => prizeTitle(r.reason)).join(' · ')} <span className="a-help">←</span></a>))}
+        </div>
       )}
       <PushCard />
       {kids.map(k => {
