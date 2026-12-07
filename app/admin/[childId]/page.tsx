@@ -14,6 +14,7 @@ import { JOINT, JOINT_CATS } from '@/lib/game/joint.js';
 import { READ_LEVELS, CHALLENGES } from '@/lib/game/learner.js';
 import { VIDEOS } from '@/lib/game/videos.js';
 import { rewardsOf, isOwed, prizeTitle } from '@/lib/game/rewards.js';
+import { challengeProgress, CHALLENGE_REWARD, CHALLENGE_REASON, CHALLENGE_TABLES } from '@/lib/game/times.js';
 
 const NIKUD = /[֑-ׇ]/g;
 const plain = (s: string) => String(s || '').replace(NIKUD, '');
@@ -66,7 +67,7 @@ function ChildView({ child }: { child: Row }) {
         <button key={t.id} className={'a-tab' + (tab === t.id ? ' on' : '')} onClick={() => { setTab(t.id); history.replaceState(null, '', '?tab=' + t.id); }}>
           {t.t}{badge[t.id] ? <span className="a-badge">{badge[t.id]}</span> : null}
         </button>))}</div>
-      {tab === 'overview' && <Overview d={d} child={child} settings={settings} setSettings={setSettings} />}
+      {tab === 'overview' && <Overview d={d} child={child} settings={settings} setSettings={setSettings} reload={load} />}
       {tab === 'rewards' && <Rewards d={d} child={child} settings={settings} setSettings={setSettings} reload={load} />}
       {tab === 'letters' && <Letters d={d} reload={load} />}
       {tab === 'lifeline' && <Lifelines d={d} reload={load} />}
@@ -108,6 +109,49 @@ function LearnCard({ s, settings, child }: { s: Row; settings: Row; child: Row }
 }
 
 /* 🤝 משימה משותפת: מה הוא קיבל, האם סיים, ואישור עם פתק אישי */
+/* 🏆 אתגר לוח הכפל: מה המשחק יודע, שאלות למבדק בעל פה, וכפתור "עבר" שנותן 40 כרטיסים */
+function ChallengeCard({ s, child, ledger, reload }: { s: Row; child: Row; ledger: Row[]; reload: () => void }) {
+  const p: Row = challengeProgress(s.times || {}), C: Row = s.timesChallenge || {};
+  const passed = ledger.some((r: Row) => String(r.reason || '').startsWith(CHALLENGE_REASON));
+  const [quiz, setQuiz] = useState<Row[] | null>(null), [show, setShow] = useState(false), [busy, setBusy] = useState(false), [open, setOpen] = useState(false);
+  const make = () => {
+    const all: Row[] = []; for (let a = 2; a <= 10; a++) for (let b = 2; b <= 10; b++) all.push({ a, b });
+    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+    const seen = new Set<string>(), out: Row[] = [];
+    for (const q of all) { const k = q.a <= q.b ? `${q.a}x${q.b}` : `${q.b}x${q.a}`; if (seen.has(k)) continue; seen.add(k); out.push({ ...q, div: out.length % 4 === 3 }); if (out.length >= 20) break; }
+    setQuiz(out); setShow(false);
+  };
+  const pass = async () => {
+    if (!confirm(`${child.name} עבר את המבדק? הוא יקבל ${CHALLENGE_REWARD} כרטיסים.`)) return;
+    setBusy(true); await api().grant(child.id, CHALLENGE_REWARD, `${CHALLENGE_REASON} – עבר את המבדק!`); setBusy(false); reload();
+  };
+  if (passed) return <div className="a-card a-good"><div className="a-row"><span className="a-grow">🏆 <b>אתגר לוח הכפל – {child.name} עבר!</b> קיבל {CHALLENGE_REWARD} כרטיסים.</span></div></div>;
+  const ready = p.ready || !!C.asked;
+  if (!ready && !open) return (
+    <div className="a-card"><div className="a-row"><span className="a-grow">🏆 <b>אתגר לוח הכפל</b> ({CHALLENGE_REWARD} כרטיסים): המשחק מעריך שהוא יודע {p.known}/45 תרגילים. כשיידע את כולם, תקבל הודעה שהוא מוכן למבדק.</span>
+      <button className="a-btn light" onClick={() => setOpen(true)}>למבדק עכשיו</button></div></div>
+  );
+  return (
+    <div className={'a-card' + (ready ? ' a-urgent' : '')}><h2>🏆 אתגר לוח הכפל – {CHALLENGE_REWARD} כרטיסים</h2>
+      <p className="a-help">{C.asked ? `${child.name} ביקש מבדק (${C.asked === new Date().toDateString() ? 'היום' : C.asked}). ` : ''}לפי המשחק הוא יודע {p.known} מתוך 45 התרגילים (2–10).
+        {' '}לוחות שהוא שולט בהם: {CHALLENGE_TABLES.filter((t: number) => p.tables[t] >= 9).join(', ') || 'עוד אין'}.</p>
+      <p className="a-help"><b>איך בודקים:</b> שואלים אותו בעל פה 20 תרגילים (כפל וגם חילוק), בלי דף ובלי אצבעות. עבר = כמעט הכול נכון ובלי להסס הרבה. אם עבר – לוחצים על הכפתור הירוק והכרטיסים נכנסים לו מיד.</p>
+      {!quiz ? <button className="a-btn gold" onClick={make}>📝 תן לי 20 שאלות למבדק</button> : <>
+        <div dir="ltr" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(120px,1fr))', gap: 6, margin: '10px 0' }}>
+          {quiz.map((q: Row, i: number) => <span key={i} dir="ltr" style={{ background: '#f4f1ff', borderRadius: 10, padding: '8px 10px', fontWeight: 700, fontSize: 18, textAlign: 'center' }}>
+            {q.div ? `${q.a * q.b} ÷ ${q.a}` : `${q.a} × ${q.b}`}{show && <span style={{ color: '#11663a' }}> = {q.div ? q.b : q.a * q.b}</span>}</span>)}
+        </div>
+        <div className="a-row"><button className="a-btn light" onClick={() => setShow(!show)}>{show ? 'הסתר תשובות' : 'הצג תשובות'}</button><button className="a-btn light" onClick={make}>שאלות אחרות</button></div>
+      </>}
+      <div className="a-row" style={{ marginTop: 12 }}>
+        <button className="a-btn green" disabled={busy} onClick={pass}>✔ עבר! תן לו {CHALLENGE_REWARD} 🎟️</button>
+        {!p.ready && !C.asked && <button className="a-btn light" onClick={() => setOpen(false)}>סגור</button>}
+      </div>
+      <div className="a-help" style={{ marginTop: 6 }}>לא עבר? לא לוחצים כלום. הוא ממשיך להתאמן בחדר האימונים ויכול לבקש מבדק שוב.</div>
+    </div>
+  );
+}
+
 function JointCard({ s, child, settings, setSettings }: { s: Row; child: Row; settings: Row; setSettings: (s: Row) => void }) {
   const [note, setNote] = useState(''), [busy, setBusy] = useState(false);
   const today = new Date().toDateString(), j = s.joint, task: Row | undefined = j && (JOINT as Row[]).find(x => x.id === j.id);
@@ -143,7 +187,7 @@ function JointCard({ s, child, settings, setSettings }: { s: Row; child: Row; se
   );
 }
 
-function Overview({ d, child, settings, setSettings }: { d: Row; child: Row; settings: Row; setSettings: (s: Row) => void }) {
+function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: Row; settings: Row; setSettings: (s: Row) => void; reload: () => void }) {
   const s = d.state || {}, today = new Date().toDateString();
   const bonus = settings.bonusPages?.date === today ? settings.bonusPages.n || 0 : 0;
   const [busy, setBusy] = useState(false);
@@ -183,6 +227,8 @@ function Overview({ d, child, settings, setSettings }: { d: Row; child: Row; set
       case 'joint_ask': return `🙌 סימן שסיימתם את המשימה המשותפת – מחכה לאישור`;
       case 'joint_done': return `🤝 קיבל פרס על משימה משותפת`;
       case 'wheel_earn': return `🎡 הרוויח סיבוב בגלגל המזל`;
+      case 'times_ready': return `🏆 ביקש מבדק בלוח הכפל (יודע ${x.known}/45)`;
+      case 'times_passed': return `🏆 עבר את אתגר לוח הכפל!`;
       case 'wheel_spin': return `🎡 סובב את גלגל המזל וזכה ב${({ c20: '־20 מטבעות', c50: '־50 מטבעות', c100: '־100 מטבעות', page: 'דף נוסף להיום', item: 'בגד לדמות', golden: 'דף זהב', fact: 'עובדה מדהימה', shield: 'מגן רצף', ticket: 'כרטיס (בתוך המכסה היומית)' } as Row)[x.prize] || x.prize}`;
       case 'daily_gift': return `🎁 פתח מתנה יומית (יום ${x.day})`;
       case 'shield_buy': return `🛡️ קנה מגן רצף`;
@@ -197,6 +243,7 @@ function Overview({ d, child, settings, setSettings }: { d: Row; child: Row; set
     <>
       {(() => { const pend = (VIDEOS as Row[]).filter(v => !v.own && !(settings.videosOk || []).includes(v.id) && !(settings.videosNo || []).includes(v.id)).length;
         return pend && settings.videos !== false ? <a className="a-card" href="?tab=settings" style={{ display: 'block', textDecoration: 'none', color: 'inherit', background: '#fff8e1' }}>🎬 <b>{pend} סרטונים מחכים לאישור שלך</b><div className="a-help">הילד רואה סרטון רק אחרי שאישרת. לחץ כדי לראות ולאשר (בהגדרות).</div></a> : null; })()}
+      {!(child.grade === 0 || child.settings?.mode === 'kinder') && <ChallengeCard s={s} child={child} ledger={d.ledger} reload={reload} />}
       <JointCard s={s} child={child} settings={settings} setSettings={setSettings} />
       {(d.drawings || []).length > 0 && <div className="a-card"><h2>🎨 הציורים של {child.name}</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(140px,1fr))', gap: 10 }}>{(d.drawings as Row[]).map((e, i) => <figure key={i} style={{ margin: 0 }}>

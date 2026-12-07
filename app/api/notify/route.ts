@@ -18,6 +18,7 @@ function message(kind: string, name: string, childId: string, d: Record<string, 
     case 'goal': return { title: `🎯 ${name} השלים את משימת היום!`, body: 'כל הכבוד לו 👏', url: base };
     case 'letter': return { title: `✉️ ${name} כתב מכתב`, body: String(d.text || ''), url: `${base}?tab=letters` };
     case 'joint': return { title: `🤝 ${name} סיים איתך משימה משותפת!`, body: `"${d.title || ''}" – לאשר ולתת לו פרס?`, url: base };
+    case 'times-ready': return { title: `🏆 ${name} מוכן למבדק לוח הכפל!`, body: `לפי המשחק הוא יודע את כל הלוח (${d.known || 45}/45). בדוק אותו בעל פה – עבר? תן לו 40 כרטיסים באזור ההורים.`, url: base, urgent: true };
     case 'riddle': return { title: `🧩 ${name} פתר את החידה!`, body: `התשובה שלו: ${d.answer || ''}`, url: `${base}?tab=riddles` };
     default: return null;
   }

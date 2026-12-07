@@ -1652,3 +1652,21 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .du-say{position:absolute;inset-inline-end:14px;top:14px}
 .kd-pbtn.duel{background:linear-gradient(135deg,#ff5a7e,#ffb52e);color:#fff}
 @keyframes duPop{50%{transform:scale(1.35)}}
+
+/* 🏆 אתגר לוח הכפל */
+.tch{display:flex;gap:14px;align-items:flex-start;margin:0 0 18px;text-align:right}
+.tch.ready{background:linear-gradient(#7a4cff,#4b2bb8);box-shadow:0 0 0 3px #ffd84a,0 8px 22px rgba(255,216,74,.35)}
+.tch.done{background:linear-gradient(#1f9d57,#127a42)}
+.tch-e{font-size:46px;line-height:1;flex:none}
+.tch-b{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.tch-b b{font-family:var(--display);font-size:21px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tch-b b .ico,.tch-b > span .ico{width:24px;height:24px;vertical-align:middle}
+.tch-b > span{font-size:16px;line-height:1.45;color:#e9e4ff}
+.tch-bar{height:12px;border-radius:8px;background:rgba(0,0,0,.35);overflow:hidden}
+.tch-bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#ffd84a,#ff9f1c);transition:width .6s}
+.tch-ts{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+.tch-t{min-width:30px;padding:3px 7px;border-radius:9px;background:rgba(0,0,0,.3);font-weight:800;font-size:14px;text-align:center;color:#cfc6ff}
+.tch-t.mid{background:rgba(255,216,74,.25);color:#ffe9a3}
+.tch-t.ok{background:#3fcf6a;color:#0b3d1f}
+.tch-go{align-self:flex-start;margin-top:4px}
+.pr-result .tch{margin-top:14px}
