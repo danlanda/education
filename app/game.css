@@ -1519,6 +1519,21 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .gem.got{animation:gemgot .6s forwards}
 @keyframes gemtw{0%,100%{transform:scale(.85);opacity:.75}50%{transform:scale(1.1);opacity:1;filter:drop-shadow(0 0 6px #fff)}}
 @keyframes gemgot{to{transform:translateY(-60px) scale(1.6);opacity:0}}
+/* 🌟 יהלום זהב נדיר */
+.gem.gold{background:radial-gradient(circle,rgba(255,226,110,.95),rgba(255,200,40,0) 70%);animation:gemtw 1.4s ease-in-out infinite}
+/* 🐾 חיה שמציצה מתחתית הציור – רק החצי העליון נראה, ומדי פעם היא מרימה את הראש */
+.peek{position:absolute;z-index:4;bottom:-22px;width:46px;height:46px;border:0;padding:0;background:none;font-size:34px;line-height:46px;cursor:pointer;opacity:.92;animation:peekup 5.5s ease-in-out infinite}
+.peek.got{animation:gemgot .8s forwards}
+@keyframes peekup{0%,70%,100%{transform:translateY(0)}78%,90%{transform:translateY(-16px)}}
+/* 🗝️ אוצר יומי במפה */
+.mtreas{position:absolute;z-index:3;width:40px;height:40px;margin:-20px 0 0 -20px;border:0;padding:0;border-radius:50%;background:radial-gradient(circle,rgba(255,240,170,.9),rgba(255,240,170,0) 70%);font-size:24px;line-height:40px;cursor:pointer;animation:gemtw 2.6s ease-in-out infinite}
+.mtreas.got{animation:gemgot .8s forwards}
+/* אלבום החיות */
+.album-tip{text-align:center;font-size:18px;margin:0 0 8px}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin:8px 0 22px}
+.alb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:18px;background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.25)}
+.alb span{font-size:36px;line-height:1.1;opacity:.45}.alb b{font-size:13px;color:rgba(255,255,255,.55)}
+.alb.on{background:#fff8e6;border:2px solid #ffd76a}.alb.on span{opacity:1}.alb.on b{color:#2b1d55}
 
 /* 🎁 תיבת אוצר */
 .chest-step{text-align:center;padding:6px 0 4px}
