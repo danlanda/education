@@ -81,11 +81,14 @@
 .kd-target{display:flex;align-items:center;gap:12px;padding:6px 22px;border:0;border-radius:26px;background:#fff;box-shadow:0 7px 0 rgba(43,29,85,.2)}
 .kd-target b{font-size:70px;line-height:1.1;color:#ff5d73;font-weight:900}.kd-target span{font-size:56px}
 .kd-sky{position:relative;width:100%;height:calc(100svh - 230px);min-height:360px;overflow:hidden;border-radius:30px;background:rgba(255,255,255,.25)}
-.kd-bal{position:absolute;bottom:-150px;width:96px;height:120px;border:0;padding:0;background:none;animation:kdrise linear infinite}
+.kd-bal{position:absolute;bottom:-150px;left:calc((100% - var(--bw)) * var(--f));--bw:96px;width:var(--bw);height:120px;border:0;padding:0;background:none;animation:kdrise linear infinite;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .kd-bal::before{content:"";position:absolute;inset:0 0 18px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.7),transparent 30%),var(--c);box-shadow:inset -8px -10px 0 rgba(0,0,0,.12)}
 .kd-bal::after{content:"";position:absolute;left:50%;bottom:-30px;width:2px;height:48px;background:rgba(43,29,85,.45)}
 .kd-bal span{position:relative;display:block;margin-top:14px;font-size:54px;font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25)}
 .kd-bal.pop{animation:kdpopb .35s forwards!important}
+/* רמז אחרי 2 טעויות – זוהר בלי לעצור את העלייה */
+.kd-bal.hint::before{box-shadow:0 0 0 5px #fff,0 0 30px 12px #ffe36e}
+.kd-bal.hint span{animation:kdglow2 .9s ease-in-out infinite}
 @keyframes kdrise{from{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(calc(-50svh - 80px)) rotate(3deg)}to{transform:translateY(calc(-100svh - 120px)) rotate(-3deg)}}
 @keyframes kdpopb{to{transform:scale(1.8);opacity:0}}
 
@@ -174,7 +177,7 @@
   .kd-food{width:58px;height:58px;font-size:38px}
   .kd-dragon .dr{font-size:96px}
   .kd-grid{grid-template-columns:repeat(5,1fr)}
-  .kd-bal{width:80px;height:104px}.kd-bal span{font-size:46px}
+  .kd-bal{--bw:80px;height:104px}.kd-bal span{font-size:46px}
 }
 
 /* ===== 🐣 הכפר של הוּפִּי – סיפור, מפה, כפר, חנות ===== */
@@ -341,11 +344,13 @@
 @media (max-height:760px){.kd-opt{width:96px;height:96px;font-size:54px}.kd-frame.f10,.kd-frame.f5{grid-template-columns:repeat(5,44px)}.kd-frame span{height:44px;font-size:26px}}
 
 /* י (ו־ו) צרות וקטנות – מגדילים אותן בכל המשחקונים כדי שלא "ייעלמו" */
-.kd-bal[data-v="י"] span{font-size:84px;line-height:.9;margin-top:6px}
+/* ב-Rubik ה-י היא סתם פס – ב-Noto Sans Hebrew יש לה "דגל" מוכר */
+.kd-bal[data-v="י"] span,.kd-card[data-l="י"],.kd-word b.yod,.kd-mc[data-l="י"] .face.l,.kd-target b.yod{font-family:"Noto Sans Hebrew",Rubik,sans-serif;font-weight:800}
+.kd-bal[data-v="י"] span{font-size:84px;line-height:.9;margin-top:8px}
 .kd-card[data-l="י"]{font-size:150px;line-height:1}.kd-card[data-l="ו"]{font-size:110px;line-height:1}
 .kd-mc[data-l="י"] .face.l{font-size:110px}
 .kd-target b.yod{font-size:100px;line-height:.9}
-@media (max-width:420px){.kd-bal[data-v="י"] span{font-size:72px}.kd-card[data-l="י"]{font-size:124px}.kd-card[data-l="ו"]{font-size:92px}}
+@media (max-width:420px){.kd-bal[data-v="י"] span{font-size:72px;margin-top:4px}.kd-card[data-l="י"]{font-size:124px}.kd-card[data-l="ו"]{font-size:92px}}
 
 /* 🎨 ציור מודרך: הדוגמה למעלה */
 .kd-model{position:relative;display:flex;justify-content:center}
