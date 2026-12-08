@@ -81,14 +81,15 @@
 .kd-target{display:flex;align-items:center;gap:12px;padding:6px 22px;border:0;border-radius:26px;background:#fff;box-shadow:0 7px 0 rgba(43,29,85,.2)}
 .kd-target b{font-size:70px;line-height:1.1;color:#ff5d73;font-weight:900}.kd-target span{font-size:56px}
 .kd-sky{position:relative;width:100%;height:calc(100svh - 230px);min-height:360px;overflow:hidden;border-radius:30px;background:rgba(255,255,255,.25)}
-.kd-bal{position:absolute;bottom:-150px;left:calc((100% - var(--bw)) * var(--f));--bw:96px;width:var(--bw);height:120px;border:0;padding:0;background:none;animation:kdrise linear infinite;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.kd-bal{position:absolute;bottom:-150px;left:calc(10px + (100% - var(--bw) - 20px) * var(--f));--bw:96px;width:var(--bw);height:120px;border:0;padding:0;background:none;animation:kdrise linear infinite;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .kd-bal::before{content:"";position:absolute;inset:0 0 18px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.7),transparent 30%),var(--c);box-shadow:inset -8px -10px 0 rgba(0,0,0,.12)}
 .kd-bal::after{content:"";position:absolute;left:50%;bottom:-30px;width:2px;height:48px;background:rgba(43,29,85,.45)}
 .kd-bal span{position:relative;display:block;margin-top:14px;font-size:54px;font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25)}
 .kd-bal.pop{animation:kdpopb .35s forwards!important}
 /* רמז אחרי 2 טעויות – זוהר בלי לעצור את העלייה */
-.kd-bal.hint::before{box-shadow:0 0 0 5px #fff,0 0 30px 12px #ffe36e}
-.kd-bal.hint span{animation:kdglow2 .9s ease-in-out infinite}
+.kd-bal.kd-hint::before{box-shadow:0 0 0 5px #fff,0 0 30px 12px #ffe36e}
+.kd-bal.kd-hint::before{animation:kdhint .9s ease-in-out infinite}
+@keyframes kdhint{50%{filter:brightness(1.18) saturate(1.15)}}
 @keyframes kdrise{from{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(calc(-50svh - 80px)) rotate(3deg)}to{transform:translateY(calc(-100svh - 120px)) rotate(-3deg)}}
 @keyframes kdpopb{to{transform:scale(1.8);opacity:0}}
 
