@@ -63,8 +63,9 @@ async function speakEn(text: string, slow: boolean): Promise<ArrayBuffer> {
     const model = process.env.ELEVENLABS_EN_MODEL || 'eleven_multilingual_v2';
     const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${EN_VOICE()}?output_format=mp3_44100_64`, {
       method: 'POST', headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY as string, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-      body: JSON.stringify({ text, model_id: model, language_code: 'en',
-        voice_settings: { stability: 0.8, similarity_boost: 0.75, style: 0, use_speaker_boost: true, speed: slow ? 0.7 : 0.82 } }),
+      // 🐢 לאט: הפסקה קטנה בין מילה למילה – שומעים כל מילה לבד
+      body: JSON.stringify({ text: slow && /\s/.test(text) ? text.split(/\s+/).join(' <break time="0.35s" /> ') : text, model_id: model, language_code: 'en',
+        voice_settings: { stability: 0.8, similarity_boost: 0.75, style: 0, use_speaker_boost: true, speed: 0.7 } }),
       signal: AbortSignal.timeout(30000),
     });
     if (!r.ok) throw new Error('eleven-en ' + r.status + ' ' + (await r.text()).slice(0, 200));
@@ -73,7 +74,7 @@ async function speakEn(text: string, slow: boolean): Promise<ArrayBuffer> {
   if (p === 'google') {
     const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', {
       method: 'POST', headers: { 'x-goog-api-key': process.env.GOOGLE_TTS_KEY as string, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ input: { text }, voice: { languageCode: 'en-US', name: process.env.TTS_EN_VOICE || 'en-US-Wavenet-F' }, audioConfig: { audioEncoding: 'MP3', speakingRate: slow ? 0.62 : 0.8 } }),
+      body: JSON.stringify({ input: { text }, voice: { languageCode: 'en-US', name: process.env.TTS_EN_VOICE || 'en-US-Wavenet-F' }, audioConfig: { audioEncoding: 'MP3', speakingRate: slow ? 0.55 : 0.72 } }),
       signal: AbortSignal.timeout(25000),
     });
     if (!r.ok) throw new Error('google-en ' + r.status);
@@ -83,7 +84,7 @@ async function speakEn(text: string, slow: boolean): Promise<ArrayBuffer> {
   if (p === 'openai') {
     const r = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: process.env.TTS_MODEL || 'gpt-4o-mini-tts', voice: 'coral', input: text, response_format: 'mp3', speed: slow ? 0.7 : 0.85,
+      body: JSON.stringify({ model: process.env.TTS_MODEL || 'gpt-4o-mini-tts', voice: 'coral', input: text, response_format: 'mp3', speed: slow ? 0.6 : 0.75,
         instructions: 'A kind English teacher speaking to a young child who is just learning English. American accent. Speak slowly and very clearly, pronouncing every sound.' }),
       signal: AbortSignal.timeout(25000),
     });
@@ -91,7 +92,7 @@ async function speakEn(text: string, slow: boolean): Promise<ArrayBuffer> {
     return r.arrayBuffer();
   }
   const region = process.env.AZURE_SPEECH_REGION;
-  const ssml = `<speak version="1.0" xml:lang="en-US"><voice name="en-US-AnaNeural"><prosody rate="${slow ? '-35%' : '-20%'}">${esc(text)}</prosody></voice></speak>`;
+  const ssml = `<speak version="1.0" xml:lang="en-US"><voice name="en-US-AnaNeural"><prosody rate="${slow ? '-40%' : '-28%'}">${esc(text)}</prosody></voice></speak>`;
   const r = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: 'POST', headers: { 'Ocp-Apim-Subscription-Key': process.env.AZURE_SPEECH_KEY as string, 'Content-Type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3', 'User-Agent': 'keepers-game' },
     body: ssml, signal: AbortSignal.timeout(25000),
@@ -163,7 +164,7 @@ function rateOk(req: Request) {
 }
 
 /** מזהה קצר של הקול הנוכחי – נכנס לכתובת של כל משפט, כך שהחלפת קול לא משמיעה הקלטות ישנות מהמטמון */
-const enVer = () => { const p = provider(); return p === 'eleven' ? 'e' + EN_VOICE().slice(0, 6) + (process.env.ELEVENLABS_EN_MODEL || 'v2').slice(-2) : p === 'google' ? 'g' + (process.env.TTS_EN_VOICE || 'F').slice(-2) : p || ''; };
+const enVer = () => { const p = provider(); return p === 'eleven' ? 'e' + EN_VOICE().slice(0, 6) + (process.env.ELEVENLABS_EN_MODEL || 'v2').slice(-2) + 's2' : p === 'google' ? 'g' + (process.env.TTS_EN_VOICE || 'F').slice(-2) : p || ''; };
 const voiceVer = () => { const p = provider(); return p === 'eleven' ? 'e' + String(process.env.ELEVENLABS_VOICE_ID).slice(0, 6) + (process.env.ELEVENLABS_MODEL || 'v4').slice(-2) : p === 'google' ? 'g' + (process.env.TTS_VOICE || 'B').slice(-2) : p || ''; };
 
 export async function GET(req: Request) {
