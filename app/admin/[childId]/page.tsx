@@ -239,6 +239,7 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
       case 'arena': return x.mode === 'run' ? `🏃 מרוץ הסיפור ב"${levelTitle(x.level)}": מקום ${x.rank} מתוך 6 (${x.right}/${x.of} שערים נכונים, ${x.coins || 0} מטבעות בדרך)` : `🏆 זירת טריוויה ב"${levelTitle(x.level)}": מקום ${x.rank} מתוך 6 (${x.right}/${x.of} נכונות)`;
       case 'feature_unlock': return `🎁 נפתחה הפתעה חדשה במשחק: ${({ owl: 'ינשוף הזמן', practice: 'חדר האימונים', gift: 'מתנה יומית', arena: 'זירת החידון', badges: 'תגים', wheel: 'גלגל המזל', joint: 'משימות משותפות', shield: 'מגן רצף', golden: 'דפי זהב', league: 'ליגות', bonus: 'בונוסים בחנות' } as Row)[x.feature] || x.feature}`;
       case 'owl_hatch': return `🦉 הינשוף בקע${x.name ? ` – קרא לו "${x.name}"` : ''}`;
+      case 'road': return `🏁 הגיע לתחנה ${x.stop} במסלול הפרסים: ${({ spins: 'סיבובים בגלגל', item: 'פריט מהחנות', chest: 'תיבת אוצר', ticket: 'כרטיס בונוס' } as Row)[x.kind] || x.kind}`;
       case 'owl_stage': return `🦉 הינשוף גדל לשלב ${x.stage + 1} (${x.words} מילים)`;
       case 'badge': return `🏅 קיבל תג חדש`;
       case 'adapt': return `🧠 ${ADAPT_TEXT[x.what] || 'המשחק התאים את עצמו לילד'}`;

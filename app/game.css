@@ -973,6 +973,21 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .quest.surprise{background:linear-gradient(90deg,rgba(160,107,255,.35),rgba(160,107,255,.12));border-color:#a06bff}
 .quest.surprise .qi{background:linear-gradient(#b890ff,#6d36d6)}
 .quest.surprise .qe{animation:badge 1.6s ease-in-out infinite;display:inline-block}
+.quest.road{background:linear-gradient(90deg,rgba(47,207,111,.32),rgba(47,207,111,.1));border-color:#2fcf6f}
+.quest.road .qi{background:linear-gradient(#5fe08f,#1f9a50)}
+.quest.road .qr .road-thumb{display:inline-flex;width:46px;height:46px}
+.road-thumb svg{width:100%;height:100%}
+.rv-art .road-thumb{width:150px;height:150px;display:inline-flex;animation:badge 1.6s ease-in-out infinite}
+.road-near{display:inline-block;margin-inline-start:8px;font-weight:800;color:#ffe066}
+.road-bar{position:relative;height:22px;border-radius:12px;background:rgba(43,24,56,.18);border:2px solid rgba(43,24,56,.35);overflow:hidden;margin:10px 0 14px}
+.road-bar i{position:absolute;inset-block:0;right:0;background:linear-gradient(90deg,#5fe08f,#2fcf6f);border-radius:12px}
+.road-bar span{position:relative;display:block;text-align:center;font-weight:800;line-height:22px}
+.road-stops{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.road-stop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:16px;background:rgba(43,24,56,.05);border:2px dashed rgba(43,24,56,.25);text-align:center}
+.road-stop.next{border:3px solid #2fcf6f;background:rgba(47,207,111,.18)}
+.road-stop .rs-e{font-size:34px;line-height:1;display:inline-flex;min-height:54px;align-items:center}
+.road-stop .road-thumb{width:58px;height:58px}
+.road-stop b{font-size:15px}.road-stop small{opacity:.8;font-size:13px}
 .shtag{font-size:15px;letter-spacing:-2px}
 /* מתנה יומית */
 .gcal{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 4px}
