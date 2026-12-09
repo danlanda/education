@@ -1783,3 +1783,32 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .tu-intro .story{font-size:22px;line-height:1.55;margin:0}
 .tu-tips span{font-size:17px;padding:8px 12px}
 @media (max-height:700px){.tu-intro .tu-face{width:100px;height:100px}.tu-intro .story{font-size:20px}}
+/* Diana – lesson path + kids mode */
+.tu-path{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center}
+.tu-path span{background:var(--card2,rgba(255,255,255,.08));border-radius:14px;padding:4px 10px;opacity:.6;font-size:17px}
+.tu-path span.now{opacity:1;outline:2px solid var(--gold,#f5b82e);font-weight:700}
+.tu-path i{font-style:normal;margin-inline-end:4px}
+.tu-path>b{opacity:.4}
+.tu-prog{width:min(420px,80%);height:8px;border-radius:6px;background:rgba(127,127,127,.25);overflow:hidden}
+.tu-prog b{display:block;height:100%;background:var(--gold,#f5b82e)}
+.kd-pbtn.kd-diana{padding:0;overflow:hidden;background:#fff}
+.kd-pbtn.kd-diana img{width:100%;height:100%;object-fit:cover;display:block}
+.tu-kid-intro{gap:16px}
+.tu-kid-intro .tu-face{width:220px;height:220px}
+.tu-kid-topic{font-size:64px;line-height:1}
+.tu-kgo{width:130px;height:130px;border-radius:50%;border:0;font-size:60px;color:#fff;background:linear-gradient(135deg,#3ccf6e,#1a9e4b);box-shadow:0 8px 0 #12763a;cursor:pointer;animation:tukgo 1.6s ease-in-out infinite}
+.tu-kgo:active{transform:translateY(5px);box-shadow:0 3px 0 #12763a}
+@keyframes tukgo{50%{transform:scale(1.07)}}
+.tu-kid-intro .tu-path span{font-size:30px;padding:4px 10px}
+.tutor.kid{grid-template-columns:1fr;max-width:760px}
+.tutor.kid .tu-main{align-items:center;text-align:center}
+.tutor.kid .tu-face{width:230px;height:230px}
+.tutor.kid .tu-topic{font-size:40px}
+.tutor.kid .tu-state{font-size:46px;min-height:56px}
+.tutor.kid .tu-card .tu-emo{font-size:110px}
+.tutor.kid .tu-words{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tutor.kid .tu-chip{font-size:34px;padding:2px 6px}
+.tutor.kid #tuEnd{font-size:34px;padding:8px 26px}
+@media (max-height:700px){.tu-kid-intro .tu-face,.tutor.kid .tu-face{width:150px;height:150px}.tu-kgo{width:100px;height:100px;font-size:46px}.tutor.kid .tu-card .tu-emo{font-size:70px}}
+.tutor.kid .tu-top{display:flex;align-items:center;gap:12px;width:100%;justify-content:space-between}
+.tutor.kid #tuEnd{font-size:30px;padding:6px 20px}
