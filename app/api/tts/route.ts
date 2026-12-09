@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server';
    - מקריא רק שורות שבאמת מופיעות בסיפורי המשחק (כדי שאף אחד לא ישתמש במפתח לדברים אחרים).
    - התשובה נשמרת ב־CDN של Vercel: אותה שורה מוקראת רק פעם אחת, וכל השאר מגיעים מהמטמון.
    ספק הקול – לפי משתני הסביבה ב־Vercel (מספיק אחד):
-     ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID → קול משוכפל (ElevenLabs; המודל ב־ELEVENLABS_MODEL, ברירת מחדל eleven_v4 – החדש והחזק ביותר)
+     ELEVENLABS_API_KEY → קריין עברי (ויקטור; אפשר להחליף ב־ELEVENLABS_NARRATOR_ID) (ElevenLabs; המודל ב־ELEVENLABS_MODEL, ברירת מחדל eleven_v4 – החדש והחזק ביותר)
      GOOGLE_TTS_KEY                         → Google Cloud Text-to-Speech, קול עברי (ברירת מחדל he-IL-Wavenet-B; אפשר לשנות ב־TTS_VOICE)
      OPENAI_API_KEY                         → קול מספר סיפורים חם ומלא הבעה (gpt-4o-mini-tts)
      AZURE_SPEECH_KEY + AZURE_SPEECH_REGION → אבי, קול עברי טבעי של מיקרוסופט (he-IL-AvriNeural)
@@ -18,7 +18,7 @@ Language: native Israeli Hebrew. Follow the nikud (vowel marks) exactly for pron
 Pace: unhurried and clear, a little slower than normal conversation, with short natural pauses between sentences.
 Tone: excited at surprises, suspenseful at cliffhangers, gentle at sad moments, playful at jokes. Never robotic or flat.`;
 
-const provider = () => process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID ? 'eleven' : process.env.GOOGLE_TTS_KEY ? 'google' : process.env.OPENAI_API_KEY ? 'openai' : process.env.AZURE_SPEECH_KEY && process.env.AZURE_SPEECH_REGION ? 'azure'
+const provider = () => process.env.ELEVENLABS_API_KEY ? 'eleven' : process.env.GOOGLE_TTS_KEY ? 'google' : process.env.OPENAI_API_KEY ? 'openai' : process.env.AZURE_SPEECH_KEY && process.env.AZURE_SPEECH_REGION ? 'azure'
   : process.env.TTS_MOCK === '1' ? 'mock' : null;   // mock – רק לבדיקות אוטומטיות: חצי שנייה של שקט
 const silence = () => { const n = 8000, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o: number, t: string) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
   w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 16000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
@@ -54,6 +54,8 @@ const esc = (s: string) => s.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;
 /* 🇬🇧 אנגלית: קול אנגלי טבעי, לאט וברור (slow = עוד יותר לאט, לכפתור 🐢). מקריא רק מילים ושאלות מתרגולי האנגלית */
 let enAllowed: Promise<Set<string>> | null = null;
 const enLines = () => (enAllowed = enAllowed || import('@/lib/game/english.js').then(m => (m as unknown as { enLines: () => Set<string> }).enLines()));
+// הקריין בעברית: ויקטור (Viktor M, ספריית ElevenLabs) – נבחר ע"י ההורה. אפשר להחליף ב־ELEVENLABS_NARRATOR_ID
+const HE_VOICE = () => process.env.ELEVENLABS_NARRATOR_ID || '8sZ9Z3Jy28CGLLCmKEHn';
 const EN_VOICE = () => process.env.ELEVENLABS_EN_VOICE_ID || 'XrExE9yKIg1WjnnlVkGX';   // Matilda – קול אמריקאי ברור של מורה
 async function speakEn(text: string, slow: boolean): Promise<ArrayBuffer> {
   const p = provider();
@@ -107,7 +109,7 @@ async function speak(text: string, voiceOverride = ''): Promise<ArrayBuffer> {
     // קול משוכפל. ELEVENLABS_NIKUD=0 → שולחים בלי ניקוד (אם יתברר שזה נשמע טוב יותר)
     const model = process.env.ELEVENLABS_MODEL || 'eleven_v4';
     const input = process.env.ELEVENLABS_NIKUD === '0' ? text.replace(/[\u0591-\u05C7]/g, '') : text;
-    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${process.env.ELEVENLABS_VOICE_ID}?output_format=mp3_44100_64`, {
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${HE_VOICE()}?output_format=mp3_44100_64`, {
       method: 'POST', headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY as string, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
       body: JSON.stringify({ text: input, model_id: model, language_code: 'he',
         // v3/v4: אין speed ואין speaker_boost (רק במודלים הישנים). similarity גבוה = הכי קרוב לקול המשוכפל
@@ -165,7 +167,7 @@ function rateOk(req: Request) {
 
 /** מזהה קצר של הקול הנוכחי – נכנס לכתובת של כל משפט, כך שהחלפת קול לא משמיעה הקלטות ישנות מהמטמון */
 const enVer = () => { const p = provider(); return p === 'eleven' ? 'e' + EN_VOICE().slice(0, 6) + (process.env.ELEVENLABS_EN_MODEL || 'v2').slice(-2) + 's2' : p === 'google' ? 'g' + (process.env.TTS_EN_VOICE || 'F').slice(-2) : p || ''; };
-const voiceVer = () => { const p = provider(); return p === 'eleven' ? 'e' + String(process.env.ELEVENLABS_VOICE_ID).slice(0, 6) + (process.env.ELEVENLABS_MODEL || 'v4').slice(-2) : p === 'google' ? 'g' + (process.env.TTS_VOICE || 'B').slice(-2) : p || ''; };
+const voiceVer = () => { const p = provider(); return p === 'eleven' ? 'e' + HE_VOICE().slice(0, 6) + (process.env.ELEVENLABS_MODEL || 'v4').slice(-2) : p === 'google' ? 'g' + (process.env.TTS_VOICE || 'B').slice(-2) : p || ''; };
 
 export async function GET(req: Request) {
   const u = new URL(req.url);
