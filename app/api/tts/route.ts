@@ -51,6 +51,55 @@ function allowedLines() {
 const clean = (line: string, name: string) => line.replace(/\{name\}/g, name).replace(/[\p{Extended_Pictographic}‍️]/gu, '').replace(/\s+/g, ' ').trim();
 const esc = (s: string) => s.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c] as string));
 
+/* 🇬🇧 אנגלית: קול אנגלי טבעי, לאט וברור (slow = עוד יותר לאט, לכפתור 🐢). מקריא רק מילים ושאלות מתרגולי האנגלית */
+let enAllowed: Promise<Set<string>> | null = null;
+const enLines = () => (enAllowed = enAllowed || import('@/lib/game/english.js').then(m => (m as unknown as { enLines: () => Set<string> }).enLines()));
+const EN_VOICE = () => process.env.ELEVENLABS_EN_VOICE_ID || 'XrExE9yKIg1WjnnlVkGX';   // Matilda – קול אמריקאי ברור של מורה
+async function speakEn(text: string, slow: boolean): Promise<ArrayBuffer> {
+  const p = provider();
+  if (p === 'mock') return silence();
+  if (p === 'eleven') {
+    // multilingual_v2 – תומך במהירות (v3/v4 לא). 0.7 = הכי לאט שמותר
+    const model = process.env.ELEVENLABS_EN_MODEL || 'eleven_multilingual_v2';
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${EN_VOICE()}?output_format=mp3_44100_64`, {
+      method: 'POST', headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY as string, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+      body: JSON.stringify({ text, model_id: model, language_code: 'en',
+        voice_settings: { stability: 0.8, similarity_boost: 0.75, style: 0, use_speaker_boost: true, speed: slow ? 0.7 : 0.82 } }),
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!r.ok) throw new Error('eleven-en ' + r.status + ' ' + (await r.text()).slice(0, 200));
+    return r.arrayBuffer();
+  }
+  if (p === 'google') {
+    const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', {
+      method: 'POST', headers: { 'x-goog-api-key': process.env.GOOGLE_TTS_KEY as string, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ input: { text }, voice: { languageCode: 'en-US', name: process.env.TTS_EN_VOICE || 'en-US-Wavenet-F' }, audioConfig: { audioEncoding: 'MP3', speakingRate: slow ? 0.62 : 0.8 } }),
+      signal: AbortSignal.timeout(25000),
+    });
+    if (!r.ok) throw new Error('google-en ' + r.status);
+    const buf = Buffer.from((await r.json()).audioContent, 'base64');
+    return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
+  }
+  if (p === 'openai') {
+    const r = await fetch('https://api.openai.com/v1/audio/speech', {
+      method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: process.env.TTS_MODEL || 'gpt-4o-mini-tts', voice: 'coral', input: text, response_format: 'mp3', speed: slow ? 0.7 : 0.85,
+        instructions: 'A kind English teacher speaking to a young child who is just learning English. American accent. Speak slowly and very clearly, pronouncing every sound.' }),
+      signal: AbortSignal.timeout(25000),
+    });
+    if (!r.ok) throw new Error('openai-en ' + r.status);
+    return r.arrayBuffer();
+  }
+  const region = process.env.AZURE_SPEECH_REGION;
+  const ssml = `<speak version="1.0" xml:lang="en-US"><voice name="en-US-AnaNeural"><prosody rate="${slow ? '-35%' : '-20%'}">${esc(text)}</prosody></voice></speak>`;
+  const r = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+    method: 'POST', headers: { 'Ocp-Apim-Subscription-Key': process.env.AZURE_SPEECH_KEY as string, 'Content-Type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3', 'User-Agent': 'keepers-game' },
+    body: ssml, signal: AbortSignal.timeout(25000),
+  });
+  if (!r.ok) throw new Error('azure-en ' + r.status);
+  return r.arrayBuffer();
+}
+
 async function speak(text: string, voiceOverride = ''): Promise<ArrayBuffer> {
   if (provider() === 'mock') return silence();
   if (provider() === 'eleven') {
@@ -114,13 +163,24 @@ function rateOk(req: Request) {
 }
 
 /** מזהה קצר של הקול הנוכחי – נכנס לכתובת של כל משפט, כך שהחלפת קול לא משמיעה הקלטות ישנות מהמטמון */
+const enVer = () => { const p = provider(); return p === 'eleven' ? 'e' + EN_VOICE().slice(0, 6) + (process.env.ELEVENLABS_EN_MODEL || 'v2').slice(-2) : p === 'google' ? 'g' + (process.env.TTS_EN_VOICE || 'F').slice(-2) : p || ''; };
 const voiceVer = () => { const p = provider(); return p === 'eleven' ? 'e' + String(process.env.ELEVENLABS_VOICE_ID).slice(0, 6) + (process.env.ELEVENLABS_MODEL || 'v4').slice(-2) : p === 'google' ? 'g' + (process.env.TTS_VOICE || 'B').slice(-2) : p || ''; };
 
 export async function GET(req: Request) {
   const u = new URL(req.url);
-  if (u.searchParams.get('probe')) return NextResponse.json({ ok: !!provider(), ver: voiceVer() }, { headers: { 'Cache-Control': 'no-store' } });
+  if (u.searchParams.get('probe')) return NextResponse.json({ ok: !!provider(), ver: voiceVer(), en: enVer() }, { headers: { 'Cache-Control': 'no-store' } });
   if (!provider()) return NextResponse.json({ error: 'no voice configured' }, { status: 404 });
   const line = (u.searchParams.get('t') || '').slice(0, 1200);
+  if (u.searchParams.get('l') === 'en') {
+    if (!(await enLines()).has(line)) return NextResponse.json({ error: 'not an english game line' }, { status: 403 });
+    try {
+      const audio = await speakEn(line, u.searchParams.get('s') === '1');
+      return new NextResponse(audio, { headers: { 'Content-Type': provider() === 'mock' ? 'audio/wav' : 'audio/mpeg', 'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable' } });
+    } catch (e) {
+      console.error('tts-en', e);
+      return NextResponse.json({ error: 'voice service failed' }, { status: 502 });
+    }
+  }
   const name = (u.searchParams.get('n') || '').replace(/[^֐-׿a-zA-Z ]/g, '').slice(0, 20).trim() || 'שׁוֹמֵר הַזְּמַן';
   // שורות מהסיפורים – תמיד. טקסט קצר אחר של המשחק (הוראות, כפתורים, חלונות לילד שעוד לא קורא) – רק אם הוא בעברית, ובמגבלת קצב
   const known = (await allowedLines()).has(line);
