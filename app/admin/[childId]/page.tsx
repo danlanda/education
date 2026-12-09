@@ -152,6 +152,25 @@ function ChallengeCard({ s, child, ledger, reload }: { s: Row; child: Row; ledge
   );
 }
 
+function DianaCard({ s, child, settings, setSettings }: { s: Row; child: Row; settings: Row; setSettings: (s: Row) => void }) {
+  const [msg, setMsg] = useState('');
+  const pendingReset = settings.tutorReset && s.tutorResetAt !== settings.tutorReset;
+  const T: Row = pendingReset ? {} : s.tutor || {}, words = (T.words || []) as Row[];
+  const reset = async () => {
+    if (!confirm('לאפס את שיעורי דיאנה? הוא יתחיל שוב משיעור 1 (המטבעות שכבר קיבל נשארים).')) return;
+    const next = { ...settings, tutorReset: Date.now() }; await api().saveSettings(child.id, next); setSettings(next);
+    setMsg('אופס ✔ (נכנס לתוקף במשחק תוך חצי דקה, או ברענון הדף)'); setTimeout(() => setMsg(''), 4000);
+  };
+  return (
+    <div className="a-card">
+      <h3>🎙️ שיעורי אנגלית עם דיאנה</h3>
+      <div className="a-help">{T.n ? `${T.n} שיעורים · ⭐ ${T.stars || 0} כוכבים · ${words.length} מילים` : 'עוד לא היו שיעורים'}{T.last?.went_well ? ` · מה הלך טוב בפעם האחרונה: ${T.last.went_well}` : ''}</div>
+      {words.length > 0 && <div className="a-help" dir="ltr" style={{ textAlign: 'left' }}>{words.slice(-12).map(w => w.en).join(', ')}</div>}
+      <div className="a-row" style={{ marginTop: 8 }}><button className="a-btn light" onClick={reset}>↺ לאפס את השיעורים (להתחיל משיעור 1)</button>{msg && <span className="a-help">{msg}</span>}</div>
+    </div>
+  );
+}
+
 function JointCard({ s, child, settings, setSettings }: { s: Row; child: Row; settings: Row; setSettings: (s: Row) => void }) {
   const [note, setNote] = useState(''), [busy, setBusy] = useState(false);
   const today = new Date().toDateString(), j = s.joint, task: Row | undefined = j && (JOINT as Row[]).find(x => x.id === j.id);
@@ -245,6 +264,7 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
         return pend && settings.videos !== false ? <a className="a-card" href="?tab=settings" style={{ display: 'block', textDecoration: 'none', color: 'inherit', background: '#fff8e1' }}>🎬 <b>{pend} סרטונים מחכים לאישור שלך</b><div className="a-help">הילד רואה סרטון רק אחרי שאישרת. לחץ כדי לראות ולאשר (בהגדרות).</div></a> : null; })()}
       {!(child.grade === 0 || child.settings?.mode === 'kinder') && <ChallengeCard s={s} child={child} ledger={d.ledger} reload={reload} />}
       <JointCard s={s} child={child} settings={settings} setSettings={setSettings} />
+      <DianaCard s={s} child={child} settings={settings} setSettings={setSettings} />
       {(d.drawings || []).length > 0 && <div className="a-card"><h2>🎨 הציורים של {child.name}</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(140px,1fr))', gap: 10 }}>{(d.drawings as Row[]).map((e, i) => <figure key={i} style={{ margin: 0 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
