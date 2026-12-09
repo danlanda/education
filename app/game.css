@@ -1812,3 +1812,4 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 @media (max-height:700px){.tu-kid-intro .tu-face,.tutor.kid .tu-face{width:150px;height:150px}.tu-kgo{width:100px;height:100px;font-size:46px}.tutor.kid .tu-card .tu-emo{font-size:70px}}
 .tutor.kid .tu-top{display:flex;align-items:center;gap:12px;width:100%;justify-content:space-between}
 .tutor.kid #tuEnd{font-size:30px;padding:6px 20px}
+.opt.out{opacity:.35;filter:grayscale(1)}
