@@ -36,7 +36,11 @@ export async function GET(req: Request) {
     const r = await fetch(`https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=${encodeURIComponent(AGENT())}`, {
       headers: { 'xi-api-key': key }, signal: AbortSignal.timeout(10000), cache: 'no-store',
     });
-    if (!r.ok) return NextResponse.json({ error: 'agent ' + r.status }, { status: 502 });
+    if (!r.ok) {
+      const detail = (await r.text().catch(() => '')).slice(0, 300);
+      // 401/403 = למפתח אין הרשאה ל"סוכנים" (Agents) ב־ElevenLabs – זו בעיית הגדרה, לא תקלת רשת
+      return NextResponse.json({ error: 'agent ' + r.status, detail }, { status: r.status === 401 || r.status === 403 ? 503 : 502 });
+    }
     const j = await r.json();
     if (!j.signed_url) return NextResponse.json({ error: 'no url' }, { status: 502 });
     return NextResponse.json({ signedUrl: j.signed_url }, { headers: { 'Cache-Control': 'no-store' } });
