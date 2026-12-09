@@ -7,8 +7,26 @@ import { KLETTERS, STICKERS } from '@/lib/game/kinder-data.js';
 const MATH_TEXT = ['', 'סופר עד 3', 'סופר עד 5', 'סופר עד 7 ומשווה "איפה יותר"', 'סופר עד 10', 'חיבור עד 5 (עם תמונות)', 'חיבור עד 10 (עם תמונות)'];
 const ACT_TEXT: Record<string, string> = {
   balloons: '🎈 בלוני אותיות', first: '🔤 באיזו אות מתחילה המילה', trace: '✍️ ציור אות', memory: '🃏 זוגות אות-תמונה',
+  starts: '👂 מה מתחיל כמו', rhyme: '🎵 חרוזים', clap: '👏 מחיאות כף להברות', robot: '🤖 הרובוט מדבר לאט', syll: '🔡 הברות', word: '📖 מילה ראשונה',
   count: '🔢 ספירה', feed: '🐲 להאכיל את הדרקון', numpop: '🎈 בלוני מספרים', more: '⚖️ איפה יותר', add: '➕ חיבור',
 };
+/** 📖 מה הוא כבר יודע בקריאה: אילו אותיות מתבלבלות לו, אילו מילים קרא לבד, ואיפה הוא בכתיבה */
+function ReadingInfo({ k }: { k: Row }) {
+  const conf = Object.entries((k.conf || {}) as Record<string, number>).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const readW: string[] = k.readW || [], tr: Record<string, number> = k.tr || {};
+  const alone = Object.entries(tr).filter(([, v]) => v >= 2).map(([l]) => l);
+  return (
+    <div style={{ marginTop: 10 }}>
+      <div className="a-stats">
+        <div className="a-stat"><b>📖 {readW.length}</b><span>מילים שקרא לבד{readW.length ? <><br /><span dir="rtl">{readW.join(' · ')}</span></> : ''}</span></div>
+        <div className="a-stat"><b>✍️ {alone.length}</b><span>אותיות שהוא כבר כותב לבד, לפי סדר הקווים{alone.length ? <><br />{alone.join(' ')}</> : ''}</span></div>
+      </div>
+      <div className="a-help" style={{ marginTop: 8 }}><b>🔀 מה מתבלבל לו:</b> {conf.length ? conf.map(([p, n]) => `${p[0]} ↔ ${p[1]} (${n})`).join(' · ') : 'עוד אין בלבולים חוזרים 👍'}</div>
+      <div className="a-help">בלבול בין אותיות דומות (ב/כ, ד/ר, ה/ח/ת) הוא רגיל בהתחלה. המשחק מלמד אותן בהפרש, וקודם את הצליל: "מֵם עוֹשָׂה מָה".</div>
+    </div>
+  );
+}
+
 const known = (st?: Row) => !!st && st.ok >= 3 && st.win?.length >= 4 && st.win.slice(-6).reduce((a: number, b: number) => a + b, 0) / Math.min(6, st.win.length) >= .7;
 
 export default function KinderView({ child }: { child: Row }) {
@@ -47,6 +65,7 @@ export default function KinderView({ child }: { child: Row }) {
             background: ok ? '#d7ffe2' : open ? '#fff3c4' : '#f2f0f7', border: `2px solid ${ok ? '#2fcf6f' : open ? '#ffc928' : '#e4e0ef'}`, color: open ? '#2b1d55' : '#bbb' }}>{L.l}</span>;
         })}</div>
         <div className="a-help" style={{ marginTop: 6 }}>🟩 יודע · 🟨 לומד עכשיו · ⬜ עוד לא נפתחה</div>
+        <ReadingInfo k={k} />
       </div>
 
       <div className="a-card"><h2>🔢 חשבון</h2>
@@ -76,13 +95,14 @@ export function KinderLearn({ s }: { s: Row }) {
   const knownN = letters.filter(l => known(stat[l])).length;
   return (
     <div className="a-card"><h2>🐣 מה הוא לומד (גן חובה)</h2>
-      <p className="a-help">הסיפורים מוקראים לו, ובמקום שאלות קריאה הוא משחק באותיות ובחשבון. כל פרק מלמד אות חדשה (מתחילים מהאות הראשונה של השם שלו). {letters.length} אותיות נפתחו, {knownN} כבר יושבות טוב.</p>
+      <p className="a-help">הסיפורים מוקראים לו, ובמקום שאלות קריאה הוא משחק באותיות ובחשבון. כל פרק מלמד אות חדשה (מתחילים מהאות הראשונה של השם שלו), קודם הצליל ואחר כך השם, ומשם להברות (מָ, לָ) ולמילים ראשונות. יש גם משחקי הקשבה בלי אותיות: חרוזים, מחיאות כף להברות ו"רובוט שמדבר לאט". {letters.length} אותיות נפתחו, {knownN} כבר יושבות טוב.</p>
       <div className="a-row" style={{ flexWrap: 'wrap', gap: 6 }}>{(KLETTERS as Row[]).map(L => {
         const open = letters.includes(L.l), ok = known(stat[L.l]), st = stat[L.l];
         return <span key={L.l} title={st ? `${st.ok} נכון · ${st.bad} טעויות` : ''} style={{ width: 40, height: 40, borderRadius: 12, display: 'grid', placeItems: 'center', fontSize: 22, fontWeight: 900,
           background: ok ? '#d7ffe2' : open ? '#fff3c4' : '#f2f0f7', border: `2px solid ${ok ? '#2fcf6f' : open ? '#ffc928' : '#e4e0ef'}`, color: open ? '#2b1d55' : '#bbb' }}>{L.l}</span>;
       })}</div>
       <div className="a-help" style={{ marginTop: 6 }}>🟩 יודע · 🟨 לומד עכשיו · ⬜ עוד לא</div>
+      <ReadingInfo k={k} />
       <div className="a-stats" style={{ marginTop: 10 }}><div className="a-stat"><b>🔢 עד {Math.max(1, ...(k.nums || [1]))}</b><span>{MATH_TEXT[k.math || 1]}</span></div></div>
     </div>
   );

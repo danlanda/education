@@ -358,3 +358,37 @@
 .kd-draw .kd-ask.kd-ex{width:104px;height:104px;margin:0;border-radius:30px;background:#fff;font-size:70px;line-height:104px;box-shadow:0 7px 0 rgba(43,29,85,.2);animation:kdpop .5s cubic-bezier(.2,1.6,.4,1)}
 .kd-ex-ear{position:absolute;bottom:-6px;inset-inline-start:calc(50% + 34px);font-size:22px;background:#ffc928;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;box-shadow:0 3px 0 rgba(43,29,85,.25);pointer-events:none}
 .kd-draw{gap:12px}
+
+/* 🔤 קריאה ראשונה: צלילים, הברות, מילים */
+.kd-meet-top{display:flex;align-items:center;justify-content:center;gap:22px}
+.kd-snd{position:relative;min-width:120px;height:120px;padding:0 18px;border:0;border-radius:34px;background:#fff;color:#ff5d73;font:900 78px/120px "Noto Sans Hebrew",Rubik,sans-serif;box-shadow:0 8px 0 rgba(43,29,85,.22);animation:kdpop .6s .3s both cubic-bezier(.2,1.6,.4,1)}
+.kd-snd small,.kd-robo small,.kd-ear small{position:absolute;bottom:2px;inset-inline-end:-4px;font-size:26px;line-height:1}
+.kd-snd:active{transform:translateY(6px);box-shadow:0 2px 0 rgba(43,29,85,.22)}
+.kd-stage{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.kd-stage i{width:16px;height:16px;border-radius:50%;background:#e6e0f5;transition:.3s}
+.kd-stage i.on{background:#ffc928;box-shadow:0 0 8px #ffc928;transform:scale(1.25)}
+.kd-stage i.done{background:#2fcf6f}
+.kd-pq,.kd-clap,.kd-syll,.kd-read{display:flex;flex-direction:column;align-items:center;gap:18px}
+.kd-pq .kd-pic,.kd-clap .kd-pic{width:180px;height:180px;font-size:120px;line-height:180px;cursor:pointer}
+.kd-robo,.kd-ear{position:relative;width:150px;height:150px;border:0;border-radius:40px;background:#fff;font-size:96px!important;line-height:150px;box-shadow:0 9px 0 rgba(43,29,85,.2);animation:kdpop .5s cubic-bezier(.2,1.6,.4,1)}
+.kd-robo{animation:kdpop .5s cubic-bezier(.2,1.6,.4,1),kdtalk .9s 1s ease-in-out infinite}
+.kd-opt.say{transform:scale(1.12);box-shadow:0 0 0 5px #ffc928,0 8px 0 rgba(43,29,85,.22);transition:.15s}
+.kd-sylls{display:flex;gap:10px;min-height:56px;font-size:48px}
+.kd-sylls span{animation:kdpop .4s cubic-bezier(.2,1.6,.4,1)}
+.kd-opt.kd-claps{width:auto;min-width:110px;padding:0 14px;font-size:40px;letter-spacing:-4px}
+.kd-card.kd-sy,.kd-card.kd-sy[data-l]{width:auto;min-width:130px;height:140px;padding:0 16px;font:900 88px/140px "Noto Sans Hebrew",Rubik,sans-serif}
+.kd-rword{display:flex;gap:4px;direction:rtl;padding:6px 26px;border-radius:30px;background:#fff;box-shadow:0 9px 0 rgba(43,29,85,.2);font:900 104px/1.35 "Noto Sans Hebrew",Rubik,sans-serif;color:var(--ink);cursor:pointer}
+.kd-rword span{padding:0 4px;border-radius:18px;transition:.2s}
+.kd-rword span.on{background:#fff3b0;color:#ff5d73;transform:scale(1.12)}
+.kd-rword.whole{gap:0;color:#3fa45a;animation:kdpop .5s cubic-bezier(.2,1.6,.4,1)}
+.kd-rail{position:relative;width:min(80vw,440px);height:64px;border-radius:32px;background:rgba(255,255,255,.55);box-shadow:inset 0 3px 0 rgba(43,29,85,.12)}
+.kd-glide{position:absolute;top:2px;right:2px;width:60px;height:60px;border:0;border-radius:50%;background:#ffc928;font-size:34px;line-height:60px;padding:0;box-shadow:0 5px 0 #d99a00;transition-property:right;transition-timing-function:linear;transition-duration:2s}
+.kd-glide.go{right:calc(100% - 62px)}
+@media (max-height:760px){
+  .kd-pq,.kd-clap,.kd-syll,.kd-read{gap:12px}
+  .kd-pq .kd-pic,.kd-clap .kd-pic{width:140px;height:140px;font-size:92px;line-height:140px}
+  .kd-robo,.kd-ear{width:120px;height:120px;font-size:76px!important;line-height:120px}
+  .kd-snd{min-width:100px;height:100px;font-size:64px;line-height:100px}
+  .kd-card.kd-sy,.kd-card.kd-sy[data-l]{height:116px;min-width:112px;font-size:72px;line-height:116px}
+  .kd-rword{font-size:84px}
+}
