@@ -1,0 +1,46 @@
+import { NextResponse } from 'next/server';
+import { sbServer, serverConfigured } from '@/lib/supabase/server';
+
+/* 🎙️ מורה לאנגלית (ElevenLabs Agents)
+   הדפדפן מבקש כאן "כתובת חתומה" חד־פעמית לשיחה עם המורה.
+   המפתח של ElevenLabs נשאר רק בשרת – הילד מקבל רק כתובת שתקפה לזמן קצר.
+   הגנות: מגבלה יומית לכל משתמש/כתובת, ובנוסף מגבלה יומית בצד של ElevenLabs עצמו. */
+
+const AGENT = () => process.env.ELEVENLABS_TUTOR_AGENT_ID || 'agent_1501m9d2eevpfbgt34p57dazbdp3';
+const PER_DAY_SIGNED = 6;   // משתמש מחובר (הילד בבית)
+const PER_DAY_ANON = 3;     // בלי התחברות (מצב הדגמה)
+
+const used = new Map<string, { d: string; n: number }>();
+const today = () => new Date().toISOString().slice(0, 10);
+function allow(key: string, max: number) {
+  const d = today(), u = used.get(key);
+  const n = u && u.d === d ? u.n : 0;
+  if (n >= max) return false;
+  used.set(key, { d, n: n + 1 });
+  if (used.size > 5000) used.clear();
+  return true;
+}
+
+export async function GET(req: Request) {
+  const key = process.env.ELEVENLABS_API_KEY;
+  if (!key) return NextResponse.json({ error: 'not configured' }, { status: 503 });
+
+  let who = '';
+  if (serverConfigured) {
+    try { const db = await sbServer(); const { data } = await db.auth.getUser(); if (data.user) who = 'u:' + data.user.id; } catch { /* לא מחובר */ }
+  }
+  const ip = (req.headers.get('x-forwarded-for') || 'x').split(',')[0].trim();
+  if (!allow(who || 'ip:' + ip, who ? PER_DAY_SIGNED : PER_DAY_ANON)) return NextResponse.json({ error: 'daily limit' }, { status: 429 });
+
+  try {
+    const r = await fetch(`https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=${encodeURIComponent(AGENT())}`, {
+      headers: { 'xi-api-key': key }, signal: AbortSignal.timeout(10000), cache: 'no-store',
+    });
+    if (!r.ok) return NextResponse.json({ error: 'agent ' + r.status }, { status: 502 });
+    const j = await r.json();
+    if (!j.signed_url) return NextResponse.json({ error: 'no url' }, { status: 502 });
+    return NextResponse.json({ signedUrl: j.signed_url }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 502 });
+  }
+}

@@ -9,6 +9,7 @@
     "seasons": "node scripts/build-season-manifest.mjs"
   },
   "dependencies": {
+    "@elevenlabs/client": "1.40.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.2",
     "next": "15.5.29",
