@@ -1685,3 +1685,16 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .tch-t.ok{background:#3fcf6a;color:#0b3d1f}
 .tch-go{align-self:flex-start;margin-top:4px}
 .pr-result .tch{margin-top:14px}
+
+/* 💻 דף קריאה במחשב: טקסט מימין, תמונה משמאל – הכול במסך אחד (מופעל מה־JS רק במסך רחב) */
+#app:has(> .panel.readpg){max-width:1280px;padding-bottom:84px}
+.kg.kids .panel.readpg .story p{font-size:inherit}
+.panel.readpg{display:flex;gap:28px;align-items:center;padding:22px 28px}
+.readcol{flex:1.4 1 0;min-width:0}
+.readpic{flex:1 1 0;min-width:0;position:relative;align-self:center}
+.readpic .scene{margin:0;height:auto;aspect-ratio:7/4;max-height:calc(100vh - 250px);border-radius:20px;border:3px solid var(--ink)}
+.readpic .guide{position:absolute;inset-inline-start:10px;bottom:-22px;margin:0}
+.panel.readpg .story{line-height:1.75}
+.panel.readpg .story p{margin-bottom:6px}
+.panel.readpg .tip{margin:0 0 10px}
+.story.measure p.hide{display:block!important}
