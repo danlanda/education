@@ -1828,3 +1828,25 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .tutor.kid .tu-top{display:flex;align-items:center;gap:12px;width:100%;justify-content:space-between}
 .tutor.kid #tuEnd{font-size:30px;padding:6px 20px}
 .opt.out{opacity:.35;filter:grayscale(1)}
+
+/* 🏆 תחרויות: דרגת יריב, שאלת הכפל, מקום חי במרוץ, ספרינט כפל */
+.du-lv{display:inline-flex;align-items:center;gap:6px;margin:2px auto 6px;padding:3px 12px;border-radius:999px;background:#2a1d5a;color:#ffe36e;font:800 15px/1.2 Rubik,Heebo,sans-serif}
+.du-intro .du-lv{display:flex;width:max-content}
+.du-double{margin:0 auto 8px;width:max-content;padding:6px 16px;border-radius:999px;background:linear-gradient(90deg,#ff9a2e,#ffc928);color:#2b1838;font:900 18px/1.2 Rubik,Heebo,sans-serif;animation:badge 1.2s ease-in-out infinite;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.rn-pos{background:linear-gradient(90deg,#5b3fd1,#a06bff)}
+.rn-pos.bump{animation:rnBump .5s ease}
+@keyframes rnBump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+.rn-rivals{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;margin:6px 0}
+.rn-rv{display:inline-flex;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);overflow:hidden}
+.rn-rv svg{width:100%;height:100%}
+.rn-rivals small{flex-basis:100%;text-align:center;opacity:.85;font-size:14px}
+.sprint .sp-clock{display:flex;align-items:baseline;justify-content:center;gap:6px;font:900 20px Rubik,Heebo,sans-serif;color:#ffe36e}
+.sprint .sp-clock span{font-size:44px;min-width:64px;text-align:center}
+.sp-race{display:flex;flex-direction:column;gap:8px;margin:8px 0 14px}
+.sp-row{display:flex;align-items:center;gap:10px}
+.sp-row .du-av{width:46px;height:46px;flex:none}
+.sp-row b{font:900 26px Rubik,Heebo,sans-serif;min-width:36px;text-align:center}
+.sp-track{flex:1;height:22px;border-radius:12px;background:rgba(0,0,0,.35);overflow:hidden;position:relative}
+.sp-track i{position:absolute;inset-block:0;inset-inline-start:0;width:0;border-radius:12px;transition:width .35s ease}
+.sp-row.me .sp-track i{background:linear-gradient(90deg,#2fcf6f,#7cf29a)}
+.sp-row.riv .sp-track i{background:linear-gradient(90deg,#ff5d8f,#ff9ab6)}
