@@ -7,7 +7,7 @@ const [file, exportName, prefix] = process.argv.slice(2);
 if (!file || !exportName || !prefix) { console.error('usage: validate-season.mjs <file> <EXPORT> <id-prefix>'); process.exit(2); }
 const mod = await import(pathToFileURL(path.resolve(file)).href);
 const eps = mod[exportName], cards = mod[exportName + '_CARDS'] || {};
-const SCENES = ['library', 'syracuse', 'bath', 'venice', 'desert', 'palace', 'prison', 'workshop', 'tuscany', 'forest', 'river', 'alexandria', 'harbor', 'siege', 'ocean', 'snow', 'egypt', 'space', 'steppe', 'alps', 'underwater', 'castle', 'jungle', 'planets', 'mars'];
+const SCENES = ['library', 'syracuse', 'bath', 'venice', 'desert', 'palace', 'prison', 'workshop', 'tuscany', 'forest', 'river', 'alexandria', 'harbor', 'siege', 'ocean', 'snow', 'egypt', 'space', 'steppe', 'alps', 'underwater', 'castle', 'jungle', 'planets', 'mars', 'lab'];
 const EXISTING_CARDS = ['book', 'feather', 'crown', 'archimedes', 'lever', 'screw', 'claw', 'sphere', 'venice', 'desert', 'kublai', 'marco', 'notebook', 'flyer', 'leonardo', 'northstar', 'harriet', 'key'];
 const NIK = /[ְ-ׇּׁׂ]/g, HEB = /[א-ת]/g;
 const plain = s => String(s).replace(/[֑-ׇ]/g, '');
@@ -23,7 +23,8 @@ const arr = (v, min, max) => Array.isArray(v) && v.length >= min && v.length <= 
 
 if (!Array.isArray(eps)) { console.error(`export ${exportName} not found / not an array`); process.exit(1); }
 if (eps.length !== 7) E('season', `expected 7 episodes, got ${eps.length}`);
-let maths = 0, writes = 0, predicts = 0, myths = 0, balances = 0, timelines = 0, words = 0;
+let maths = 0, writes = 0, predicts = 0, myths = 0, balances = 0, timelines = 0, words = 0, exps = 0;
+const expIds = new Set();
 const ids = new Set(), usedCards = new Set();
 eps.forEach((ep, k) => {
   const w = `ep${k + 1}(${ep.id})`;
@@ -39,6 +40,9 @@ eps.forEach((ep, k) => {
   (ep.steps || []).forEach((s, i) => {
     const ws = `${w}.step${i + 1}(${s.t})`;
     if (s.scene && !SCENES.includes(s.scene)) E(ws, `unknown scene ${s.scene}`);
+    // גרסת ינאי (גיל 5): kid – שורות מוקראות בדף קריאה; kq – שאלת תמונה מדוברת במשימה
+    if (s.kid !== undefined && s.t !== 'exp') { if (s.t !== 'read' || !arr(s.kid, 1, 3)) E(ws, 'kid: 1-3 spoken lines, read steps only'); else s.kid.forEach(l => nikudOk(ws + '.kid', l)); }
+    if (s.kq !== undefined) { const k = s.kq || {}; nikudOk(ws + '.kq.q', k.q); if (!arr(k.opts, 2, 3)) E(ws, 'kq.opts 2-3'); (k.opts || []).forEach(o => { if (!o || !o.e) E(ws, 'kq option needs emoji e'); nikudOk(ws + '.kq.opt', o && o.w); }); if (!(Number.isInteger(k.answer) && k.answer >= 0 && k.answer < (k.opts || []).length)) E(ws, 'kq.answer out of range'); if (k.hint) nikudOk(ws + '.kq.hint', k.hint); }
     switch (s.t) {
       case 'read': if (!arr(s.lines, 1, 4)) E(ws, 'lines 1-4'); (s.lines || []).forEach((l, j) => { nikudOk(`${ws}.l${j + 1}`, l); words += plain(l).split(/\s+/).length; }); break;
       case 'choice': nikudOk(ws + '.q', s.q); if (!arr(s.options, 2, 4)) E(ws, 'options 2-4'); (s.options || []).forEach(o => nikudOk(ws + '.opt', o)); if (!(s.answer >= 0 && s.answer < (s.options || []).length)) E(ws, 'bad answer'); if (s.hint) nikudOk(ws + '.hint', s.hint); else W(ws, 'no hint'); break;
@@ -51,6 +55,16 @@ eps.forEach((ep, k) => {
       case 'myth': nikudOk(ws + '.q', s.q); if (typeof s.answer !== 'boolean') E(ws, 'answer must be boolean (true = truth)'); if (!arr(s.explain, 1, 3)) E(ws, 'explain 1-3 lines'); (s.explain || []).forEach(l => nikudOk(ws + '.explain', l)); myths++; break;
       case 'balance': { nikudOk(ws + '.q', s.q); const a = s.a || {}, b = s.b || {}, t = a.w * a.d / b.w; if (!(Number.isInteger(t) && t >= 1 && t <= 6 && a.d >= 1 && a.d <= 6)) E(ws, `a.w*a.d/b.w must be an integer 1-6 (got ${t})`); if (s.hint) nikudOk(ws + '.hint', s.hint); hasMath = true; maths++; balances++; break; }
       case 'timeline': nikudOk(ws + '.q', s.q); if (!arr(s.items, 3, 5)) E(ws, 'items 3-5'); (s.items || []).forEach(o => nikudOk(ws + '.item', o)); if (s.hint) nikudOk(ws + '.hint', s.hint); timelines++; break;
+      case 'exp': { // ניסוי ביתי: need / how / ask / why / safe / parent (בלי ניקוד) / kid
+        if (!/^x_[a-z0-9_]+$/.test(s.id || '')) E(ws, 'exp.id must look like x_name'); else { if (expIds.has(s.id)) E(ws, `duplicate exp id ${s.id}`); expIds.add(s.id); }
+        nikudOk(ws + '.title', s.title); if (!s.e) W(ws, 'exp has no emoji e');
+        if (!arr(s.need, 1, 6)) E(ws, 'need 1-6 items'); (s.need || []).forEach(o => nikudOk(ws + '.need', o));
+        if (!arr(s.how, 2, 6)) E(ws, 'how 2-6 steps'); (s.how || []).forEach(o => nikudOk(ws + '.how', o));
+        if (!arr(s.why, 1, 3)) E(ws, 'why 1-3 lines'); (s.why || []).forEach(o => nikudOk(ws + '.why', o));
+        if (s.ask) nikudOk(ws + '.ask', s.ask); if (s.safe) nikudOk(ws + '.safe', s.safe);
+        if (s.parent !== undefined && (typeof s.parent !== 'string' || /[֑-ׇ]/.test(s.parent))) E(ws, 'parent tip: plain text WITHOUT nikud');
+        if (s.kid) { if (!arr(s.kid.how, 1, 4)) E(ws, 'kid.how 1-4'); (s.kid.how || []).forEach(o => nikudOk(ws + '.kid.how', o)); nikudOk(ws + '.kid.why', s.kid.why); }
+        exps++; break; }
       default: E(ws, `unknown step type "${s.t}"`);
     }
   });
@@ -71,7 +85,7 @@ if (writes < 3) E('season', `only ${writes} writing tasks (need ≥ 3)`);
 if (predicts < 5) E('season', `only ${predicts} predict tasks (need ≥ 5)`);
 if (myths < 4) E('season', `only ${myths} myth tasks (need ≥ 4)`);
 if (balances + timelines < 2) W('season', 'use balance/timeline at least twice');
-console.log(`episodes ${eps.length} · reading words ${words} · math ${maths} · write ${writes} · predict ${predicts} · myth ${myths} · balance ${balances} · timeline ${timelines}`);
+console.log(`episodes ${eps.length} · reading words ${words} · math ${maths} · write ${writes} · predict ${predicts} · myth ${myths} · balance ${balances} · timeline ${timelines}${exps ? ` · exp ${exps}` : ''}`);
 warns.forEach(x => console.log('WARN ' + x));
 errors.forEach(x => console.log('ERROR ' + x));
 console.log(errors.length ? `${errors.length} errors` : 'OK – no errors');

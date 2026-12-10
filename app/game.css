@@ -1885,3 +1885,12 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .kq-opt span{font-size:64px;line-height:1.1}.kq-opt b{font-family:var(--display);font-size:24px}
 .kq-opt.ok{background:#dff7e6;border-color:#2f9e5b;box-shadow:0 5px 0 #2f9e5b}
 .kq-opt:disabled{cursor:default}.kq-opt:disabled:not(.ok){opacity:.5}
+.lab-pop{max-height:calc(100vh - 32px);overflow-y:auto}
+.lab-pop>*{flex-shrink:0}
+.lab-pop .jt-art{font-size:54px;margin:2px 0}
+.lab-pop h2.display{margin:2px 0 4px}
+.lab-pop .lab-how{font-size:19px;line-height:1.55;margin:4px auto}
+.lab-pop .hint{margin-top:8px;font-size:19px;padding:8px 12px}
+.lab-pop p.small{margin:6px 0}
+.lab-pop textarea.lab-report{min-height:62px;height:62px;flex:none;padding:8px 12px;background:#fff;background-image:none;line-height:1.4;font-size:19px}
+.lab-pop .jt-reward{margin:4px 0}
