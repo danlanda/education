@@ -25,11 +25,16 @@ const silence = () => { const n = 8000, b = new ArrayBuffer(44 + n), v = new Dat
   for (let i = 0; i < n; i++) v.setUint8(44 + i, 128); return b; };
 
 /* כל השורות שמותר להקריא: סיפורי העונות, הפתיחה וסיפורי הבונוס (נבנה פעם אחת לכל שרת) */
-type Step = { t: string; lines?: string[]; reveal?: string[]; explain?: string[] };
+type Step = { t: string; lines?: string[]; reveal?: string[]; explain?: string[]; kid?: string[] | { how?: string[]; why?: string }; kq?: { q: string; hint?: string; opts?: { w: string }[] }; title?: string; how?: string[]; why?: string[] };
 type Episode = { steps?: Step[] };
 let allowed: Promise<Set<string>> | null = null;
 const collect = (set: Set<string>, steps: Step[] = []) => {
-  for (const s of steps) for (const l of [...(s.t === 'read' ? s.lines || [] : []), ...(s.reveal || []), ...(s.explain || [])]) set.add(l);
+  for (const s of steps) {
+    for (const l of [...(s.t === 'read' ? s.lines || [] : []), ...(s.reveal || []), ...(s.explain || [])]) set.add(l);
+    if (Array.isArray(s.kid)) for (const l of s.kid) set.add(l);   // 🧪 הגרסה לקטנים
+    if (s.kq) { set.add(s.kq.q); if (s.kq.hint) set.add(s.kq.hint); }
+    if (s.t === 'exp' && s.kid && !Array.isArray(s.kid)) { if (s.kid.why) set.add(s.kid.why); }
+  }
 };
 function allowedLines() {
   if (!allowed) allowed = (async () => {

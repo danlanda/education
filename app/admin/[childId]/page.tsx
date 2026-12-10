@@ -171,6 +171,45 @@ function DianaCard({ s, child, settings, setSettings }: { s: Row; child: Row; se
   );
 }
 
+/* 🧪 ניסויים מהמעבדה שהילד בחר לעשות איתך בבית. הוא קורא את ההוראות, עושים יחד, הוא כותב מה קרה – ואתה מאשר */
+function LabCard({ s, child, settings, setSettings }: { s: Row; child: Row; settings: Row; setSettings: (s: Row) => void }) {
+  const [note, setNote] = useState<Record<string, string>>({}), [busy, setBusy] = useState('');
+  const ok: Row = settings.labOk || {};
+  const open = ((s.labs || []) as Row[]).filter(t => t.status !== 'done');
+  const doneN = ((s.labs || []) as Row[]).filter(t => t.status === 'done').length;
+  if (!open.length && !doneN) return null;
+  const approve = async (t: Row) => {
+    setBusy(t.id);
+    const n = (note[t.id] || '').trim(), nikud = n ? await vowelize(n).catch(() => '') : '';
+    const next = { ...settings, labOk: { ...ok, [t.id]: { at: new Date().toISOString(), note: n || null, note_nikud: nikud || null } } };
+    await api().saveSettings(child.id, next); setSettings(next); setBusy('');
+  };
+  return (
+    <div className="a-card"><h2>🧪 ניסויים לעשות יחד</h2>
+      <p className="a-help">במעבדת המדע הוא בחר לעשות את הניסויים האלה איתך בבית. הוא קורא לך את ההוראות בקול, עושים יחד, ובסוף הוא כותב מה קרה. כשסיימתם – אשר, והוא יקבל 🎟️ 1 + מטבעות.</p>
+      {open.map(t => { const approved = !!ok[t.id]; return (
+        <div key={t.id} style={{ marginTop: 12, padding: 10, borderRadius: 12, background: t.status === 'asked' ? '#fff3c4' : '#f7f7fb' }}>
+          <div className="a-row" style={{ alignItems: 'flex-start', gap: 12 }}>
+            <span style={{ fontSize: 36, lineHeight: 1 }}>{t.e}</span>
+            <div className="a-grow"><b>{plain(t.title)}</b>
+              <div className="a-help">צריך: {(t.need || []).map(plain).join(' · ')}</div>
+              <ol style={{ margin: '4px 0', paddingInlineStart: 20 }}>{(t.how || []).map((h: string, i: number) => <li key={i}>{plain(h)}</li>)}</ol>
+              {t.safe && <div className="a-help">⚠️ {plain(t.safe)}</div>}
+              {t.parent && <div className="a-help">💡 {t.parent}</div>}
+              {t.report && <div style={{ marginTop: 6 }}>✍️ <b>מה הוא כתב:</b> {t.report}</div>}
+              <div style={{ marginTop: 6 }}>{approved ? <span className="a-help">✔ אישרת – הוא יקבל את הפרס בכניסה הבאה למשחק.</span>
+                : t.status === 'asked' ? <b style={{ color: '#b25d00' }}>⏳ הוא סימן שעשיתם את הניסוי – מחכה לאישור שלך</b>
+                : <span className="a-help">בחר את הניסוי {t.at ? 'ב-' + new Date(t.at).toLocaleDateString('he-IL') : ''} · עוד לא עשיתם</span>}</div>
+            </div></div>
+          {!approved && <>
+            <input className="a-input" style={{ marginTop: 8 }} value={note[t.id] || ''} onChange={e => setNote({ ...note, [t.id]: e.target.value })} placeholder="פתק אישי שיופיע לו עם הפרס (לא חובה)" />
+            <div className="a-row" style={{ marginTop: 8 }}><button className="a-btn gold" disabled={busy === t.id} onClick={() => approve(t)}>✔ עשינו את הניסוי – אשר ותן פרס</button></div></>}
+        </div>); })}
+      {doneN > 0 && <p className="a-help" style={{ marginTop: 10 }}>עד עכשיו עשיתם יחד {doneN} ניסויים 🔬</p>}
+    </div>
+  );
+}
+
 function JointCard({ s, child, settings, setSettings }: { s: Row; child: Row; settings: Row; setSettings: (s: Row) => void }) {
   const [note, setNote] = useState(''), [busy, setBusy] = useState(false);
   const today = new Date().toDateString(), j = s.joint, task: Row | undefined = j && (JOINT as Row[]).find(x => x.id === j.id);
@@ -247,6 +286,9 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
       case 'joint_new': return `🤝 קיבל משימה משותפת: "${plain((JOINT as Row[]).find(j => j.id === x.id)?.title || '')}"`;
       case 'joint_ask': return `🙌 סימן שסיימתם את המשימה המשותפת – מחכה לאישור`;
       case 'joint_done': return `🤝 קיבל פרס על משימה משותפת`;
+      case 'exp': return `🧪 ניסוי "${plain(x.title || '')}": ${x.choice === 'video' ? (x.watched ? 'צפה בסרטון של הניסוי' : 'פתח את הסרטון ולא סיים') : x.choice === 'home' ? 'בחר לעשות אותו איתך בבית' : 'ביקש לראות סרטון שמחכה לאישור שלך'}`;
+      case 'lab_ask': return `🧪 סימן שעשיתם יחד את הניסוי "${plain(x.title || '')}"${x.report ? ` וכתב: "${x.report}"` : ''} – מחכה לאישור`;
+      case 'lab_done': return `🔬 קיבל פרס על ניסוי שעשיתם יחד: "${plain(x.title || '')}"`;
       case 'wheel_earn': return `🎡 הרוויח סיבוב בגלגל המזל`;
       case 'times_ready': return `🏆 ביקש מבדק בלוח הכפל (יודע ${x.known}/45)`;
       case 'times_passed': return `🏆 עבר את אתגר לוח הכפל!`;
@@ -266,6 +308,7 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
         return pend && settings.videos !== false ? <a className="a-card" href="?tab=settings" style={{ display: 'block', textDecoration: 'none', color: 'inherit', background: '#fff8e1' }}>🎬 <b>{pend} סרטונים מחכים לאישור שלך</b><div className="a-help">הילד רואה סרטון רק אחרי שאישרת. לחץ כדי לראות ולאשר (בהגדרות).</div></a> : null; })()}
       {!(child.grade === 0 || child.settings?.mode === 'kinder') && <ChallengeCard s={s} child={child} ledger={d.ledger} reload={reload} />}
       <JointCard s={s} child={child} settings={settings} setSettings={setSettings} />
+      <LabCard s={s} child={child} settings={settings} setSettings={setSettings} />
       <DianaCard s={s} child={child} settings={settings} setSettings={setSettings} />
       {(d.drawings || []).length > 0 && <div className="a-card"><h2>🎨 הציורים של {child.name}</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(140px,1fr))', gap: 10 }}>{(d.drawings as Row[]).map((e, i) => <figure key={i} style={{ margin: 0 }}>
