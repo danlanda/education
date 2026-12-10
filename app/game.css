@@ -1894,3 +1894,29 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .lab-pop p.small{margin:6px 0}
 .lab-pop textarea.lab-report{min-height:62px;height:62px;flex:none;padding:8px 12px;background:#fff;background-image:none;line-height:1.4;font-size:19px}
 .lab-pop .jt-reward{margin:4px 0}
+
+/* 📈 ההתקדמות שלי */
+.prog-row .prog-mini{color:#ffe7a6;letter-spacing:.5px}
+.prog-up{background:#2fcf6f;color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:16px}
+.prog-page{max-width:1100px;margin:0 auto;padding:8px 16px 24px}
+.prog-head{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.prog-head .big-title{margin:0;text-align:start}
+.prog-head .story{margin:4px 0 0;color:#fff;opacity:.92}
+.prog-me{width:86px;height:86px;flex:none;border-radius:50%;background:#fff6dc;border:4px solid var(--gold);overflow:hidden;display:block}
+.prog-me svg{width:100%;height:100%}
+.prog-total{margin-inline-start:auto;background:linear-gradient(180deg,var(--gold),var(--gold2));border:3px solid var(--ink);border-radius:20px;padding:8px 16px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 0 var(--ink)}
+.prog-total b{font:800 44px var(--display);color:var(--ink);line-height:1}.prog-total small{font-weight:700;color:var(--ink);line-height:1.2}
+.prog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.prog-card{background:#fffaf0;border:3px solid var(--ink);border-radius:22px;padding:14px 16px;box-shadow:0 5px 0 var(--ink);color:var(--ink);position:relative}
+.pc-top{display:flex;align-items:center;gap:10px}
+.pc-e{font-size:38px;line-height:1}.pc-name{font:700 26px var(--display)}
+.pc-lv{margin-inline-start:auto;background:var(--purple2,#6b3fd4);color:#fff;border-radius:999px;padding:3px 14px;font:800 20px var(--display)}
+.pc-lv small{opacity:.75;font-size:14px}
+.pc-title{font:700 20px var(--display);color:var(--gold2);margin:4px 0 8px}
+.pc-bar{position:relative;height:22px;border-radius:12px;background:#efe4cc;border:2px solid var(--ink);overflow:hidden}
+.pc-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffc928,#2fcf6f);border-radius:10px;transition:width .6s}
+.pc-bar span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--ink)}
+.pc-next{margin:8px 0 4px;font-weight:700;font-size:18px}
+.pc-facts{margin:4px 0 0;padding-inline-start:20px;font-size:17px;line-height:1.6;color:var(--ink2)}
+.pc-week{display:inline-block;margin-top:8px;background:#dff7e6;border:2px solid #2fcf6f;color:#1d7a43;border-radius:999px;padding:2px 12px;font-weight:800;font-size:16px}
+.pc-read{background:#f2f8ff}.pc-comp{background:#f6f0ff}.pc-write{background:#fff6ea}.pc-math{background:#effbf3}.pc-en{background:#fff0f3}

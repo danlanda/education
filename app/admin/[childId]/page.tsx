@@ -304,7 +304,7 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
   };
   return (
     <>
-      {(() => { const pend = (VIDEOS as Row[]).filter(v => !v.own && !(settings.videosOk || []).includes(v.id) && !(settings.videosNo || []).includes(v.id)).length;
+      {(() => { const pend = (VIDEOS as Row[]).filter(v => !v.own && !v.pre && !(settings.videosOk || []).includes(v.id) && !(settings.videosNo || []).includes(v.id)).length;
         return pend && settings.videos !== false ? <a className="a-card" href="?tab=settings" style={{ display: 'block', textDecoration: 'none', color: 'inherit', background: '#fff8e1' }}>🎬 <b>{pend} סרטונים מחכים לאישור שלך</b><div className="a-help">הילד רואה סרטון רק אחרי שאישרת. לחץ כדי לראות ולאשר (בהגדרות).</div></a> : null; })()}
       {!(child.grade === 0 || child.settings?.mode === 'kinder') && <ChallengeCard s={s} child={child} ledger={d.ledger} reload={reload} />}
       <JointCard s={s} child={child} settings={settings} setSettings={setSettings} />

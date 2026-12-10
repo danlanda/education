@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import type { Row } from '@/lib/admin';
-import { VIDEOS, TOPICS as TOPICS0, WORLDS as WORLDS0, videoKey, ytThumb } from '@/lib/game/videos.js';
+import { VIDEOS, TOPICS as TOPICS0, WORLDS as WORLDS0, videoKey, ytThumb, videoStatus } from '@/lib/game/videos.js';
 const TOPICS = TOPICS0 as Record<string, { title: string; world?: string }>;
 const WORLDS = WORLDS0 as Record<string, string>;
 
@@ -12,7 +12,7 @@ export default function VideosCard({ settings, save }: { settings: Row; save: (s
   const [preview, setPreview] = useState<Row | null>(null);
   const ok: string[] = settings.videosOk || [], no: string[] = settings.videosNo || [];
   const list = (VIDEOS as Row[]).filter(v => !v.own);
-  const pending = list.filter(v => !ok.includes(videoKey(v)) && !no.includes(videoKey(v))).length;
+  const pending = list.filter(v => videoStatus(v, settings) === 'wait').length;
   const set = (v: Row, yes: boolean) => {
     const k = videoKey(v);
     save({ ...settings, videosOk: yes ? [...ok.filter(x => x !== k), k] : ok.filter(x => x !== k), videosNo: yes ? no.filter(x => x !== k) : [...no.filter(x => x !== k), k] });
@@ -25,12 +25,12 @@ export default function VideosCard({ settings, save }: { settings: Row; save: (s
       <p className="a-help">בכל פרק מופיע סרטון קצר על הנושא של הפרק, בתוך חלון במשחק. כל הסרטונים נבחרו מערוצים חינוכיים מוכרים, אבל <b>הילד רואה רק סרטון שאישרת</b> – תסתכל ותאשר. רוב הסרטונים באנגלית – וזה מעולה: חשיפה טבעית לאנגלית דרך נושא שהוא כבר מכיר מהסיפור. הנגן נעול: בלי סרטונים מומלצים, בלי כפתורים של יוטיוב, ואי אפשר לצאת ממנו ליוטיוב.</p>
       <label className="a-label"><input type="checkbox" checked={settings.videos !== false} onChange={e => save({ ...settings, videos: e.target.checked })} /> להראות סרטונים (רק מאושרים)</label>
       {pending > 0 && <div className="a-msg" style={{ background: '#fff3c4', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>⏳ {pending} סרטונים מחכים לאישור שלך
-        <button className="a-chip" onClick={() => { if (confirm(`לאשר את כל ${pending} הסרטונים שמחכים? (אפשר לבטל כל אחד בנפרד אחר כך)`)) approveMany(list.filter(v => !ok.includes(videoKey(v)) && !no.includes(videoKey(v)))); }}>✔ לאשר את כולם</button></div>}
+        <button className="a-chip" onClick={() => { if (confirm(`לאשר את כל ${pending} הסרטונים שמחכים? (אפשר לבטל כל אחד בנפרד אחר כך)`)) approveMany(list.filter(v => videoStatus(v, settings) === 'wait')); }}>✔ לאשר את כולם</button></div>}
       {!list.length && <p className="a-help">עוד אין סרטונים ברשימה.</p>}
       {topics.map((t, ti) => { const w = TOPICS[t].world || 'history', newW = ti === 0 || (TOPICS[topics[ti - 1]].world || 'history') !== w; return (
         <div key={t} style={{ marginTop: 12 }}>{newW && <h3 style={{ margin: '18px 0 4px', fontSize: 17, borderBottom: '2px solid #eee', paddingBottom: 4 }}>{WORLDS[w]}</h3>}<div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}><b>{plain(TOPICS[t].title)}</b>
-          {list.some(v => v.topic === t && !ok.includes(videoKey(v))) && <button className="a-chip" onClick={() => approveMany(list.filter(v => v.topic === t && !no.includes(videoKey(v))))}>✔ לאשר את כל הסרטונים של הנושא</button>}</div>
-          {list.filter(v => v.topic === t).map(v => { const k = videoKey(v), st = ok.includes(k) ? 'ok' : no.includes(k) ? 'no' : 'wait';
+          {list.some(v => v.topic === t && videoStatus(v, settings) !== 'ok') && <button className="a-chip" onClick={() => approveMany(list.filter(v => v.topic === t && !no.includes(videoKey(v))))}>✔ לאשר את כל הסרטונים של הנושא</button>}</div>
+          {list.filter(v => v.topic === t).map(v => { const k = videoKey(v), st = videoStatus(v, settings);
             return (
               <div key={k} className="a-row" style={{ gap: 10, alignItems: 'center', marginTop: 8, padding: 8, borderRadius: 12, background: st === 'ok' ? '#e9fbef' : st === 'no' ? '#f6f2f2' : '#fffaf0' }}>
                 <button onClick={() => setPreview(v)} style={{ border: 0, padding: 0, background: 'none', cursor: 'pointer', position: 'relative' }}>
