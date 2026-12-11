@@ -1920,3 +1920,43 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .pc-facts{margin:4px 0 0;padding-inline-start:20px;font-size:17px;line-height:1.6;color:var(--ink2)}
 .pc-week{display:inline-block;margin-top:8px;background:#dff7e6;border:2px solid #2fcf6f;color:#1d7a43;border-radius:999px;padding:2px 12px;font-weight:800;font-size:16px}
 .pc-read{background:#f2f8ff}.pc-comp{background:#f6f0ff}.pc-write{background:#fff6ea}.pc-math{background:#effbf3}.pc-en{background:#fff0f3}
+
+/* 🔄 שיעור עם דיאנה – מי מדבר עכשיו (פנים מול פנים) */
+.tu-turn{display:flex;align-items:center;justify-content:center;gap:18px;width:100%}
+.tt-who{display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .35s,opacity .35s,filter .35s}
+.tt-tag{font-weight:800;font-size:18px;border-radius:999px;padding:3px 12px;background:#f1ecf7;color:var(--ink2);transition:background .3s,color .3s}
+.tt-av{position:relative;display:block;width:130px;height:130px;border-radius:50%;background:#e9f3ff;border:6px solid #fff;box-shadow:0 0 0 5px #cfd8e3,0 12px 26px rgba(40,40,80,.2);transition:box-shadow .3s}
+.tt-av svg{position:relative;z-index:1;width:100%;height:100%;border-radius:50%;display:block}
+.tt-av em{--v:0;position:absolute;inset:-14px;border-radius:50%;border:6px solid #29c48b;opacity:0;transform:scale(calc(1 + var(--v) * .22));transition:transform .1s linear,opacity .25s;pointer-events:none}
+.tt-arrow{width:54px;display:flex;justify-content:center;font-size:34px;color:#c8bfd6}
+.tt-arrow i{font-style:normal}
+.tt-arrow i::before{content:'···'}
+/* דיאנה מדברת: היא גדולה ומוארת, הילד קטן ושקט */
+.tu-turn[data-t=speaking] .tt-me,.tu-turn[data-t=thinking] .tt-me{transform:scale(.8);opacity:.45;filter:grayscale(.6)}
+.tu-turn[data-t=speaking] .tt-diana .tt-tag{background:#e2557a;color:#fff}
+.tu-turn[data-t=speaking] .tt-arrow i::before{content:'◀';color:#e2557a;animation:ttgo 1s ease-in-out infinite}
+/* תורו: הוא גדול ומואר, הטבעת הירוקה זזה עם הקול שלו */
+.tu-turn[data-t=listening] .tt-diana{transform:scale(.8);opacity:.5;filter:grayscale(.5)}
+.tu-turn[data-t=listening] .tt-me{transform:scale(1.12)}
+.tu-turn[data-t=listening] .tt-av{box-shadow:0 0 0 5px #29c48b,0 0 28px rgba(41,196,139,.55)}
+.tu-turn[data-t=listening] .tt-av em{opacity:calc(.35 + var(--v))}
+.tu-turn[data-t=listening] .tt-me .tt-tag{background:#29c48b;color:#fff;animation:pop .45s}
+.tu-turn[data-t=listening] .tt-arrow i::before{content:"▶";color:#29c48b;animation:ttback 1s ease-in-out infinite}
+.tu-turn[data-t=thinking] .tt-arrow i::before{content:'💭';animation:enpulse 1.2s ease-in-out infinite}
+.tu-turn[data-t=connecting] .tt-me{opacity:.6}
+@keyframes ttgo{0%,100%{transform:translateX(0)}50%{transform:translateX(-8px)}}
+@keyframes ttback{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+.tu-face.thinking img{box-shadow:0 0 0 5px #9b7fe0,0 14px 30px rgba(60,20,60,.25);animation:enpulse 1.4s ease-in-out infinite}
+/* הפס עם המילים */
+.tu-state{border-radius:999px;padding:8px 22px;background:#f3eef9;transition:background .3s,color .3s}
+.tu-state.speaking{background:#ffe6ee;color:#b8325a}
+.tu-state.listening,.tu-state.nudge{background:#29c48b;color:#fff;box-shadow:0 5px 0 #1c9468;font-size:26px}
+.tu-state.thinking{background:#efe8ff;color:#6a4fc0}
+.tu-state.wait{background:#ffb648;color:#5a3300}
+.tu-state.flash{animation:pop .45s}
+.tu-state.nudge{animation:ttnudge 1.3s ease-in-out infinite}
+@keyframes ttnudge{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.tutor.kid .tt-av{width:170px;height:170px}
+.tutor.kid .tt-tag{font-size:34px;padding:2px 14px}
+.tutor.kid .tu-state{font-size:46px;padding:4px 26px}
+@media (max-height:760px){.tu-turn .tu-face{width:150px;height:150px}.tt-av{width:104px;height:104px}.tutor.kid .tt-av{width:130px;height:130px}.tutor.kid .tu-turn .tu-face{width:160px;height:160px}}
