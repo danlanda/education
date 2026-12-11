@@ -15,6 +15,8 @@ import { READ_LEVELS, CHALLENGES } from '@/lib/game/learner.js';
 import { VIDEOS } from '@/lib/game/videos.js';
 import { rewardsOf, isOwed, prizeTitle } from '@/lib/game/rewards.js';
 import { challengeProgress, CHALLENGE_REWARD, CHALLENGE_REASON, CHALLENGE_TABLES } from '@/lib/game/times.js';
+const BIZ_EV: Record<string, string> = { hanukkah: 'חנוכה', purim: 'פורים', pesach: 'פסח', atzmaut: 'יום העצמאות', lagbaomer: 'ל"ג בעומר', shavuot: 'שבועות', roshhashana: 'ראש השנה', kippur: 'יום כיפור', sukkot: 'סוכות',
+  vac_summer: 'החופש הגדול', vac_pesach: 'חופשת פסח', vac_sukkot: 'חופשת סוכות', pollution: 'זיהום בים', rival: 'מתחרה', rivalgone: 'המתחרה נסגר', costup: 'הספק העלה מחיר', sale: 'מבצע אצל הספק', tourists: 'תיירים', dayoff: 'יום חופש בבתי הספר', lifeguards: 'שביתת מצילים' };
 
 const NIKUD = /[֑-ׇ]/g;
 const plain = (s: string) => String(s || '').replace(NIKUD, '');
@@ -289,7 +291,8 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
       case 'exp': return `🧪 ניסוי "${plain(x.title || '')}": ${x.choice === 'video' ? (x.watched ? 'צפה בסרטון של הניסוי' : 'פתח את הסרטון ולא סיים') : x.choice === 'home' ? 'בחר לעשות אותו איתך בבית' : 'ביקש לראות סרטון שמחכה לאישור שלך'}`;
       case 'lab_ask': return `🧪 סימן שעשיתם יחד את הניסוי "${plain(x.title || '')}"${x.report ? ` וכתב: "${x.report}"` : ''} – מחכה לאישור`;
       case 'biz_open': return `🍦 פתח דוכן ארטיקים בחוף (השקיע ${x.cost} מטבעות)`;
-      case 'biz_day': return `🍦 יום בדוכן: קנה ${x.stock} ארטיקים, מכר ${x.sold} ב־${x.price} מטבעות${x.sign ? ' (עם שלט)' : ''} → ${x.profit >= 0 ? `רווח ${x.profit}` : `הפסד ${-x.profit}`}${x.left ? ` · ${x.left} נמסו` : ''} · חישב נכון ${x.math || 0}/2`;
+      case 'biz_day': if (!x.stock) return `🍦 החליט לא לפתוח את הדוכן היום${(x.ev || []).length ? ` (${(x.ev as string[]).map(e => BIZ_EV[e] || e).join(', ')})` : ''} – בלי רווח ובלי הפסד`;
+        return `🍦 יום בדוכן${(x.ev || []).length ? ` (${(x.ev as string[]).map(e => BIZ_EV[e] || e).join(', ')}${x.rival ? ` – המתחרה מכר ב־${x.rival}` : ''})` : ''}: קנה ${x.stock} ארטיקים, מכר ${x.sold} ב־${x.price} מטבעות${x.sign ? ' (עם שלט)' : ''} → ${x.profit >= 0 ? `רווח ${x.profit}` : `הפסד ${-x.profit}`}${x.left ? ` · ${x.left} נמסו` : ''} · חישב נכון ${x.math || 0}/2`;
       case 'biz_up': return `🧊 שדרג את הדוכן: מקרר חדש (${x.cost} מטבעות)`;
       case 'bank': return x.act === 'in' ? `🏦 הפקיד ${x.n} מטבעות בבנק (יש שם ${x.bal})` : x.act === 'out' ? `🏦 משך ${x.n} מטבעות מהבנק (נשארו ${x.bal})` : `🏦 קיבל ${x.n} מטבעות ריבית (יש בבנק ${x.bal})`;
       case 'piggy': return x.act === 'in' ? `🐷 שם ${x.n} מטבעות בחזיר החיסכון` : x.act === 'double' ? `🐷 חיכה עד למחרת – ${x.n} מטבעות הוכפלו` : `🐷 הוציא ${x.n} מטבעות מהחזיר`;
