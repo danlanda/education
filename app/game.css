@@ -2104,3 +2104,24 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .ng-alt:hover { border-color: #ffb020; transform: translateY(-1px); }
 .ng-alt .art { width: 64px; height: 38px; border-radius: 10px; overflow: hidden; display: block; }
 .ng-alt .art svg { width: 100%; height: 100%; }
+.ng-pop.two { max-width: 780px; }
+.ng-cards { display: flex; gap: 10px; align-items: stretch; justify-content: center; margin: 6px 0; }
+.ng-part { flex: 1 1 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 340px; }
+.ng-step { font-weight: 900; color: #7a4b00; }
+.ng-plus { align-self: center; font-size: 34px; font-weight: 900; color: #ffb020; }
+.ng-card { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px; border-radius: 18px; border: 3px solid #e5d6ae; background: #fff; cursor: pointer; font: inherit; color: inherit; flex: 1; }
+.ng-card:hover { border-color: #ffb020; transform: translateY(-2px); }
+.ng-card .ng-art { width: 170px; height: 86px; margin: 0 0 4px; }
+.ng-card .ng-e { font-size: 50px; }
+.ng-card b { font-size: 19px; }
+.ng-why { font-size: 14px; opacity: .75; }
+.ng-card .ng-what { font-size: 15px; font-weight: 700; line-height: 1.35; }
+.ng-part .ng-alts { margin: 0; }
+.ng-part .ng-alts > span { width: auto; }
+.ng-part.got .ng-card { opacity: .55; }
+.ng-half .ng-card { max-width: 340px; margin: 8px auto 12px; }
+.ng-parts { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 13px; color: #ffe7a6; }
+.ng-parts i { font-style: normal; }
+.ng-parts i.on { opacity: .7; text-decoration: line-through; }
+.ng-parts em { font-style: normal; opacity: .6; }
+.ng-row b small { font-size: 12px; opacity: .8; margin-inline-start: 4px; }
