@@ -2096,3 +2096,11 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .ng-loot { display: flex; gap: 12px; justify-content: center; margin: 10px 0 4px; font-size: 26px; font-weight: 900; }
 .ng-loot span { background: #fff4cf; color: #7a4b00; padding: 6px 14px; border-radius: 999px; }
 .quest.ng-row.hot { box-shadow: 0 0 0 3px #ffc928 inset; }
+.ng-pop .story { margin: 4px 0; }
+.ng-pop .display { margin: 2px 0; }
+.ng-alts { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 8px 0 2px; }
+.ng-alts > span { width: 100%; font-weight: 700; opacity: .8; }
+.ng-alt { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 14px; border: 2px solid #e5d6ae; background: #fff; cursor: pointer; font: inherit; }
+.ng-alt:hover { border-color: #ffb020; transform: translateY(-1px); }
+.ng-alt .art { width: 64px; height: 38px; border-radius: 10px; overflow: hidden; display: block; }
+.ng-alt .art svg { width: 100%; height: 100%; }
