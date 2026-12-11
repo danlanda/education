@@ -288,6 +288,12 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
       case 'joint_done': return `🤝 קיבל פרס על משימה משותפת`;
       case 'exp': return `🧪 ניסוי "${plain(x.title || '')}": ${x.choice === 'video' ? (x.watched ? 'צפה בסרטון של הניסוי' : 'פתח את הסרטון ולא סיים') : x.choice === 'home' ? 'בחר לעשות אותו איתך בבית' : 'ביקש לראות סרטון שמחכה לאישור שלך'}`;
       case 'lab_ask': return `🧪 סימן שעשיתם יחד את הניסוי "${plain(x.title || '')}"${x.report ? ` וכתב: "${x.report}"` : ''} – מחכה לאישור`;
+      case 'biz_open': return `🍦 פתח דוכן ארטיקים בחוף (השקיע ${x.cost} מטבעות)`;
+      case 'biz_day': return `🍦 יום בדוכן: קנה ${x.stock} ארטיקים, מכר ${x.sold} ב־${x.price} מטבעות${x.sign ? ' (עם שלט)' : ''} → ${x.profit >= 0 ? `רווח ${x.profit}` : `הפסד ${-x.profit}`}${x.left ? ` · ${x.left} נמסו` : ''} · חישב נכון ${x.math || 0}/2`;
+      case 'biz_up': return `🧊 שדרג את הדוכן: מקרר חדש (${x.cost} מטבעות)`;
+      case 'bank': return x.act === 'in' ? `🏦 הפקיד ${x.n} מטבעות בבנק (יש שם ${x.bal})` : x.act === 'out' ? `🏦 משך ${x.n} מטבעות מהבנק (נשארו ${x.bal})` : `🏦 קיבל ${x.n} מטבעות ריבית (יש בבנק ${x.bal})`;
+      case 'piggy': return x.act === 'in' ? `🐷 שם ${x.n} מטבעות בחזיר החיסכון` : x.act === 'double' ? `🐷 חיכה עד למחרת – ${x.n} מטבעות הוכפלו` : `🐷 הוציא ${x.n} מטבעות מהחזיר`;
+      case 'grocery': return `🛒 שיחק במכולת (שילם במטבעות)${x.miss ? ` · ${x.miss} טעויות` : ' · בלי טעויות'}`;
       case 'lab_done': return `🔬 קיבל פרס על ניסוי שעשיתם יחד: "${plain(x.title || '')}"`;
       case 'wheel_earn': return `🎡 הרוויח סיבוב בגלגל המזל`;
       case 'times_ready': return `🏆 ביקש מבדק בלוח הכפל (יודע ${x.known}/45)`;
