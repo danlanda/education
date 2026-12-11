@@ -2081,3 +2081,18 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .mn-booth.rival small{position:absolute;top:-6px;left:-6px;font-size:18px;font-weight:900;background:#ffc928;border-radius:999px;padding:0 8px}
 .mn-p.rival{opacity:.8;filter:hue-rotate(160deg)}
 .mn-step+.mn-row{margin-top:2px}
+
+/* 🧭 ההצעה של יובל */
+.ng-pop { text-align: center; max-width: 520px; }
+.ng-yuval { position: relative; width: 84px; height: 84px; margin: 0 auto 6px; }
+.ng-yuval img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 4px solid #ffc928; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.ng-yuval span { position: absolute; bottom: -4px; left: -6px; font-size: 30px; animation: ngspin 3s ease-in-out infinite; }
+@keyframes ngspin { 0%,100% { transform: rotate(-15deg); } 50% { transform: rotate(20deg); } }
+.ng-art { width: 200px; height: 110px; margin: 8px auto; border-radius: 18px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg,#2b3a8f,#4a9bff); }
+.ng-art svg { width: 100%; height: 100%; }
+.ng-e { font-size: 64px; filter: drop-shadow(0 4px 8px rgba(0,0,0,.3)); }
+.ng-what { font-weight: 700; }
+.ng-prize { margin: 10px auto 14px; padding: 10px 14px; border-radius: 14px; background: #fff4cf; color: #7a4b00; font-weight: 800; border: 2px dashed #ffb020; }
+.ng-loot { display: flex; gap: 12px; justify-content: center; margin: 10px 0 4px; font-size: 26px; font-weight: 900; }
+.ng-loot span { background: #fff4cf; color: #7a4b00; padding: 6px 14px; border-radius: 999px; }
+.quest.ng-row.hot { box-shadow: 0 0 0 3px #ffc928 inset; }

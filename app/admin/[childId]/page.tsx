@@ -15,6 +15,8 @@ import { READ_LEVELS, CHALLENGES } from '@/lib/game/learner.js';
 import { VIDEOS } from '@/lib/game/videos.js';
 import { rewardsOf, isOwed, prizeTitle } from '@/lib/game/rewards.js';
 import { challengeProgress, CHALLENGE_REWARD, CHALLENGE_REASON, CHALLENGE_TABLES } from '@/lib/game/times.js';
+const NUDGE_NAME: Record<string, string> = { 'w:history': 'עולם הגיבורים', 'w:stories': 'עולם הסיפורים', 'w:science': 'עולם המדע', 'w:magic': 'עולם הקסם', 'w:nature': 'עולם הטבע', 'w:geo': 'עולם הגאוגרפיה', 'w:lab': 'מעבדת המדע',
+  's:math': 'זירת החשבון', 's:times': 'לוח הכפל', 's:en': 'אנגלית באוזן', 's:tutor': 'שיעור עם דיאנה', 's:duel': 'הדו-קרב', 's:write': 'סדנת הכתיבה', 's:riddle': 'מערת החידות', 's:money': 'הדוכן בחוף' };
 const BIZ_EV: Record<string, string> = { hanukkah: 'חנוכה', purim: 'פורים', pesach: 'פסח', atzmaut: 'יום העצמאות', lagbaomer: 'ל"ג בעומר', shavuot: 'שבועות', roshhashana: 'ראש השנה', kippur: 'יום כיפור', sukkot: 'סוכות',
   vac_summer: 'החופש הגדול', vac_pesach: 'חופשת פסח', vac_sukkot: 'חופשת סוכות', pollution: 'זיהום בים', rival: 'מתחרה', rivalgone: 'המתחרה נסגר', costup: 'הספק העלה מחיר', sale: 'מבצע אצל הספק', tourists: 'תיירים', dayoff: 'יום חופש בבתי הספר', lifeguards: 'שביתת מצילים' };
 
@@ -290,6 +292,8 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
       case 'joint_done': return `🤝 קיבל פרס על משימה משותפת`;
       case 'exp': return `🧪 ניסוי "${plain(x.title || '')}": ${x.choice === 'video' ? (x.watched ? 'צפה בסרטון של הניסוי' : 'פתח את הסרטון ולא סיים') : x.choice === 'home' ? 'בחר לעשות אותו איתך בבית' : 'ביקש לראות סרטון שמחכה לאישור שלך'}`;
       case 'lab_ask': return `🧪 סימן שעשיתם יחד את הניסוי "${plain(x.title || '')}"${x.report ? ` וכתב: "${x.report}"` : ''} – מחכה לאישור`;
+      case 'nudge': { const k = String(x.key || ''), nm = NUDGE_NAME[k] || k.replace(/^w:/, 'עולם ').replace(/^s:/, 'תחנה ');
+        return x.act === 'offer' ? `🧭 יובל הציע לחזור ל${nm} (לא היה שם ${x.idle} ימים)` : x.act === 'go' ? `🧭 קיבל את ההצעה והלך ל${nm}` : x.act === 'done' ? `🧭 השלים את ההצעה: ${nm}` : x.act === 'paid' ? `🎁 פתח תיבת הפתעה (${x.coins} מטבעות + סיבוב)` : ''; }
       case 'biz_open': return `🍦 פתח דוכן ארטיקים בחוף (השקיע ${x.cost} מטבעות)`;
       case 'biz_day': if (!x.stock) return `🍦 החליט לא לפתוח את הדוכן היום${(x.ev || []).length ? ` (${(x.ev as string[]).map(e => BIZ_EV[e] || e).join(', ')})` : ''} – בלי רווח ובלי הפסד`;
         return `🍦 יום בדוכן${(x.ev || []).length ? ` (${(x.ev as string[]).map(e => BIZ_EV[e] || e).join(', ')}${x.rival ? ` – המתחרה מכר ב־${x.rival}` : ''})` : ''}: קנה ${x.stock} ארטיקים, מכר ${x.sold} ב־${x.price} מטבעות${x.sign ? ' (עם שלט)' : ''} → ${x.profit >= 0 ? `רווח ${x.profit}` : `הפסד ${-x.profit}`}${x.left ? ` · ${x.left} נמסו` : ''} · חישב נכון ${x.math || 0}/2`;
