@@ -163,6 +163,8 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 .w-pic>span{flex:1}
 .w-joint{display:flex;gap:10px;background:#fff8e1;border:2px solid #f0c35a;border-radius:16px;padding:12px;margin:12px 0;text-align:right;font-size:14px;line-height:1.55}
 .w-joint>span{flex:1}
+.w-deal{display:flex;gap:10px;background:#fff8e1;border:2px solid #f0c35a;border-radius:16px;padding:12px;margin:14px 0 4px;text-align:right;font-size:14px;line-height:1.55}
+.w-deal>span{flex:1}
 /* 🧩 השאלון כשלב בהרשמה */
 .w-card.w-wide{max-width:780px;text-align:right}
 .w-wide .w-dots{justify-content:center}

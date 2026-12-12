@@ -451,6 +451,7 @@ function PrizeShopEditor({ child, settings, setSettings }: { child: Row; setting
   return (
     <div className="a-card"><h2>🎁 חנות הפרסים של {child.name}</h2>
       <p className="a-help">מה אפשר לקנות בכרטיסים (חוץ ממסך וקלפי כדורגל). כרטיסים ביום: עד {settings.dailyTicketCap}. מחיר גבוה = יעד לחסוך אליו.</p>
+      <p className="a-help">🤝 את הפרסים קובעים יחד עם {child.name}: במשחק, בכפתור ״🎨 המשחק שלי״ ← ״העסקה שלנו״. כאן אפשר לתקן אחר כך.</p>
       {list.map((r, i) => (
         <div key={i} className="a-row" style={{ gap: 6, marginTop: 8, alignItems: 'center', flexWrap: 'wrap', borderBottom: '1px solid #eee', paddingBottom: 8 }}>
           <input className="a-input" style={{ width: 56, flex: '0 0 56px', textAlign: 'center', fontSize: 22 }} value={r.e || ''} onChange={e => upd(i, 'e', e.target.value)} aria-label="אימוג'י" />

@@ -56,7 +56,7 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
   const he = d.name.trim() || 'הוא';
 
   const gan = d.grade === 0;   // גן חובה: משחק אחר לגמרי (אותיות וחשבון בקול), בלי שאלון קריאה ופרסים
-  const stepsFor = (g: number) => [...(g === 0 ? ['child', 'interests', 'gan', 'rewards'] : ['child', 'interests', 'reading', 'rewards']), ...(withAccount && !DEMO ? ['account'] : []), 'picture', 'done'];
+  const stepsFor = (g: number) => [...(g === 0 ? ['child', 'interests', 'gan', 'helper'] : ['child', 'interests', 'reading', 'helper']), ...(withAccount && !DEMO ? ['account'] : []), 'picture', 'done'];
   const steps = stepsFor(d.grade);
   const cur = steps[step];
   const next = () => { setErr(''); setStep(s => s + 1); window.scrollTo(0, 0); };
@@ -159,15 +159,13 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
           <div className="w-nav"><button className="a-btn light" onClick={back}>→ חזרה</button><button className="a-btn gold" onClick={next}>המשך ←</button></div>
         </>}
 
-        {cur === 'rewards' && <>
-          <div className="w-emoji">🎟️</div>
-          <h1>פרסים קטנים, הרבה הצלחות</h1>
-          <div className="a-sub">על כל דף ש{he} מציל הוא מקבל כרטיס. כמה זמן מסך שווה כרטיס?</div>
-          <div className="w-grades">{[5, 10, 15].map(m => <button key={m} type="button" className={'w-grade wide' + (d.ticketMinutes === m ? ' on' : '')} onClick={() => set({ ticketMinutes: m })}>{m} דק׳</button>)}</div>
-          <div className="a-help" style={{ textAlign: 'center' }}>הוא מבקש לממש, ואתה מאשר בלחיצה. אפשר לשנות הכול אחר כך.</div>
-          <label className="a-label" style={{ marginTop: 18 }}>📞 כשהוא נתקע, למי הוא &quot;מתקשר&quot;?</label>
+        {cur === 'helper' && <>
+          <div className="w-emoji">📞</div>
+          <h1>כש{he} נתקע, למי הוא מתקשר?</h1>
+          <div className="a-sub">במשחק יש &quot;טלפון&quot;: הוא שולח שאלה, ואתם מקבלים התראה ושולחים לו רמז.</div>
           <div className="w-grades">{Object.keys(HELPERS).map(h => <button key={h} type="button" className={'w-grade wide' + (d.helper === h ? ' on' : '')} onClick={() => set({ helper: h })}>{h}</button>)}</div>
-          <div className="a-help" style={{ textAlign: 'center' }}>תקבל התראה לטלפון עם השאלה, ותשלח לו רמז. הוא יראה אותו מנוקד.</div>
+          <div className="a-help" style={{ textAlign: 'center' }}>הרמז שתשלחו יופיע לו מנוקד.</div>
+          <div className="w-deal">🤝 <span><b>ומה עם הפרסים?</b> את זה לא קובעים לבד. בכניסה הראשונה למשחק תשבו יחד עם {he} ותסגרו את &quot;העסקה שלכם&quot;: כמה דקות מסך שווה כרטיס, ועל אילו פרסים הוא חוסך.</span></div>
           {err && <div className="a-msg a-err">{err}</div>}
           <div className="w-nav"><button className="a-btn light" onClick={back}>→ חזרה</button>
             {steps.includes('account') ? <button className="a-btn gold" onClick={next}>המשך ←</button>
@@ -209,7 +207,7 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
             <div>📖 <span>תנו לו לקרוא לבד. אם הוא נתקע, יש רמזים, וגם &quot;טלפון ל{d.helper}&quot;.</span></div>
             <div>🌙 <span>כל יום נפתחים 2 דפים חדשים. כשהם נגמרים, הוא יחכה למחר. זה בכוונה.</span></div>
           </div>}
-          <div className="w-joint">🤝 <span><b>הפעם הראשונה – ביחד.</b> כש{he} נכנס למשחק בפעם הראשונה, נפתח ״בונים יחד את המשחק״: {he} בוחר מה מעניין אותו ועל מה הוא רוצה לזכות, ואתם בוחרים מה לחזק{pic === 'done' ? ' – זה כבר מסומן לפי התמונה' : ''}. 3 דקות, ליד המחשב.</span></div>
+          <div className="w-joint">🤝 <span><b>הפעם הראשונה – ביחד.</b> כש{he} נכנס למשחק בפעם הראשונה, נפתח ״בונים יחד את המשחק״: {he} בוחר מה מעניין אותו, אתם בוחרים מה לחזק{pic === 'done' ? ' (כבר מסומן לפי התמונה)' : ''}, וביחד סוגרים את הפרסים – כמה שווה כרטיס ועל מה חוסכים. 5 דקות, ליד המחשב.</span></div>
           {pic !== 'done' && <div className="w-pic">🧩 <span><b>{pic === 'later' ? 'השאלון מחכה לך' : 'מומלץ'}: התמונה של {he}.</b> 5–12 דק׳, ואפשר לעצור באמצע. נמצא באזור ההורים, בלשונית ״🧩 התמונה״.</span>
             <button className="a-btn light" onClick={() => { const i = steps.indexOf('picture'); setPic(''); setStep(i); window.scrollTo(0, 0); }}>לשאלון ←</button></div>}
           <button className="a-btn block gold w-next" onClick={goPlay}>🎮 {d.name.trim() ? `${d.name.trim()} משחק` : 'מתחילים לשחק'} במכשיר הזה</button>
