@@ -12,7 +12,10 @@ type A = Record<string, number | string[]>;
 const optsOf = (it: Row) => (it.opts || (SCALES as Row)[it.sc]) as Row[];
 const noTable = (e: unknown) => /child_assessments|PGRST205|42P01|schema cache|does not exist/i.test(String((e as Row)?.message || (e as Row)?.code || e));
 
-export default function PictureCard({ child, settings, setSettings }: { child: Row; settings: Row; setSettings: (s: Row) => void }) {
+/** embed = חלק מההרשמה (Wizard): יש "אמשיך אחר כך", ואחרי התמונה – "המשך" לשלב הבא */
+export type PictureEmbed = { onLater: () => void; onNext: () => void };
+
+export default function PictureCard({ child, settings, setSettings, embed }: { child: Row; settings: Row; setSettings: (s: Row) => void; embed?: PictureEmbed }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [err, setErr] = useState('');
   const [mode, setMode] = useState<'view' | 'intro' | 'ask'>('intro');
@@ -78,6 +81,13 @@ export default function PictureCard({ child, settings, setSettings }: { child: R
   };
   const go = async (n: number) => { await saveDraft(ans); setPage(n); window.scrollTo(0, 0); };
 
+  if (err === 'table' && embed) return (
+    <div className="a-card dg-intro">
+      <div className="dg-big">🧩</div>
+      <h2>השאלון יגיע בקרוב</h2>
+      <p>עוד רגע הוא יהיה זמין באזור ההורים (בלשונית ״🧩 התמונה״). בינתיים – אפשר להמשיך, הכול כבר מוכן.</p>
+      <button className="a-btn gold" onClick={embed.onLater}>המשך ←</button>
+    </div>);
   if (err === 'table') return (
     <div className="a-card a-urgent"><h2>🧩 צריך להפעיל את השאלון במסד הנתונים</h2>
       <p>השאלון נשמר בטבלה מוגנת חדשה, שעוד לא נוצרה. צריך להריץ פעם אחת את הקובץ <code>supabase/migrations/0002_child_assessments.sql</code> ב־Supabase (SQL Editor). אחרי זה – לרענן את הדף.</p></div>);
@@ -87,6 +97,7 @@ export default function PictureCard({ child, settings, setSettings }: { child: R
     <div className="a-card dg-intro">
       {err && <div className="a-msg a-err">{err}</div>}
       <div className="dg-big">🧩</div>
+      {embed && <div className="dg-kicker">שלב אחרון בהרשמה · מומלץ</div>}
       <h2>התמונה של {name}</h2>
       <p>כמה שאלות על הלמידה של {name} – כדי להבין איפה הוא חזק, איפה קשה לו ולמה. השאלות מותאמות לגיל ({BAND_NAME[band as keyof typeof BAND_NAME]}).
         בכל תחום יש שאלה אחת קצרה, ואם מסמנים שיש קושי – נפתחות עוד כמה שאלות שיורדות לפרטים.</p>
@@ -96,7 +107,9 @@ export default function PictureCard({ child, settings, setSettings }: { child: R
       <div className="a-row" style={{ gap: 8, flexWrap: 'wrap' }}>
         <button className="a-btn gold" onClick={() => { setMode('ask'); setPage(0); }}>{draftId ? 'להמשיך מאיפה שעצרנו' : 'מתחילים'} ←</button>
         {done && <button className="a-btn light" onClick={() => setMode('view')}>חזרה לתמונה</button>}
+        {embed && !done && <button className="a-btn light dg-later" onClick={embed.onLater}>אמשיך אחר כך</button>}
       </div>
+      {embed && <p className="a-help">אפשר לחזור לשאלון בכל רגע מאזור ההורים. בלעדיו המשחק עובד – אבל פחות מותאם ל{name}.</p>}
     </div>
   );
 
@@ -132,6 +145,7 @@ export default function PictureCard({ child, settings, setSettings }: { child: R
             ? <button className="a-btn" disabled={!ready} onClick={() => go(page + 1)}>הלאה ←</button>
             : <button className="a-btn gold" disabled={busy} onClick={finish}>{busy ? '...' : 'לבנות את התמונה ✨'}</button>}
         </div>
+        {embed && <div className="dg-later-row"><button type="button" className="a-link" onClick={async () => { await saveDraft(ans); embed.onLater(); }}>💾 לשמור ולהמשיך אחר כך</button></div>}
       </div>
     );
   }
@@ -143,6 +157,8 @@ export default function PictureCard({ child, settings, setSettings }: { child: R
   return (
     <>
       {err && <div className="a-card a-msg a-err">{err}</div>}
+      {embed && <div className="a-card dg-embed-top"><b>✨ התמונה של {name} מוכנה.</b> המשחק כבר מתאים את עצמו אליה. אפשר לקרוא עכשיו, או להמשיך ולחזור אליה מאזור ההורים.
+        <button className="a-btn gold" onClick={embed.onNext}>המשך ←</button></div>}
       <div className="a-card dg-head">
         <div className="a-row" style={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
           <div><h2>🧩 התמונה של {name}</h2><div className="a-help">{BAND_NAME[pic.band as keyof typeof BAND_NAME]} · עודכן {new Date(done.completed_at || done.updated_at || done.created_at).toLocaleDateString('he-IL')}</div></div>
@@ -165,17 +181,18 @@ export default function PictureCard({ child, settings, setSettings }: { child: R
       {pic.helps.length > 0 && <div className="a-card"><h2>🗝️ מה עוזר לו ללמוד</h2><div className="a-help">{pic.helps.join(' · ')}</div></div>}
       {pic.recs.length > 0 && <div className="a-card dg-recs"><h2>🩺 מה כדאי לבדוק עם איש מקצוע</h2><ul className="dg-list">{pic.recs.map((r: string) => <li key={r}>{r}</li>)}</ul>
         <div className="a-help">אלה המלצות להתייעצות, לא אבחנה. הכי טוב להתחיל בשיחה עם המורה / הגננת – לשמוע אם גם הם רואים את זה.</div></div>}
-      <div className="a-card dg-next"><h2>🎨 השלב הבא: לבנות את המשחק יחד עם {name}</h2>
+      {!embed && <div className="a-card dg-next"><h2>🎨 השלב הבא: לבנות את המשחק יחד עם {name}</h2>
         <p>עכשיו החלק המשותף: שבו יחד מול המשחק ולחצו על <b>״🎨 המשחק שלי״</b> בתחתית מסך הבית. {name} יבחר מה מעניין אותו ועל מה הוא רוצה לזכות,
           ואתם תראו שם את מה שכדאי לחזק{pic.focus.length || pic.focusKid.length ? ' – כבר מסומן לפי התמונה' : ''}.</p>
         {pic.sessionMin && <div className="a-help">⏱️ לפי מה שסיפרתם, המשחק יציע הפסקה אחרי {pic.sessionMin} דקות.</div>}
-      </div>
+      </div>}
       <div className="a-card dg-priv"><h2>🔒 איפה זה נשמר</h2>
         <p className="a-help">התשובות נשמרות בטבלה נפרדת שרק ההורים במשפחה רואים. למשחק של {name} עובר רק מה שנגזר מהן: רמת הקריאה, מה לחזק ואורך ההפסקה – לא התשובות עצמן.
           {history.length > 1 ? ` מילאתם את השאלון ${history.length} פעמים – כל פעם נשמרת, כדי שאפשר יהיה לראות התקדמות.` : ''}</p>
-        <button className="a-btn light" disabled={busy} onClick={remove}>🗑️ מחיקת כל התשובות</button>
+        {!embed && <button className="a-btn light" disabled={busy} onClick={remove}>🗑️ מחיקת כל התשובות</button>}
       </div>
       <p className="dg-disc">ℹ️ {DISCLAIMER}</p>
+      {embed && <button className="a-btn block gold" onClick={embed.onNext}>המשך ←</button>}
     </>
   );
 }

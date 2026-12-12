@@ -1,11 +1,14 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { DEMO, sb } from '@/lib/supabase/client';
-import { Logo } from '@/components/Art';
+import { api, type Row } from '@/lib/admin';
+import PictureCard from '@/components/admin/PictureCard';
 
-/* אונבורדינג להורה: קודם מספרים על הילד, ורק בסוף פותחים חשבון.
-   withAccount=false כשההורה כבר מחובר (למשל מוסיף ילד נוסף). */
+/* אונבורדינג להורה: קודם מספרים על הילד, אחר כך פותחים חשבון,
+   ואז השלב המעמיק – "התמונה של הילד" (שאלון לפי הגיל, אפשר "אמשיך אחר כך") – ובסוף ההעברה להיכרות המשותפת עם הילד.
+   withAccount=false כשההורה כבר מחובר (למשל מוסיף ילד נוסף).
+   resume=<childId> – חוזרים מאישור המייל: הילד כבר נוצר, ממשיכים ישר לשאלון. */
 
 const INTERESTS = [
   { k: 'היסטוריה', e: '🏛️' }, { k: 'הרפתקאות', e: '🗺️' }, { k: 'גיבורי על', e: '🦸' }, { k: 'חלל', e: '🚀' },
@@ -36,22 +39,49 @@ export async function createFamilyFromIntake(d: Data): Promise<string> {
   return String(data);
 }
 
-export default function Wizard({ withAccount }: { withAccount: boolean }) {
+const unNikud = (s: string) => String(s || '').replace(/[\u0591-\u05C7]/g, '');
+
+export default function Wizard({ withAccount, resume }: { withAccount: boolean; resume?: string }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [d, setD] = useState<Data>({ name: '', grade: 3, interests: [], reading: READING[1].k, challenges: [], ticketMinutes: 5, helper: 'אבא', notes: '' });
   const [email, setEmail] = useState(''), [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false), [err, setErr] = useState(''), [waitEmail, setWaitEmail] = useState(false);
   const [childId, setChildId] = useState('');
+  const [kid, setKid] = useState<Row | null>(null), [kidSet, setKidSet] = useState<Row>({});
+  const [pic, setPic] = useState<'' | 'done' | 'later'>('');
   const set = (p: Partial<Data>) => setD({ ...d, ...p });
   const toggle = (k: 'interests' | 'challenges', v: string) => set({ [k]: d[k].includes(v) ? d[k].filter(x => x !== v) : [...d[k], v] } as Partial<Data>);
   const he = d.name.trim() || 'הוא';
 
   const gan = d.grade === 0;   // גן חובה: משחק אחר לגמרי (אותיות וחשבון בקול), בלי שאלון קריאה ופרסים
-  const steps = gan ? ['child', 'interests', 'gan', 'rewards', ...(withAccount && !DEMO ? ['account'] : []), 'done'] : ['child', 'interests', 'reading', 'rewards', ...(withAccount && !DEMO ? ['account'] : []), 'done'];
+  const stepsFor = (g: number) => [...(g === 0 ? ['child', 'interests', 'gan', 'rewards'] : ['child', 'interests', 'reading', 'rewards']), ...(withAccount && !DEMO ? ['account'] : []), 'picture', 'done'];
+  const steps = stepsFor(d.grade);
   const cur = steps[step];
   const next = () => { setErr(''); setStep(s => s + 1); window.scrollTo(0, 0); };
   const back = () => { setErr(''); setStep(s => Math.max(0, s - 1)); };
+
+  // חוזרים מאישור המייל: הילד כבר נוצר – ממלאים את הפרטים שלו וקופצים לשאלון
+  useEffect(() => {
+    if (!resume) return;
+    api().child(resume).then(c => {
+      const g = Number(c.grade ?? 3), it = c.intake || {}, st = c.settings || {};
+      setD(x => ({ ...x, name: c.name || '', grade: g, interests: it.interests || [], reading: it.reading || x.reading, challenges: it.challenges || [],
+        ticketMinutes: st.ticketMinutes || x.ticketMinutes, helper: unNikud(st.helperName) || x.helper, notes: it.notes || '' }));
+      setChildId(resume); setStep(stepsFor(g).indexOf('picture'));
+    }).catch(() => router.replace('/'));
+  }, [resume]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // שלב השאלון: טוענים את הילד שנוצר (שם וכיתה – ממה שההורה מילא עכשיו)
+  useEffect(() => {
+    if (cur !== 'picture' || !childId) return;
+    let off = false;
+    api().child(childId).catch(() => ({} as Row)).then(c => {
+      if (off) return;
+      setKid({ ...c, id: childId, name: d.name.trim() || c.name, grade: d.grade, intake: c.intake || {} }); setKidSet(c.settings || {});
+    });
+    return () => { off = true; };
+  }, [cur, childId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function finishWithoutAccount() {
     setBusy(true); setErr('');
@@ -64,7 +94,8 @@ export default function Wizard({ withAccount }: { withAccount: boolean }) {
   async function signUp(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr('');
     try {
-      const { data, error } = await sb().auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + '/' } });
+      // השאלון נשמר גם בחשבון עצמו – כדי שאפשר יהיה לאשר את המייל גם ממכשיר אחר
+      const { data, error } = await sb().auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + '/', data: { intake: d } } });
       if (error) throw error;
       if (!data.session) {
         // צריך לאשר מייל – שומרים את השאלון ונשלים אותו אחרי ההתחברות
@@ -83,7 +114,7 @@ export default function Wizard({ withAccount }: { withAccount: boolean }) {
 
   return (
     <div className="a-auth">
-      <div className="a-auth-card w-card">
+      <div className={'a-auth-card w-card' + (cur === 'picture' ? ' w-wide' : '')}>
         <div className="w-dots">{steps.map((s, i) => <i key={s} className={i <= step ? 'on' : ''} />)}</div>
 
         {cur === 'child' && <>
@@ -145,11 +176,11 @@ export default function Wizard({ withAccount }: { withAccount: boolean }) {
         {cur === 'account' && (waitEmail ? <>
           <div className="w-emoji">📬</div>
           <h1>כמעט סיימנו!</h1>
-          <div className="a-sub">שלחנו לך מייל לאישור ל-<b dir="ltr">{email}</b>.<br />לחץ על הקישור שבמייל, והמשחק של {he} יחכה לך מוכן.</div>
+          <div className="a-sub">שלחנו לך מייל לאישור ל-<b dir="ltr">{email}</b>.<br />לחץ על הקישור שבמייל (אפשר גם מהטלפון) – ונמשיך משם לשלב האחרון: התמונה של {he}.</div>
         </> : <form onSubmit={signUp}>
           <div className="w-emoji">🔐</div>
-          <h1>אחרון: חשבון הורה</h1>
-          <div className="a-sub">כדי לשמור את ההתקדמות של {he}, ולשלוח לך התראות.</div>
+          <h1>חשבון הורה</h1>
+          <div className="a-sub">כדי לשמור את ההתקדמות של {he}, ולשלוח לך התראות.<br /><small>אחרי זה: שאלון היכרות קצר על הלמידה של {he} (אפשר גם אחר כך).</small></div>
           <label className="a-label">אימייל</label>
           <input className="a-input" type="email" dir="ltr" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" />
           <label className="a-label">סיסמה (לפחות 6 תווים)</label>
@@ -158,6 +189,11 @@ export default function Wizard({ withAccount }: { withAccount: boolean }) {
           <div className="w-nav"><button type="button" className="a-btn light" onClick={back}>→ חזרה</button><button className="a-btn gold" disabled={busy}>{busy ? '...' : 'יצירת חשבון ✨'}</button></div>
           <div className="a-help" style={{ textAlign: 'center', marginTop: 12 }}>כבר רשום? <a href="/login">כניסה</a></div>
         </form>)}
+
+        {cur === 'picture' && (kid ? <div className="w-picture">
+          <PictureCard child={kid} settings={kidSet} setSettings={setKidSet}
+            embed={{ onLater: () => { setPic('later'); next(); }, onNext: () => { setPic('done'); next(); } }} />
+        </div> : <div className="a-help">טוען…</div>)}
 
         {cur === 'done' && <>
           <div className="w-emoji">🎉</div>
@@ -172,8 +208,9 @@ export default function Wizard({ withAccount }: { withAccount: boolean }) {
             <div>📖 <span>תנו לו לקרוא לבד. אם הוא נתקע, יש רמזים, וגם &quot;טלפון ל{d.helper}&quot;.</span></div>
             <div>🌙 <span>כל יום נפתחים 2 דפים חדשים. כשהם נגמרים, הוא יחכה למחר. זה בכוונה.</span></div>
           </div>}
-          <div className="w-pic">🧩 <span><b>מומלץ לפני שמתחילים: התמונה של {he}.</b> שאלון היכרות לפי הגיל (5–12 דק׳) – איפה {he} חזק, איפה קשה לו ולמה. המשחק יתאים את עצמו לתשובות.</span>
-            <button className="a-btn light" onClick={() => { try { localStorage.setItem('deviceRole', 'admin'); } catch {} router.push(`/admin/${childId}?tab=picture`); }}>לשאלון ←</button></div>
+          <div className="w-joint">🤝 <span><b>הפעם הראשונה – ביחד.</b> כש{he} נכנס למשחק בפעם הראשונה, נפתח ״בונים יחד את המשחק״: {he} בוחר מה מעניין אותו ועל מה הוא רוצה לזכות, ואתם בוחרים מה לחזק{pic === 'done' ? ' – זה כבר מסומן לפי התמונה' : ''}. 3 דקות, ליד המחשב.</span></div>
+          {pic !== 'done' && <div className="w-pic">🧩 <span><b>{pic === 'later' ? 'השאלון מחכה לך' : 'מומלץ'}: התמונה של {he}.</b> 5–12 דק׳, ואפשר לעצור באמצע. נמצא באזור ההורים, בלשונית ״🧩 התמונה״.</span>
+            <button className="a-btn light" onClick={() => { const i = steps.indexOf('picture'); setPic(''); setStep(i); window.scrollTo(0, 0); }}>לשאלון ←</button></div>}
           <button className="a-btn block gold w-next" onClick={goPlay}>🎮 {d.name.trim() ? `${d.name.trim()} משחק` : 'מתחילים לשחק'} במכשיר הזה</button>
           <div style={{ height: 10 }} />
           <button className="a-btn block light" onClick={goAdmin}>📱 זה הטלפון שלי: לאזור ההורים ולהפעלת התראות</button>

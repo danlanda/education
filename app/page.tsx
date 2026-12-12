@@ -31,9 +31,15 @@ export default function Home() {
       const { data } = await sb().auth.getUser();
       if (!data.user) { setView('landing'); return; }
       let kids = await api().children();
-      if (!kids.length && pending) {
-        // השאלון מולא לפני אישור המייל – משלימים עכשיו
-        try { const id = await createFamilyFromIntake(JSON.parse(pending)); localStorage.removeItem(PENDING_KEY); localStorage.setItem('kidMode', id); kids = await api().children(); } catch {}
+      // השאלון מולא לפני אישור המייל – משלימים עכשיו, וממשיכים לשלב האחרון בהרשמה ("התמונה של הילד").
+      // קודם מהדפדפן הזה, ואם אישרו את המייל ממכשיר אחר – מהחשבון עצמו
+      const intake = pending ? (() => { try { return JSON.parse(pending); } catch { return null; } })() : data.user.user_metadata?.intake;
+      if (!kids.length && intake && intake.name) {
+        try {
+          const id = await createFamilyFromIntake(intake);
+          try { localStorage.removeItem(PENDING_KEY); } catch {}
+          router.replace('/onboarding?child=' + encodeURIComponent(id)); return;
+        } catch {}
       }
       if (!kids.length) { router.replace('/onboarding'); return; }
       if (role === 'kid') { router.replace('/play/' + (kids.find(k => k.id === kid)?.id || kids[0].id)); return; }
@@ -68,9 +74,9 @@ export default function Home() {
         <div className="lp-hero">
           <div>
             <h1>הילד שלך לא אוהב לקרוא?<br />הוא פשוט עוד לא מצא את הסיפור הנכון.</h1>
-            <p>שומרי הזמן הוא משחק הרפתקאות שבו הקריאה היא הדרך היחידה להציל את ההיסטוריה. משימות קצרות, טקסט מנוקד, הצלחה בכל צעד, ואתם בתוך המשחק.</p>
+            <p>שומרי הזמן הוא משחק הרפתקאות: המוחק מוחק את כל הידע של העולם, והילד שלכם מציל אותו – בקריאה, בחשבון, באנגלית ובמדע. משימות קצרות, טקסט מנוקד, הצלחה בכל צעד, ואתם בתוך המשחק.</p>
             <a className="lp-cta" href="/start">בואו נתחיל ✨</a>
-            <span className="lp-small">שתי דקות של הרשמה · מתאים לכיתות א׳–ד׳ · מחשב וטאבלט</span>
+            <span className="lp-small">מגן חובה עד כיתה ו׳ · מחשב, טאבלט וטלפון</span>
           </div>
           <div className="lp-art">
             <div dangerouslySetInnerHTML={{ __html: scene('library', { eraser: true }) }} style={{ height: '100%' }} />
@@ -78,9 +84,18 @@ export default function Home() {
           </div>
         </div>
         <div className="lp-feats">
-          <div className="lp-feat"><div className="e">📖</div><b>קורא בלי לשים לב</b><span>סיפורים אמיתיים מההיסטוריה, 2–3 משפטים בכל מסך, הכול מנוקד. בלי הקראה, כי המטרה שיקרא בעצמו.</span></div>
+          <div className="lp-feat"><div className="e">📖</div><b>קורא בלי לשים לב</b><span>גיבורים מההיסטוריה, חלל, ים, קסמים ומעבדה – 2–3 משפטים בכל מסך, הכול מנוקד. ובגן חובה: הכול מוקרא בקול.</span></div>
           <div className="lp-feat"><div className="e">🎯</div><b>מצליח כל הזמן</b><span>משימות של 4 דקות, רמזים במקום כישלון, ופרסים קטנים בעולם האמיתי שאתם מאשרים.</span></div>
           <div className="lp-feat"><div className="e">📞</div><b>אתם בתוך המשחק</b><span>הוא &quot;מתקשר&quot; אליכם כשהוא נתקע, אתם שולחים חידות ועונים למכתבים שלו, ומקבלים התראה לטלפון.</span></div>
+        </div>
+        <div className="lp-how">
+          <h2>איך מתחילים? שלושה צעדים, בערך רבע שעה</h2>
+          <div className="lp-steps">
+            <div><i>1</i><b>מספרים על הילד</b><span>שם, כיתה, מה הוא אוהב ואיך הוא קורא – ופותחים חשבון הורה. 2 דקות.</span></div>
+            <div><i>2</i><b>התמונה של הילד</b><span>שאלון היכרות לפי הגיל: איפה הוא חזק, איפה קשה לו ולמה. המשחק מתאים את עצמו לתשובות. 5–12 דקות, אפשר גם אחר כך.</span></div>
+            <div><i>3</i><b>בונים יחד את המשחק</b><span>בפעם הראשונה יושבים יחד: הילד בוחר נושאים ופרסים, ואתם בוחרים מה לחזק. 3 דקות.</span></div>
+          </div>
+          <a className="lp-cta" href="/start">בואו נתחיל ✨</a>
         </div>
       </div>
     </div>

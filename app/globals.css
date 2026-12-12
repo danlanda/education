@@ -120,8 +120,14 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 .lp-bubble img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid var(--goldline)}
 .lp-feats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
 .lp-feat{background:rgba(255,255,255,.06);border:1px solid rgba(240,195,90,.25);border-radius:18px;padding:18px}
+.lp-how{margin-top:40px;text-align:center}
+.lp-how h2{font-family:var(--display);font-size:30px;color:#ffe7a6;margin:0 0 16px}
+.lp-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:right;margin-bottom:22px}
+.lp-steps>div{background:rgba(255,255,255,.06);border:1px solid rgba(240,195,90,.25);border-radius:18px;padding:18px;position:relative}
+.lp-steps i{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#f6d27a,#d89f2c);color:#2a1a00;font-style:normal;font-weight:900;font-size:18px;margin-bottom:6px}
+.lp-steps b{display:block;font-size:19px;margin:4px 0 6px;color:#ffe7a6}.lp-steps span{color:#d9cfff;font-size:15px;line-height:1.55}
 .lp-feat .e{font-size:36px}.lp-feat b{display:block;font-size:19px;margin:6px 0;color:#ffe7a6}.lp-feat span{color:#d9cfff;font-size:15px;line-height:1.55}
-@media (max-width:760px){ .lp-hero{grid-template-columns:1fr} .lp-hero h1{font-size:40px} .lp-feats{grid-template-columns:1fr} }
+@media (max-width:760px){ .lp-hero{grid-template-columns:1fr} .lp-hero h1{font-size:40px} .lp-feats,.lp-steps{grid-template-columns:1fr} .lp-how h2{font-size:24px} }
 
 /* 🧩 התמונה של הילד – שאלון היכרות להורה */
 .dg-nudge{display:block;text-decoration:none;color:inherit;background:#f3ecff;border:2px solid #b79cf0}
@@ -155,6 +161,20 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 .dg-next{background:#fff8e1}
 .w-pic{display:flex;align-items:center;gap:10px;background:#f3ecff;border:2px solid #b79cf0;border-radius:16px;padding:12px;margin:12px 0;text-align:right;font-size:14px;line-height:1.5}
 .w-pic>span{flex:1}
+.w-joint{display:flex;gap:10px;background:#fff8e1;border:2px solid #f0c35a;border-radius:16px;padding:12px;margin:12px 0;text-align:right;font-size:14px;line-height:1.55}
+.w-joint>span{flex:1}
+/* 🧩 השאלון כשלב בהרשמה */
+.w-card.w-wide{max-width:780px;text-align:right}
+.w-wide .w-dots{justify-content:center}
+.w-picture .a-card{box-shadow:none}
+.w-picture .a-card:last-child{margin-bottom:0}
+.dg-kicker{display:inline-block;background:#f3ecff;color:#5b3fb0;font-weight:800;font-size:13px;border-radius:999px;padding:4px 12px;margin-bottom:6px}
+.dg-later-row{text-align:center;margin-top:10px}
+.a-link{font-family:inherit;background:none;border:0;color:var(--a-muted);text-decoration:underline;cursor:pointer;font-size:14px;padding:6px}
+.dg-embed-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eefaf2;border-color:#9fd9b5;line-height:1.55}
+.dg-embed-top b{color:#1e7a46}
+.dg-embed-top .a-btn{margin-inline-start:auto}
+@media (max-width:560px){.w-card.w-wide{padding:18px 12px}.w-picture .a-card{padding:12px}}
 
 /* 📚 תוכנית הלימודים (אזור הורים) */
 .cu-grades{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
