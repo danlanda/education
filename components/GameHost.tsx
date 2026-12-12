@@ -11,6 +11,7 @@ import '@/app/islandui.css';
 import { createGame } from '@/lib/game/engine.js';
 import { supabaseStore, demoStore, setDemoKey } from '@/lib/game/store.js';
 import { DEMO, sb } from '@/lib/supabase/client';
+import { playingNow } from '@/lib/install';
 
 export default function GameHost({ childId }: { childId: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -19,6 +20,8 @@ export default function GameHost({ childId }: { childId: string }) {
     if (!ref.current) return;
     const el = ref.current;
     let game: { destroy: () => void } | null = null;
+    // 🎮 כל כניסה חדשה מתחילה במסך ההורים "מי משחק עכשיו?" (גם מהאייקון במסך הבית או מקישור שמור)
+    if (playingNow() !== childId) { router.replace('/'); return; }
     try {
       localStorage.setItem('kidMode', childId);
       // נפתח מהאייקון של הילד במסך הבית → המכשיר הזה של הילד

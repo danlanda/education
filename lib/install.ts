@@ -34,3 +34,11 @@ export function setDeviceRole(role: 'kid' | 'admin', kid?: string) {
   try { localStorage.setItem('deviceRole', role); if (kid) localStorage.setItem('kidMode', kid); } catch {}
   window.__setManifest?.();
 }
+
+/** 🎮 "מי משחק?": בכל כניסה חדשה (לשונית / פתיחה של האפליקציה) בוחרים קודם במסך ההורים מי משחק.
+    הבחירה נשמרת רק לכניסה הזו (sessionStorage) – רענון באמצע המשחק לא מחזיר למסך הבחירה, כניסה חדשה כן. */
+export const PLAYING_KEY = 'playingNow';
+export function playingNow(): string { try { return sessionStorage.getItem(PLAYING_KEY) || ''; } catch { return ''; } }
+export function startPlaying(id: string) {
+  try { sessionStorage.setItem(PLAYING_KEY, id); localStorage.setItem('kidMode', id); sessionStorage.removeItem('adminUnlocked'); } catch {}
+}

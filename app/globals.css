@@ -192,3 +192,19 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 .cu-now{border:1.5px solid #c9b8f5;background:#fff;color:#5a3fc0;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;cursor:pointer}
 .cu-now.on{background:#7a4cff;color:#fff;border-color:#7a4cff}
 .cu-grades .w-grade{width:auto;min-width:56px;padding:0 12px;font-size:19px;height:46px}
+
+/* 🎮 מסך ההורים "מי משחק עכשיו?" */
+.wp-card{max-width:560px;text-align:center}
+.wp-tag{display:inline-block;background:#f3ecff;color:#5b3fb0;font-weight:800;font-size:13px;border-radius:999px;padding:4px 12px;margin:6px 0 4px}
+.wp-kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:6px 0 18px}
+.wp-kid{font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;background:#faf7ff;border:2px solid #e3dbf5;border-radius:20px;padding:16px 10px 14px;cursor:pointer;color:var(--a-ink);transition:transform .12s,border-color .12s,box-shadow .12s}
+.wp-kid:hover,.wp-kid:focus-visible{transform:translateY(-2px);border-color:#d89f2c;box-shadow:0 8px 20px rgba(120,80,10,.15)}
+.wp-kid.last{border-color:#f0c35a;background:#fffaf0}
+.wp-av{width:84px;height:84px;display:grid;place-items:center;border-radius:50%;background:#efe8ff;overflow:hidden}
+.wp-av svg{width:84px;height:84px}
+.wp-owl{font-size:56px;line-height:1}
+.wp-kid b{font-size:24px;font-family:var(--display)}
+.wp-kid small{color:var(--a-muted);font-size:14px}
+.wp-go{margin-top:6px;background:linear-gradient(#f6d27a,#d89f2c);color:#3a2614;font-weight:800;border-radius:12px;padding:7px 16px;font-size:16px}
+.wp-links{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.wp-links a{text-decoration:none;color:#5b3fb0;font-weight:700;background:#f3ecff;border-radius:12px;padding:9px 14px;font-size:15px}

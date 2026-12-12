@@ -84,7 +84,7 @@ export default function AdminShell({ title, back, children }: { title: string; b
       <div className="a-head">
         {back && <a href={back}>→</a>}
         <h1>{title}</h1>
-        <a href={kids.length === 1 ? `/play/${kids[0].id}` : '/play'} onClick={() => { try { sessionStorage.removeItem('adminUnlocked'); } catch {} }}>🎮 למשחק</a>
+        <a href="/" onClick={() => { try { sessionStorage.removeItem('adminUnlocked'); } catch {} }}>🎮 מי משחק?</a>
         {!DEMO && <button onClick={async () => { await api().signOut(); try { localStorage.removeItem('deviceRole'); } catch {} router.replace('/login'); }}>יציאה</button>}
       </div>
       <div className="a-wrap">

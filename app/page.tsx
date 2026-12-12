@@ -2,26 +2,26 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { DEMO, sb } from '@/lib/supabase/client';
-import { api } from '@/lib/admin';
+import { api, type Row } from '@/lib/admin';
+import WhoPlays from '@/components/WhoPlays';
 import { Logo } from '@/components/Art';
 import { PENDING_KEY, createFamilyFromIntake } from '@/components/Wizard';
 import { scene } from '@/lib/game/art.js';
 
 /* מסך הבית:
    לא מחובר → דף נחיתה להורים
-   מחובר → המכשיר של הילד נפתח ישר למשחק, המכשיר של ההורה לאזור ההורים */
+   מחובר → בכל כניסה חדשה: מסך ההורים "מי משחק עכשיו?" (גם במכשיר של הילד – המשחק לא נפתח לבד) */
 export default function Home() {
   const router = useRouter();
   const [view, setView] = useState<'loading' | 'landing' | 'choose'>('loading');
-  const [kidId, setKidId] = useState('demo');
+  const [kids, setKids] = useState<Row[]>([]);
 
   useEffect(() => {
     (async () => {
-      let role: string | null = null, kid: string | null = null, pending: string | null = null;
-      try { role = localStorage.getItem('deviceRole'); kid = localStorage.getItem('kidMode'); pending = localStorage.getItem(PENDING_KEY); } catch {}
+      let role: string | null = null, pending: string | null = null, demoUsed = false;
+      try { role = localStorage.getItem('deviceRole'); pending = localStorage.getItem(PENDING_KEY); demoUsed = !!localStorage.getItem('keepers-demo'); } catch {}
       if (DEMO) {
-        if (role === 'kid') { router.replace('/play/demo'); return; }
-        if (role === 'admin') { router.replace('/admin'); return; }
+        if (role || demoUsed) { setKids(await api().children()); setView('choose'); return; }
         setView('landing'); return;
       }
       // קישור "שכחתי סיסמה" מהמייל שהגיע לדף הבית → לבחירת סיסמה חדשה
@@ -42,30 +42,14 @@ export default function Home() {
         } catch {}
       }
       if (!kids.length) { router.replace('/onboarding'); return; }
-      if (role === 'kid') { router.replace('/play/' + (kids.find(k => k.id === kid)?.id || kids[0].id)); return; }
-      if (role === 'admin') { router.replace('/admin'); return; }
-      setKidId(kids.length === 1 ? kids[0].id : '');
+      setKids(kids);
       setView('choose');
     })();
   }, [router]);
 
-  const choose = (role: 'kid' | 'admin') => { try { localStorage.setItem('deviceRole', role); } catch {} };
-
   if (view === 'loading') return <div className="a-auth"><Logo /></div>;
 
-  if (view === 'choose') return (
-    <div className="a-auth">
-      <div className="a-auth-card">
-        <Logo />
-        <h1>שומרי הזמן</h1>
-        <div className="a-sub">של מי המכשיר הזה?</div>
-        <div className="a-choice">
-          <a href={kidId ? `/play/${kidId}` : '/play'} onClick={() => choose('kid')}><span className="e">🎮</span><span><b>המכשיר של הילד</b>ייפתח ישר למשחק</span></a>
-          <a href="/admin" onClick={() => choose('admin')}><span className="e">🛠️</span><span><b>המכשיר של ההורה</b>אזור הורים, התראות, תשובות לגלגל ההצלה</span></a>
-        </div>
-      </div>
-    </div>
-  );
+  if (view === 'choose') return <WhoPlays kids={kids} />;
 
   return (
     <div className="lp">

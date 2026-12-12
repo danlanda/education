@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { DEMO, sb } from '@/lib/supabase/client';
 import { api, type Row } from '@/lib/admin';
 import PictureCard from '@/components/admin/PictureCard';
+import { startPlaying } from '@/lib/install';
 
 /* אונבורדינג להורה: קודם מספרים על הילד, אחר כך פותחים חשבון,
    ואז השלב המעמיק – "התמונה של הילד" (שאלון לפי הגיל, אפשר "אמשיך אחר כך") – ובסוף ההעברה להיכרות המשותפת עם הילד.
@@ -109,7 +110,7 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
     }
     setBusy(false);
   }
-  const goPlay = () => { try { localStorage.setItem('deviceRole', 'kid'); localStorage.setItem('kidMode', childId); } catch {} router.push('/play/' + childId); };
+  const goPlay = () => { startPlaying(childId); router.push('/play/' + childId); };
   const goAdmin = () => { try { localStorage.setItem('deviceRole', 'admin'); } catch {} router.push('/admin'); };
 
   return (
