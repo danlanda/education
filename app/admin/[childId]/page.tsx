@@ -7,6 +7,7 @@ import { KeeperHead } from '@/components/Art';
 import { KinderLearn } from '@/components/admin/KinderView';
 import LingCard, { TimesCard } from '@/components/admin/LingCard';
 import VideosCard from '@/components/admin/VideosCard';
+import PictureCard from '@/components/admin/PictureCard';
 import { api, vowelize, fmtTime, type Row } from '@/lib/admin';
 import { LEVELS, DEFAULT_SETTINGS } from '@/lib/game/content.js';
 import { ITEMS as SHOP } from '@/lib/game/avatar.js';
@@ -28,7 +29,7 @@ const SEASONS: { name: string; levels: Row[] }[] = [];
 ALL_LEVELS.filter(l => !l.locked).forEach(l => { if (l.chapter || !SEASONS.length) SEASONS.push({ name: plain(l.chapter || l.title), levels: [] }); SEASONS[SEASONS.length - 1].levels.push(l); });
 const levelTitle = (id: string) => id === 'practice' ? 'סדנת הכתיבה' : plain(ALL_LEVELS.find(l => l.id === id)?.title || id || '');
 const TABS = [
-  { id: 'overview', t: 'סקירה' }, { id: 'rewards', t: 'פרסים' }, { id: 'letters', t: 'מכתבים' },
+  { id: 'overview', t: 'סקירה' }, { id: 'picture', t: '🧩 התמונה' }, { id: 'rewards', t: 'פרסים' }, { id: 'letters', t: 'מכתבים' },
   { id: 'lifeline', t: 'גלגל הצלה' }, { id: 'riddles', t: 'חידות' }, { id: 'settings', t: 'הגדרות' },
 ];
 
@@ -72,6 +73,7 @@ function ChildView({ child }: { child: Row }) {
           {t.t}{badge[t.id] ? <span className="a-badge">{badge[t.id]}</span> : null}
         </button>))}</div>
       {tab === 'overview' && <Overview d={d} child={child} settings={settings} setSettings={setSettings} reload={load} />}
+      {tab === 'picture' && <PictureCard child={child} settings={settings} setSettings={setSettings} />}
       {tab === 'rewards' && <Rewards d={d} child={child} settings={settings} setSettings={setSettings} reload={load} />}
       {tab === 'letters' && <Letters d={d} reload={load} />}
       {tab === 'lifeline' && <Lifelines d={d} reload={load} />}
@@ -327,6 +329,7 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
     <>
       {(() => { const pend = (VIDEOS as Row[]).filter(v => !v.own && !v.pre && !(settings.videosOk || []).includes(v.id) && !(settings.videosNo || []).includes(v.id)).length;
         return pend && settings.videos !== false ? <a className="a-card" href="?tab=settings" style={{ display: 'block', textDecoration: 'none', color: 'inherit', background: '#fff8e1' }}>🎬 <b>{pend} סרטונים מחכים לאישור שלך</b><div className="a-help">הילד רואה סרטון רק אחרי שאישרת. לחץ כדי לראות ולאשר (בהגדרות).</div></a> : null; })()}
+      {!settings.diag?.at && <a className="a-card dg-nudge" href="?tab=picture">🧩 <b>בנו את התמונה של {child.name}</b><div className="a-help">שאלון היכרות קצר לפי הגיל – איפה הוא חזק, איפה קשה לו (קריאה, חשבון, קשב, רגש...) ומה כדאי לבדוק. המשחק מתאים את עצמו לפי התשובות. 5–12 דקות.</div></a>}
       {!(child.grade === 0 || child.settings?.mode === 'kinder') && <ChallengeCard s={s} child={child} ledger={d.ledger} reload={reload} />}
       <JointCard s={s} child={child} settings={settings} setSettings={setSettings} />
       <LabCard s={s} child={child} settings={settings} setSettings={setSettings} />

@@ -172,6 +172,8 @@ export default function Wizard({ withAccount }: { withAccount: boolean }) {
             <div>📖 <span>תנו לו לקרוא לבד. אם הוא נתקע, יש רמזים, וגם &quot;טלפון ל{d.helper}&quot;.</span></div>
             <div>🌙 <span>כל יום נפתחים 2 דפים חדשים. כשהם נגמרים, הוא יחכה למחר. זה בכוונה.</span></div>
           </div>}
+          <div className="w-pic">🧩 <span><b>מומלץ לפני שמתחילים: התמונה של {he}.</b> שאלון היכרות לפי הגיל (5–12 דק׳) – איפה {he} חזק, איפה קשה לו ולמה. המשחק יתאים את עצמו לתשובות.</span>
+            <button className="a-btn light" onClick={() => { try { localStorage.setItem('deviceRole', 'admin'); } catch {} router.push(`/admin/${childId}?tab=picture`); }}>לשאלון ←</button></div>
           <button className="a-btn block gold w-next" onClick={goPlay}>🎮 {d.name.trim() ? `${d.name.trim()} משחק` : 'מתחילים לשחק'} במכשיר הזה</button>
           <div style={{ height: 10 }} />
           <button className="a-btn block light" onClick={goAdmin}>📱 זה הטלפון שלי: לאזור ההורים ולהפעלת התראות</button>

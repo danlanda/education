@@ -122,3 +122,36 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 .lp-feat{background:rgba(255,255,255,.06);border:1px solid rgba(240,195,90,.25);border-radius:18px;padding:18px}
 .lp-feat .e{font-size:36px}.lp-feat b{display:block;font-size:19px;margin:6px 0;color:#ffe7a6}.lp-feat span{color:#d9cfff;font-size:15px;line-height:1.55}
 @media (max-width:760px){ .lp-hero{grid-template-columns:1fr} .lp-hero h1{font-size:40px} .lp-feats{grid-template-columns:1fr} }
+
+/* 🧩 התמונה של הילד – שאלון היכרות להורה */
+.dg-nudge{display:block;text-decoration:none;color:inherit;background:#f3ecff;border:2px solid #b79cf0}
+.dg-intro{text-align:center}.dg-intro p{max-width:620px;margin:8px auto;line-height:1.6}
+.dg-big{font-size:56px}
+.dg-steps{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.dg-steps span{background:var(--a-bg);border-radius:999px;padding:5px 12px;font-size:14px}
+.dg-disc{font-size:13px;color:#6b6478;background:#f7f5fb;border-radius:12px;padding:10px 12px;line-height:1.55}
+.dg-prog{display:flex;gap:5px;margin-bottom:10px}.dg-prog i{flex:1;height:6px;border-radius:9px;background:#e9e4f3}.dg-prog i.on{background:var(--accent)}.dg-prog i.ok{background:var(--a-green)}
+.dg-q{margin:14px 0;padding-bottom:6px}.dg-q>b{display:block;font-size:16px;margin-bottom:7px;line-height:1.45}
+.dg-opts{display:flex;flex-wrap:wrap;gap:6px}
+.dg-opts.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.dg-opt{font-family:inherit;font-size:14px;border:1.5px solid var(--a-line);border-radius:12px;padding:8px 12px;background:#fff;cursor:pointer;text-align:center;color:var(--a-ink)}
+.dg-opt.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.dg-deep{border:2px dashed #c9b6ef;border-radius:16px;padding:6px 14px;background:#fbf9ff;margin-top:8px;animation:dgIn .35s ease}
+.dg-deep-h{font-weight:800;color:#5b3fb0;margin-top:8px}
+.dg-deep .dg-q{border-bottom:1px solid #eee8f7}.dg-deep .dg-q:last-child{border-bottom:0}
+.dg-deep .dg-q.done>b{color:#6b6478}
+@keyframes dgIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.dg-nav{justify-content:space-between;margin-top:14px}
+.dg-sum{font-size:17px;line-height:1.6;margin:10px 0}
+.dg-map{display:flex;flex-wrap:wrap;gap:6px}
+.dg-pill{border:2px solid;border-radius:999px;padding:5px 12px;font-size:14px;background:#fff}
+.dg-list{margin:6px 0;padding-inline-start:20px;line-height:1.7}
+.dg-dom h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dg-dom h3{font-size:15px;margin:8px 0 2px}
+.dg-tag{color:#fff;border-radius:999px;padding:2px 10px;font-size:13px}
+.dg-game{background:#eef6ff;border-radius:12px;padding:9px 12px;margin-top:8px;line-height:1.55;font-size:15px}
+.dg-consult{background:#fff3e8;border-radius:12px;padding:9px 12px;margin-top:8px;line-height:1.55;font-size:15px}
+.dg-recs{border:2px solid #f0b37a;background:#fffaf4}
+.dg-next{background:#fff8e1}
+.w-pic{display:flex;align-items:center;gap:10px;background:#f3ecff;border:2px solid #b79cf0;border-radius:16px;padding:12px;margin:12px 0;text-align:right;font-size:14px;line-height:1.5}
+.w-pic>span{flex:1}

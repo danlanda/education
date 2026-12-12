@@ -2256,3 +2256,5 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .pf-edit{font-size:16px;color:#6a5a7a;margin:8px 0 12px}
 .station.pf-focus{outline:3px solid #3a8be0;outline-offset:3px;position:relative}
 .station.pf-focus::after{content:'💪';position:absolute;top:-12px;left:-10px;font-size:24px;background:#fff;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border:2px solid #3a8be0}
+.pf-rec{display:inline-block;margin-top:2px;padding:2px 8px;border-radius:99px;background:#e6f0ff;color:#1f4f7a !important;font-weight:700}
+.pf-diag{font-size:16px;color:#1f4f7a;background:#eaf4ff;border-radius:12px;padding:8px 12px;margin:-4px auto 14px;max-width:720px}
