@@ -1,12 +1,12 @@
 'use client';
 import { useState } from 'react';
 import { api, type Row } from '@/lib/admin';
-import { GRADES, SUBJ, KNOW, goalsOf, goalStatus, gradeSummary } from '@/lib/game/curriculum.js';
+import { GRADES, SUBJ, KNOW, goalsOf, goalStatus, gradeSummary, yearPos, yearLabel } from '@/lib/game/curriculum.js';
 import { SEASON_META } from '@/lib/game/seasons/manifest.js';
 
 /* 📚 תוכנית הלימודים לפי משרד החינוך: מה הילד צריך לדעת בסוף הכיתה, איפה מתרגלים את זה במשחק, ומה המצב שלו בכל יעד */
 const ST: Record<string, [string, string, string]> = {
-  good: ['✔ שולט', '#d7ffe2', '#11663a'], practice: ['מתאמן', '#fff3c4', '#7a5a00'], new: ['עוד לא', '#f2f0f7', '#777'], out: ['מחוץ למשחק', '#e7f1ff', '#2456a6'],
+  good: ['✔ שולט', '#d7ffe2', '#11663a'], practice: ['מתאמן', '#fff3c4', '#7a5a00'], new: ['עוד לא', '#f2f0f7', '#777'], out: ['מחוץ למשחק', '#e7f1ff', '#2456a6'], later: ['בהמשך השנה', '#f6f4fb', '#9a93b3'],
 };
 const Pill = ({ st }: { st: string }) => { const [t, bg, c] = ST[st] || ST.new; return <span className="cu-pill" style={{ background: bg, color: c }}>{t}</span>; };
 
@@ -15,7 +15,8 @@ export default function CurriculumCard({ child, s, settings, setSettings, onGrad
   const own = kinder ? 0 : Math.max(1, Math.min(6, +child.grade || 3));
   const [g, setG] = useState(own);
   const [busy, setBusy] = useState('');
-  const G = goalsOf(g) as Row, sum = gradeSummary(s, g);
+  const pos = g === own ? yearPos() : g < own ? 1 : 0;
+  const G = goalsOf(g) as Row, sum = gradeSummary(s, g, pos);
   const setNow = async (topic: string) => {
     setBusy(topic); const next = { ...settings, mathNow: settings.mathNow === topic ? undefined : topic };
     if (!next.mathNow) delete next.mathNow;
@@ -32,13 +33,14 @@ export default function CurriculumCard({ child, s, settings, setSettings, onGrad
           <button key={x.g} type="button" className={'w-grade' + (g === x.g ? ' on' : '')} onClick={() => setG(x.g)}>{x.n.replace('כיתה ', '')}{x.g === own ? ' ★' : ''}</button>))}</div>
         {g !== own && <div className="a-msg" style={{ background: '#eef7ff' }}>מציג את {GRADES[g].n} (★ = הכיתה שלו במשחק).{' '}
           <button className="a-btn light" disabled={busy === 'grade'} onClick={setGrade}>לעבור ל{GRADES[g].n}</button> – למשל בתחילת שנה, או אם רוצים לחזור/להתקדם.</div>}
-        <div className="cu-sum"><b>{sum.good}</b> מתוך {sum.all} יעדים בשליטה · <b>{sum.practice}</b> בתרגול
+        {g === own && !kinder && <div className="a-msg" style={{ background: '#f4fff6' }}>🗓️ עכשיו בערך <b>{yearLabel(pos)} {GRADES[g].n}</b>. המשחק מתרגל את מה שכבר נלמד בכיתה עד עכשיו (ובתחילת השנה – חזרה על סוף השנה הקודמת). כל נושא מתחיל ברמה קלה, כדי שתהיה הצלחה, ועולה לאט רק אחרי כמה הצלחות ברצף. סבב קשה? הבא יתחיל שוב בקל.</div>}
+        <div className="cu-sum"><b>{sum.good}</b> מתוך {sum.all} יעדים {g === own ? 'שכבר נלמדו השנה ' : ''}בשליטה · <b>{sum.practice}</b> בתרגול
           <div className="tch-bar cu-bar"><i style={{ width: `${Math.round(sum.good / Math.max(1, sum.all) * 100)}%` }} /><i className="cu-mid" style={{ width: `${Math.round(sum.practice / Math.max(1, sum.all) * 100)}%` }} /></div></div>
       </div>
       {SUBJ.filter(x => x.id !== 'know').map(sj => (G[sj.id] || []).length > 0 && (
         <div className="a-card" key={sj.id}><h2>{sj.e} {sj.n}</h2>
           {sj.id === 'math' && g === own && !kinder && <p className="a-help">🏫 יודעים מה לומדים עכשיו בכיתה? לחצו "לומדים עכשיו" – והמשחק יתרגל קודם את הנושא הזה.</p>}
-          <div className="cu-list">{(G[sj.id] as Row[]).map(goal => { const r = goalStatus(goal, s, g); return (
+          <div className="cu-list">{(G[sj.id] as Row[]).map(goal => { const r = goalStatus(goal, s, g, pos); return (
             <div className="cu-goal" key={goal.id}>
               <div className="cu-top"><b>{goal.t}</b><Pill st={r.st} /></div>
               <div className="cu-meta">{goal.how ? <span>🎮 {goal.how}</span> : null}{r.info ? <span>📈 {r.info}</span> : null}
