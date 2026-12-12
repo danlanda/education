@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, type Row } from '@/lib/admin';
 import { bandOf, BAND_NAME, domainsFor, openDeep, buildPicture, BACKGROUND, SCALES, LEVEL_UI, DISCLAIMER, DIAG_V, cleanAnswers, resultOf, gameView } from '@/lib/game/diagnose.js';
 
-/* 🧩 חלק 1 של האונבורדינג – להורה: שאלון קשיי למידה (וקצת קשב) לפי הגיל, שבונה "תמונה" של הילד.
+/* 🧩 חלק 1 של האונבורדינג – להורה: שאלון קשיי למידה לפי הגיל, שבונה "תמונה" של הילד.
    שמירה: טבלה נפרדת child_assessments (רק להורים, כל שאלון שהושלם נשמר להיסטוריה, טיוטה אחת לכל ילד).
    למשחק (children.settings) עובר רק מה שנגזר: רמת קריאה + תחומים לחיזוק (profile), אורך הפסקה (sessionMin),
    ומה לסמן באונבורדינג המשותף (diagFocus). התשובות עצמן לא מגיעות למכשיר של הילד. */
@@ -92,7 +92,7 @@ export default function PictureCard({ child, settings, setSettings }: { child: R
         בכל תחום יש שאלה אחת קצרה, ואם מסמנים שיש קושי – נפתחות עוד כמה שאלות שיורדות לפרטים.</p>
       <div className="dg-steps">{doms.map(d => <span key={d.id}>{d.e} {d.name}</span>)}<span>🗂️ הרגלים</span></div>
       <p className="a-help">⏱️ בערך 5–10 דקות. אפשר לעצור באמצע – התשובות נשמרות.</p>
-      <p className="dg-disc">🔒 שואלים רק על מה שרואים בלמידה – בלי שאלות על אבחנות, טיפולים או בריאות. {DISCLAIMER}</p>
+      <p className="dg-disc">🔒 שואלים רק על קשיי למידה – בלי שאלות על בריאות, קשב או רגש. {DISCLAIMER}</p>
       <div className="a-row" style={{ gap: 8, flexWrap: 'wrap' }}>
         <button className="a-btn gold" onClick={() => { setMode('ask'); setPage(0); }}>{draftId ? 'להמשיך מאיפה שעצרנו' : 'מתחילים'} ←</button>
         {done && <button className="a-btn light" onClick={() => setMode('view')}>חזרה לתמונה</button>}
@@ -118,7 +118,7 @@ export default function PictureCard({ child, settings, setSettings }: { child: R
           {d.level && <div className="dg-q"><b>{d.level.q}</b><Opts k={d.level.id} opts={d.level.opts} cols /></div>}
           <div className="dg-q"><b>{d.screen.q}</b><Opts k={d.id} opts={d.screen.opts} cols /></div>
           {deepOn && <div className="dg-deep">
-            <div className="dg-deep-h">🔎 {d.always ? 'עוד כמה שאלות קצרות:' : 'בואו נבין יותר לעומק:'}</div>
+            <div className="dg-deep-h">🔎 בואו נבין יותר לעומק:</div>
             {d.deep.map((it: Row) => <div key={it.id} className={'dg-q' + (ans[it.id] != null ? ' done' : '')}><b>{it.q}</b><Opts k={it.id} opts={optsOf(it)} /></div>)}
           </div>}
         </> : <>

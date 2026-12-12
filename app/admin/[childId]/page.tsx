@@ -12,7 +12,7 @@ import { api, vowelize, fmtTime, type Row } from '@/lib/admin';
 import { LEVELS, DEFAULT_SETTINGS } from '@/lib/game/content.js';
 import { ITEMS as SHOP } from '@/lib/game/avatar.js';
 import { JOINT, JOINT_CATS } from '@/lib/game/joint.js';
-import { READ_LEVELS, CHALLENGES } from '@/lib/game/learner.js';
+import { READ_LEVELS, LEARN_CHALLENGES } from '@/lib/game/learner.js';
 import { VIDEOS } from '@/lib/game/videos.js';
 import { rewardsOf, isOwed, prizeTitle } from '@/lib/game/rewards.js';
 import { challengeProgress, CHALLENGE_REWARD, CHALLENGE_REASON, CHALLENGE_TABLES } from '@/lib/game/times.js';
@@ -329,7 +329,7 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
     <>
       {(() => { const pend = (VIDEOS as Row[]).filter(v => !v.own && !v.pre && !(settings.videosOk || []).includes(v.id) && !(settings.videosNo || []).includes(v.id)).length;
         return pend && settings.videos !== false ? <a className="a-card" href="?tab=settings" style={{ display: 'block', textDecoration: 'none', color: 'inherit', background: '#fff8e1' }}>🎬 <b>{pend} סרטונים מחכים לאישור שלך</b><div className="a-help">הילד רואה סרטון רק אחרי שאישרת. לחץ כדי לראות ולאשר (בהגדרות).</div></a> : null; })()}
-      {!settings.diagFocus?.at && <a className="a-card dg-nudge" href="?tab=picture">🧩 <b>בנו את התמונה של {child.name}</b><div className="a-help">שאלון היכרות קצר לפי הגיל – איפה הוא חזק, איפה קשה לו (קריאה, כתיבה, חשבון, קשב...) ומה כדאי לבדוק. המשחק מתאים את עצמו לפי התשובות. 5–12 דקות.</div></a>}
+      {!settings.diagFocus?.at && <a className="a-card dg-nudge" href="?tab=picture">🧩 <b>בנו את התמונה של {child.name}</b><div className="a-help">שאלון היכרות קצר לפי הגיל – איפה הוא חזק, איפה קשה לו (קריאה, כתיבה, חשבון, אנגלית) ומה כדאי לבדוק. המשחק מתאים את עצמו לפי התשובות. 5–12 דקות.</div></a>}
       {!(child.grade === 0 || child.settings?.mode === 'kinder') && <ChallengeCard s={s} child={child} ledger={d.ledger} reload={reload} />}
       <JointCard s={s} child={child} settings={settings} setSettings={setSettings} />
       <LabCard s={s} child={child} settings={settings} setSettings={setSettings} />
@@ -584,7 +584,7 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
         <div className="a-row" style={{ flexWrap: 'wrap', gap: 6 }}>{READ_LEVELS.map((r: string) => { const cur = (s.profile?.reading ?? child.intake?.reading) === r;
           return <button key={r} className={'a-chip' + (cur ? ' on' : '')} onClick={() => setS({ ...s, profile: { ...(child.intake || {}), ...(s.profile || {}), reading: r } })}>{r}</button>; })}</div>
         <label className="a-label">במה קשה לו? (אפשר כמה)</label>
-        <div className="a-row" style={{ flexWrap: 'wrap', gap: 6 }}>{CHALLENGES.map((c: string) => { const list: string[] = s.profile?.challenges ?? child.intake?.challenges ?? []; const on = list.includes(c);
+        <div className="a-row" style={{ flexWrap: 'wrap', gap: 6 }}>{[...LEARN_CHALLENGES, ...(s.profile?.challenges ?? child.intake?.challenges ?? []).filter((c: string) => !LEARN_CHALLENGES.includes(c))].map((c: string) => { const list: string[] = s.profile?.challenges ?? child.intake?.challenges ?? []; const on = list.includes(c);
           return <button key={c} className={'a-chip' + (on ? ' on' : '')} onClick={() => setS({ ...s, profile: { ...(child.intake || {}), ...(s.profile || {}), challenges: on ? list.filter(x => x !== c) : [...list, c] } })}>{c}</button>; })}</div>
         <div className="a-help" style={{ marginTop: 4 }}>המשחק מתחיל מכאן: קורא לאט → שורה אחרי שורה ואותיות גדולות, יותר זמן לשאלות והקראה בחצי מחיר. קשה בכתיבה → פחות מילים. טוב בחשבון → אתגר בכל פרק. ואחר כך הוא ממשיך להתאים את עצמו לבד.</div>
         <label className="a-label"><input type="checkbox" checked={s.gradual !== false} onChange={e => setS({ ...s, gradual: e.target.checked })} /> משחק שגדל: חלקי המשחק נפתחים בהדרגה, הפתעה אחת בכל פעם (מומלץ)</label>
