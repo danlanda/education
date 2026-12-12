@@ -1,0 +1,64 @@
+/* "הָאִי שֶׁלִּי" – אנימציות עדינות לסצנת האי (lib/game/islandart.js). כל המחלקות מתחילות ב־isl- */
+.isl-scene{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.isl-card{display:block;width:100%;height:auto}
+
+/* מגרשים לחיצים */
+.isl-scene .isl-b{cursor:pointer;outline:none}
+.isl-scene .isl-hit{transition:fill .2s}
+.isl-scene .isl-b:focus-visible .isl-hit{fill:rgba(255,226,102,.16);stroke:#ffd23f;stroke-width:4;stroke-dasharray:10 7}
+.isl-scene .isl-lift{transition:transform .18s ease}
+@media (hover:hover){.isl-scene .isl-b:hover .isl-lift{transform:translateY(-4px)}}
+.isl-scene .isl-b:active .isl-lift{transform:translateY(1px) scale(.98)}
+.isl-scene .isl-ghost .isl-ghostart{transition:opacity .2s}
+@media (hover:hover){.isl-scene .isl-ghost:hover .isl-ghostart{opacity:1}}
+
+/* כל מה שמונפש – מסתובב/קופץ סביב עצמו */
+.isl-spin,.isl-flag,.isl-req,.isl-ready,.isl-hammer,.isl-q,.isl-next-glow,.isl-goo,.isl-blink,.isl-smoke circle,.isl-bob,.isl-critter,.isl-eggglow,.isl-cloud{transform-box:fill-box;transform-origin:center}
+
+/* ים */
+.isl-wave{animation:isl-wave 5s ease-in-out infinite}
+@keyframes isl-wave{0%,100%{transform:translateX(0)}50%{transform:translateX(9px)}}
+.isl-foam{animation:isl-foam 9s linear infinite}
+@keyframes isl-foam{to{stroke-dashoffset:-300}}
+.isl-twinkle{animation:isl-twinkle 2.6s ease-in-out infinite}
+@keyframes isl-twinkle{50%{opacity:.25}}
+.isl-cloud{animation:isl-cloud 14s ease-in-out infinite alternate}
+@keyframes isl-cloud{to{translate:26px 0}}
+
+/* מבנים */
+.isl-spin{animation:isl-spin 16s linear infinite}
+@keyframes isl-spin{to{transform:rotate(360deg)}}
+.isl-flag{transform-origin:left center;animation:isl-flag 1.6s ease-in-out infinite}
+@keyframes isl-flag{50%{transform:skewY(-6deg) scaleX(.9)}}
+.isl-smoke circle{fill:#fff;opacity:0;animation:isl-smoke 3.2s ease-out infinite}
+.isl-smoke circle:nth-child(2){animation-delay:1.6s}
+.isl-smoke-s circle{animation-duration:4s}
+.isl-night .isl-smoke circle{fill:#c9c2e8}
+@keyframes isl-smoke{0%{opacity:0;transform:translate(0,6px) scale(.5)}20%{opacity:.85}100%{opacity:0;transform:translate(10px,-34px) scale(1.7)}}
+.isl-fount path{fill:none;stroke:#bff3ff;stroke-width:4;stroke-linecap:round;stroke-dasharray:7 6;animation:isl-fount .7s linear infinite}
+@keyframes isl-fount{to{stroke-dashoffset:-13}}
+.isl-bob{animation:isl-bob 2.8s ease-in-out infinite}
+@keyframes isl-bob{50%{transform:translateY(3px) rotate(1.5deg)}}
+.isl-eggglow{animation:isl-glow 2.4s ease-in-out infinite}
+@keyframes isl-glow{50%{opacity:.45;transform:scale(.92)}}
+
+/* שכבות־על */
+.isl-next-glow{animation:isl-pulse 1.5s ease-in-out infinite}
+@keyframes isl-pulse{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
+.isl-hammer{animation:isl-hammer 1.2s ease-in-out infinite;transform-origin:30% 80%}
+@keyframes isl-hammer{0%,60%,100%{transform:rotate(0)}20%{transform:rotate(-18deg) translateY(-3px)}40%{transform:rotate(10deg)}}
+.isl-req{animation:isl-bounce 1s cubic-bezier(.3,.6,.4,1) infinite;transform-origin:50% 100%}
+@keyframes isl-bounce{0%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(0) scale(1.08,.92)}45%{transform:translateY(-10px) scale(.96,1.04)}}
+.isl-ready{animation:isl-float 2.2s ease-in-out infinite}
+@keyframes isl-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.isl-q{animation:isl-float 2.8s ease-in-out infinite;opacity:.95}
+.isl-goo{animation:isl-goo 2.6s ease-in-out infinite;transform-origin:50% 0}
+@keyframes isl-goo{50%{transform:scale(1.03,.97)}}
+.isl-blink{animation:isl-blink 3.6s infinite}
+@keyframes isl-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.isl-critter{animation:isl-hop 3s ease-in-out infinite;transform-origin:50% 100%}
+.isl-critter1{animation-delay:-1s;animation-duration:3.4s}
+.isl-critter2{animation-delay:-2s;animation-duration:2.7s}
+@keyframes isl-hop{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-8px)}90%{transform:translateY(0) scale(1.05,.95)}}
+
+@media (prefers-reduced-motion:reduce){.isl-scene *,.isl-card *{animation:none!important;transition:none!important}}
