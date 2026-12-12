@@ -46,6 +46,8 @@ function allowedLines() {
     for (const l of kinder.kinderLines()) set.add(l);   // גן חובה: הוראות בקול
     const money = (await import('@/lib/game/money.js')) as unknown as { moneyKidLines: () => Set<string> };
     for (const l of money.moneyKidLines()) set.add(l);   // 🐷🛒 חזיר החיסכון והמכולת
+    const rev = (await import('@/lib/game/review.js')) as unknown as { reviewKidLines: () => string[] };
+    for (const l of rev.reviewKidLines()) set.add(l);   // 🔁 חזרה על המילים של דיאנה (ינאי)
     for (const l of Object.values(content.LEVELS).flat()) collect(set, l.steps);
     for (const f of seasons.SEASON_FILES) for (const ep of (await f.load())[f.exp] || []) collect(set, ep.steps);
     for (const b of bonus.BONUS_STORIES) collect(set, b.steps);

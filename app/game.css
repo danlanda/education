@@ -2125,3 +2125,51 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .ng-parts i.on { opacity: .7; text-decoration: line-through; }
 .ng-parts em { font-style: normal; opacity: .6; }
 .ng-row b small { font-size: 12px; opacity: .8; margin-inline-start: 4px; }
+
+/* 🔁 חזרה על מילים: קריאה / תמונה → מילה */
+.en-hear .en-read { font-size: 54px; font-weight: 900; letter-spacing: 1px; padding: 6px 22px; border-radius: 16px; background: #fff; color: #1c2452; box-shadow: 0 4px 0 rgba(0,0,0,.12); font-family: 'Nunito', 'Rubik', sans-serif; }
+.en-hear .en-he { font-size: 30px; font-weight: 900; }
+.en-hear.quiet .en-play, .en-hear.quiet .en-slow { opacity: .35; }
+
+/* 🗺️ המסלול של דיאנה */
+.course { max-width: 1020px; margin: 0 auto; padding: 8px 16px 90px; }
+.co-head { display: flex; gap: 16px; align-items: center; }
+.co-head .st-face { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; border: 4px solid #ffc928; }
+.co-head > div { flex: 1; }
+.co-bar { position: relative; height: 30px; border-radius: 999px; background: rgba(255,255,255,.15); overflow: hidden; margin-top: 6px; }
+.co-bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg,#ffc928,#ff9a2e); border-radius: 999px; }
+[dir="rtl"] .co-bar i { inset: 0 0 0 auto; }
+.co-bar span { position: relative; display: block; text-align: center; line-height: 30px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.co-actions { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+.co-ok { font-weight: 800; color: #b7f5c5; }
+.co-level { background: rgba(255,255,255,.07); border-radius: 22px; padding: 12px 14px; margin-bottom: 14px; border: 2px solid transparent; }
+.co-level.cur { border-color: #ffc928; background: rgba(255,201,40,.08); }
+.co-level.past { opacity: .85; }
+.co-lh { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; color: #fff; }
+.co-lh b { font-size: 20px; display: block; }
+.co-lh small { color: #ffe7a6; }
+.co-badge { font-size: 34px; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.12); filter: grayscale(.7); }
+.co-badge.got { filter: none; background: radial-gradient(#fff6cf,#ffc928); box-shadow: 0 0 0 3px #fff, 0 0 18px #ffc928; }
+.co-unit { display: flex; gap: 10px; align-items: center; margin: 6px 0; }
+.co-un { min-width: 74px; font-weight: 800; color: #c9d2ff; font-size: 14px; }
+.co-ls { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.co-dot { width: 10px; height: 3px; background: rgba(255,255,255,.25); border-radius: 2px; }
+.co-l { display: flex; flex-direction: column; align-items: center; min-width: 84px; padding: 6px 6px 4px; border-radius: 14px; background: rgba(255,255,255,.1); color: #fff; font-size: 13px; position: relative; }
+.co-l .co-e { font-size: 24px; }
+.co-l.done { background: rgba(80,200,120,.25); }
+.co-l.lock { opacity: .5; }
+.co-l.rev { border: 2px dashed rgba(255,255,255,.35); }
+.co-l.next { background: #fff; color: #1c2452; box-shadow: 0 0 0 3px #ffc928, 0 6px 18px rgba(255,201,40,.5); animation: pulse 1.6s ease-in-out infinite; }
+.co-l em { position: absolute; top: -10px; font-style: normal; font-size: 11px; font-weight: 900; background: #ff5a5a; color: #fff; padding: 1px 8px; border-radius: 999px; }
+
+/* 🎓 תעודה */
+.cert { text-align: center; }
+.cert-in { margin: 0 auto 10px; max-width: 520px; padding: 22px; border-radius: 16px; background: #fffaf0; border: 8px double #d9a520; box-shadow: inset 0 0 0 3px #fff, 0 10px 30px rgba(0,0,0,.25); color: #3b2a00; }
+.cert-top { font-size: 26px; font-weight: 900; letter-spacing: 2px; color: #a3720c; }
+.cert-badge { font-size: 70px; line-height: 1.1; margin: 6px 0; }
+.cert-name { font-size: 34px; font-weight: 900; border-bottom: 2px solid #d9a520; display: inline-block; padding: 0 24px 2px; margin-bottom: 6px; }
+.cert p { margin: 6px 0; font-size: 19px; }
+.cert-en { font-family: Georgia, serif; font-style: italic; color: #7a5a10; }
+.cert-sign { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 10px; font-family: 'Brush Script MT', cursive; font-size: 26px; }
+.cert-sign img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
+.cert-sign small { display: block; font-family: inherit; font-size: 13px; font-style: normal; }

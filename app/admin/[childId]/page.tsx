@@ -312,6 +312,9 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
       case 'league_up': return `🥉 עלה ליגה בזירה`;
       case 'shop_buy': return `🛍️ קנה ${plain(SHOP.find((i: Row) => i.id === x.item)?.name || '')}`;
       case 'session_start': return '🎮 נכנס למשחק';
+      case 'en_review': return `🔁 משחק חזרה על מילים מהשיעורים עם דיאנה: ${x.score}/${x.n} בניסיון ראשון (${x.words})`;
+      case 'en_cert': return `🎓 קיבל תעודה באנגלית: שלב ${x.level} (${x.name})${(x.round as number) > 1 ? ' – סבב ' + x.round : ''} אחרי ${x.lessons} שיעורים`;
+      case 'course_view': return '🗺️ הסתכל במסלול השיעורים שלו עם דיאנה';
       default: return e.type;
     }
   };
