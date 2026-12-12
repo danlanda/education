@@ -27,6 +27,10 @@ export interface AdminApi {
   addRiddle(childId: string, r: Row): Promise<void>;
   archiveRiddle(id: string): Promise<void>;
   saveSettings(childId: string, settings: Row): Promise<void>;
+  /** 🧩 שאלון "התמונה של הילד": טבלה נפרדת (child_assessments) – לא מגיעה למשחק */
+  assessments(childId: string): Promise<Row[]>;
+  saveAssessment(childId: string, a: Row): Promise<Row>;
+  deleteAssessments(childId: string): Promise<void>;
   live(onChange: () => void): () => void;
   signOut(): Promise<void>;
 }
@@ -76,6 +80,13 @@ function cloudApi(): AdminApi {
     async addRiddle(childId, r) { await must(db.from('riddles').insert({ child_id: childId, ...r })); kidPing(childId, 'kid-riddle'); },
     async archiveRiddle(id) { await must(db.from('riddles').update({ status: 'archived' }).eq('id', id)); },
     async saveSettings(childId, settings) { await must(db.from('children').update({ settings }).eq('id', childId)); },
+    async assessments(childId) { return (await must(db.from('child_assessments').select('*').eq('child_id', childId).order('created_at', { ascending: false }).limit(20))) || []; },
+    async saveAssessment(childId, a) {
+      const row = { child_id: childId, version: a.version, grade: a.grade, status: a.status, answers: a.answers, result: a.result || {}, ...(a.status === 'done' ? { completed_at: new Date().toISOString() } : {}) };
+      if (a.id) return must(db.from('child_assessments').update(row).eq('id', a.id).eq('child_id', childId).select().single());
+      return must(db.from('child_assessments').insert(row).select().single());
+    },
+    async deleteAssessments(childId) { await must(db.from('child_assessments').delete().eq('child_id', childId)); },
     live(onChange) {
       const ch = db.channel('admin-live')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'lifelines' }, onChange)
@@ -114,6 +125,15 @@ function demoApi(): AdminApi {
     async riddles() { return [...d().riddles].reverse(); },
     async addRiddle(_c, r) { upd(x => x.riddles.push({ id: Math.random().toString(36).slice(2), status: 'active', created_at: now(), ...r })); },
     async archiveRiddle(id) { upd(x => { const r = x.riddles.find((y: Row) => y.id === id); if (r) r.status = 'archived'; }); },
+    // הדגמה: השאלונים נשמרים בדפדפן, בנפרד מהמשחק
+    async assessments(c) { try { return JSON.parse(localStorage.getItem('keepers-assess-' + c) || '[]'); } catch { return []; } },
+    async saveAssessment(c, a) {
+      let list: Row[] = []; try { list = JSON.parse(localStorage.getItem('keepers-assess-' + c) || '[]'); } catch {}
+      const row = { ...a, child_id: c, id: a.id || Math.random().toString(36).slice(2), created_at: a.created_at || now(), updated_at: now(), ...(a.status === 'done' ? { completed_at: now() } : {}) };
+      list = [row, ...list.filter(x => x.id !== row.id)].sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
+      localStorage.setItem('keepers-assess-' + c, JSON.stringify(list)); return row;
+    },
+    async deleteAssessments(c) { localStorage.removeItem('keepers-assess-' + c); },
     async saveSettings(c, settings) { if (c === 'gan') { const g = gan(); if (g) { g.child.settings = settings; localStorage.setItem('keepers-gan', JSON.stringify(g)); } return; } upd(x => { x.child.settings = settings; }); },
     live(onChange) { const t = setInterval(onChange, 3000); return () => clearInterval(t); },
     async signOut() {},

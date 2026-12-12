@@ -329,7 +329,7 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
     <>
       {(() => { const pend = (VIDEOS as Row[]).filter(v => !v.own && !v.pre && !(settings.videosOk || []).includes(v.id) && !(settings.videosNo || []).includes(v.id)).length;
         return pend && settings.videos !== false ? <a className="a-card" href="?tab=settings" style={{ display: 'block', textDecoration: 'none', color: 'inherit', background: '#fff8e1' }}>🎬 <b>{pend} סרטונים מחכים לאישור שלך</b><div className="a-help">הילד רואה סרטון רק אחרי שאישרת. לחץ כדי לראות ולאשר (בהגדרות).</div></a> : null; })()}
-      {!settings.diag?.at && <a className="a-card dg-nudge" href="?tab=picture">🧩 <b>בנו את התמונה של {child.name}</b><div className="a-help">שאלון היכרות קצר לפי הגיל – איפה הוא חזק, איפה קשה לו (קריאה, חשבון, קשב, רגש...) ומה כדאי לבדוק. המשחק מתאים את עצמו לפי התשובות. 5–12 דקות.</div></a>}
+      {!settings.diagFocus?.at && <a className="a-card dg-nudge" href="?tab=picture">🧩 <b>בנו את התמונה של {child.name}</b><div className="a-help">שאלון היכרות קצר לפי הגיל – איפה הוא חזק, איפה קשה לו (קריאה, כתיבה, חשבון, קשב...) ומה כדאי לבדוק. המשחק מתאים את עצמו לפי התשובות. 5–12 דקות.</div></a>}
       {!(child.grade === 0 || child.settings?.mode === 'kinder') && <ChallengeCard s={s} child={child} ledger={d.ledger} reload={reload} />}
       <JointCard s={s} child={child} settings={settings} setSettings={setSettings} />
       <LabCard s={s} child={child} settings={settings} setSettings={setSettings} />

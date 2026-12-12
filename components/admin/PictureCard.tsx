@@ -1,49 +1,101 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, type Row } from '@/lib/admin';
-import { bandOf, BAND_NAME, domainsFor, openDeep, buildPicture, BACKGROUND, SCALES, LEVEL_UI, DISCLAIMER, DIAG_V } from '@/lib/game/diagnose.js';
+import { bandOf, BAND_NAME, domainsFor, openDeep, buildPicture, BACKGROUND, SCALES, LEVEL_UI, DISCLAIMER, DIAG_V, cleanAnswers, resultOf, gameView } from '@/lib/game/diagnose.js';
 
-/* 🧩 חלק 1 של האונבורדינג – להורה: שאלון היכרות מעמיק לפי הגיל, שבונה "תמונה" של הילד.
-   התוצאה נשמרת בהגדרות הילד (settings.diag), ומעדכנת את פרופיל הלמידה של המשחק (רמת קריאה + קשיים) ואת אורך הסשן.
-   חלק 2 (משותף לילד ולהורה – תחומי עניין ופרסים) נמצא בתוך המשחק: "🎨 המשחק שלי". */
+/* 🧩 חלק 1 של האונבורדינג – להורה: שאלון קשיי למידה (וקצת קשב) לפי הגיל, שבונה "תמונה" של הילד.
+   שמירה: טבלה נפרדת child_assessments (רק להורים, כל שאלון שהושלם נשמר להיסטוריה, טיוטה אחת לכל ילד).
+   למשחק (children.settings) עובר רק מה שנגזר: רמת קריאה + תחומים לחיזוק (profile), אורך הפסקה (sessionMin),
+   ומה לסמן באונבורדינג המשותף (diagFocus). התשובות עצמן לא מגיעות למכשיר של הילד. */
 
 type A = Record<string, number | string[]>;
 const optsOf = (it: Row) => (it.opts || (SCALES as Row)[it.sc]) as Row[];
+const noTable = (e: unknown) => /child_assessments|PGRST205|42P01|schema cache|does not exist/i.test(String((e as Row)?.message || (e as Row)?.code || e));
 
 export default function PictureCard({ child, settings, setSettings }: { child: Row; settings: Row; setSettings: (s: Row) => void }) {
-  const saved: Row | null = settings.diag && settings.diag.at ? settings.diag : null;
-  const [mode, setMode] = useState<'view' | 'intro' | 'ask'>(saved ? 'view' : 'intro');
-  const [ans, setAns] = useState<A>(() => ({ ...((settings.diag && settings.diag.answers) || {}) }));
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [err, setErr] = useState('');
+  const [mode, setMode] = useState<'view' | 'intro' | 'ask'>('intro');
+  const [ans, setAns] = useState<A>({});
+  const [draftId, setDraftId] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [busy, setBusy] = useState(false);
   const name = child.name || 'הילד', band = bandOf(child.grade ?? 3);
   const doms = useMemo(() => domainsFor(band) as Row[], [band]);
   const pages = [...doms.map(d => d.id), 'bg'];
-  const pic = useMemo(() => (saved ? buildPicture(saved.answers || {}, saved.grade ?? child.grade, name) as Row : null), [saved, child.grade, name]);
+  const done: Row | null = rows ? rows.find(r => r.status === 'done') || null : null;
+  const pic = useMemo(() => (done ? buildPicture(cleanAnswers(done.answers || {}), done.grade ?? child.grade, name) as Row : null), [done, child.grade, name]);
+
+  const load = useCallback(async () => {
+    try {
+      let list: Row[] = await api().assessments(child.id);
+      // מעבר חד־פעמי: גרסה קודמת שמרה את התשובות בהגדרות של הילד – מעבירים לטבלה ומוחקים משם
+      if (settings.diag) {
+        const old = settings.diag, answers = cleanAnswers(old.answers || {});
+        if (Object.keys(answers).length && !list.length) {
+          const p: Row = buildPicture(answers, old.grade ?? child.grade, name);
+          await api().saveAssessment(child.id, { version: DIAG_V, grade: old.grade ?? child.grade, status: old.at ? 'done' : 'draft', answers, result: old.at ? resultOf(p) : {} });
+          list = await api().assessments(child.id);
+        }
+        const next: Row = { ...settings, ...(old.at && list.length ? { diagFocus: gameView(buildPicture(answers, old.grade ?? child.grade, name)) } : {}) }; delete next.diag;
+        await api().saveSettings(child.id, next); setSettings(next);
+      }
+      setRows(list);
+      const dr = list.find(r => r.status === 'draft'), dn = list.find(r => r.status === 'done');
+      setDraftId(dr ? dr.id : null);
+      setAns(cleanAnswers((dr || dn || {}).answers || {}));
+      setMode(dn ? 'view' : 'intro');
+    } catch (e) { setErr(noTable(e) ? 'table' : String((e as Row)?.message || e)); setRows([]); }
+  }, [child.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [load]);
 
   const set = (k: string, v: number | string[]) => setAns(a => ({ ...a, [k]: v }));
-  const saveDraft = async (a: A) => { const next = { ...settings, diag: { ...(settings.diag || {}), answers: a, v: DIAG_V } }; setSettings(next); await api().saveSettings(child.id, next).catch(() => {}); };
+  const saveDraft = async (a: A) => {
+    try { const r = await api().saveAssessment(child.id, { id: draftId, version: DIAG_V, grade: child.grade, status: 'draft', answers: a }); setDraftId(r.id); }
+    catch (e) { setErr(noTable(e) ? 'table' : 'לא הצלחנו לשמור – בדקו את החיבור לאינטרנט.'); }
+  };
   const finish = async () => {
     setBusy(true);
-    const p: Row = buildPicture(ans, child.grade, name);
-    const profile = { ...(child.intake || {}), ...(settings.profile || {}), challenges: p.challenges, ...(p.reading ? { reading: p.reading } : {}) };
-    const next = { ...settings, diag: { v: DIAG_V, answers: ans, at: new Date().toISOString(), grade: child.grade }, profile, ...(p.sessionMin ? { sessionMin: p.sessionMin } : {}) };
-    await api().saveSettings(child.id, next); setSettings(next); setBusy(false); setMode('view'); window.scrollTo(0, 0);
+    try {
+      const a = cleanAnswers(ans), p: Row = buildPicture(a, child.grade, name);
+      await api().saveAssessment(child.id, { id: draftId, version: DIAG_V, grade: child.grade, status: 'done', answers: a, result: resultOf(p) });
+      const profile = { ...(child.intake || {}), ...(settings.profile || {}), challenges: p.challenges, ...(p.reading ? { reading: p.reading } : {}) };
+      const next: Row = { ...settings, profile, diagFocus: gameView(p), ...(p.sessionMin ? { sessionMin: p.sessionMin } : {}) }; delete next.diag;
+      await api().saveSettings(child.id, next); setSettings(next);
+      setDraftId(null); await load(); window.scrollTo(0, 0);
+    } catch (e) { setErr(noTable(e) ? 'table' : 'לא הצלחנו לשמור – נסו שוב.'); }
+    setBusy(false);
+  };
+  const remove = async () => {
+    if (!confirm(`למחוק את כל התשובות של ${name}? (המשחק ימשיך לעבוד כרגיל)`)) return;
+    setBusy(true);
+    try {
+      await api().deleteAssessments(child.id);
+      const next: Row = { ...settings }; delete next.diagFocus; delete next.diag;
+      await api().saveSettings(child.id, next); setSettings(next); setAns({}); setDraftId(null); setRows([]); setMode('intro');
+    } catch (e) { setErr(String((e as Row)?.message || e)); }
+    setBusy(false);
   };
   const go = async (n: number) => { await saveDraft(ans); setPage(n); window.scrollTo(0, 0); };
 
+  if (err === 'table') return (
+    <div className="a-card a-urgent"><h2>🧩 צריך להפעיל את השאלון במסד הנתונים</h2>
+      <p>השאלון נשמר בטבלה מוגנת חדשה, שעוד לא נוצרה. צריך להריץ פעם אחת את הקובץ <code>supabase/migrations/0002_child_assessments.sql</code> ב־Supabase (SQL Editor). אחרי זה – לרענן את הדף.</p></div>);
+  if (!rows) return <div className="a-card">טוען…</div>;
+
   if (mode === 'intro') return (
     <div className="a-card dg-intro">
+      {err && <div className="a-msg a-err">{err}</div>}
       <div className="dg-big">🧩</div>
       <h2>התמונה של {name}</h2>
-      <p>כמה שאלות על {name} – כדי להבין איפה הוא חזק, איפה קשה לו ולמה. השאלות מותאמות לגיל ({BAND_NAME[band as keyof typeof BAND_NAME]}).
+      <p>כמה שאלות על הלמידה של {name} – כדי להבין איפה הוא חזק, איפה קשה לו ולמה. השאלות מותאמות לגיל ({BAND_NAME[band as keyof typeof BAND_NAME]}).
         בכל תחום יש שאלה אחת קצרה, ואם מסמנים שיש קושי – נפתחות עוד כמה שאלות שיורדות לפרטים.</p>
-      <div className="dg-steps">{doms.map(d => <span key={d.id}>{d.e} {d.name}</span>)}<span>🗂️ רקע</span></div>
-      <p className="a-help">⏱️ בערך 5–12 דקות. אפשר לעצור באמצע – התשובות נשמרות.</p>
-      <p className="dg-disc">ℹ️ {DISCLAIMER}</p>
+      <div className="dg-steps">{doms.map(d => <span key={d.id}>{d.e} {d.name}</span>)}<span>🗂️ הרגלים</span></div>
+      <p className="a-help">⏱️ בערך 5–10 דקות. אפשר לעצור באמצע – התשובות נשמרות.</p>
+      <p className="dg-disc">🔒 שואלים רק על מה שרואים בלמידה – בלי שאלות על אבחנות, טיפולים או בריאות. {DISCLAIMER}</p>
       <div className="a-row" style={{ gap: 8, flexWrap: 'wrap' }}>
-        <button className="a-btn gold" onClick={() => { setMode('ask'); setPage(0); }}>{Object.keys(ans).length ? 'להמשיך מאיפה שעצרנו' : 'מתחילים'} ←</button>
-        {saved && <button className="a-btn light" onClick={() => setMode('view')}>חזרה לתמונה</button>}
+        <button className="a-btn gold" onClick={() => { setMode('ask'); setPage(0); }}>{draftId ? 'להמשיך מאיפה שעצרנו' : 'מתחילים'} ←</button>
+        {done && <button className="a-btn light" onClick={() => setMode('view')}>חזרה לתמונה</button>}
       </div>
     </div>
   );
@@ -59,22 +111,23 @@ export default function PictureCard({ child, settings, setSettings }: { child: R
     const ready = pid === 'bg' || ans[pid] != null;
     return (
       <div className="a-card dg-ask">
+        {err && <div className="a-msg a-err">{err}</div>}
         <div className="dg-prog">{pages.map((p, i) => <i key={p} className={i < page ? 'ok' : i === page ? 'on' : ''} />)}</div>
         {d ? <>
           <h2>{d.e} {d.name}</h2>
           {d.level && <div className="dg-q"><b>{d.level.q}</b><Opts k={d.level.id} opts={d.level.opts} cols /></div>}
           <div className="dg-q"><b>{d.screen.q}</b><Opts k={d.id} opts={d.screen.opts} cols /></div>
           {deepOn && <div className="dg-deep">
-            <div className="dg-deep-h">🔎 {d.always ? 'כמה שאלות ממוקדות (שואלים את כולם):' : 'בואו נבין יותר לעומק:'}</div>
+            <div className="dg-deep-h">🔎 {d.always ? 'עוד כמה שאלות קצרות:' : 'בואו נבין יותר לעומק:'}</div>
             {d.deep.map((it: Row) => <div key={it.id} className={'dg-q' + (ans[it.id] != null ? ' done' : '')}><b>{it.q}</b><Opts k={it.id} opts={optsOf(it)} /></div>)}
           </div>}
         </> : <>
-          <h2>🗂️ רקע</h2>
-          <p className="a-help">אפשר לדלג על כל שאלה. זה עוזר להבין את התמונה המלאה.</p>
+          <h2>🗂️ הרגלי למידה</h2>
+          <p className="a-help">אפשר לדלג. זה עוזר להתאים את אורך המשחק ואת הדרך שבה הוא מסביר.</p>
           {BACKGROUND.map((b: Row) => <div key={b.id} className="dg-q"><b>{b.q}</b>{b.multi ? <Multi k={b.id} opts={b.multi} /> : <Opts k={b.id} opts={b.opts} />}</div>)}
         </>}
         <div className="a-row dg-nav">
-          <button className="a-btn light" onClick={() => (page ? go(page - 1) : setMode(saved ? 'view' : 'intro'))}>→ חזרה</button>
+          <button className="a-btn light" onClick={() => (page ? go(page - 1) : setMode(done ? 'view' : 'intro'))}>→ חזרה</button>
           {page < pages.length - 1
             ? <button className="a-btn" disabled={!ready} onClick={() => go(page + 1)}>הלאה ←</button>
             : <button className="a-btn gold" disabled={busy} onClick={finish}>{busy ? '...' : 'לבנות את התמונה ✨'}</button>}
@@ -84,14 +137,16 @@ export default function PictureCard({ child, settings, setSettings }: { child: R
   }
 
   // 🖼️ התמונה
-  if (!pic) return null;
+  if (!pic || !done) return null;
   const byLevel = (l: string) => pic.domains.filter((x: Row) => x.level === l);
+  const history = rows.filter(r => r.status === 'done');
   return (
     <>
+      {err && <div className="a-card a-msg a-err">{err}</div>}
       <div className="a-card dg-head">
         <div className="a-row" style={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-          <div><h2>🧩 התמונה של {name}</h2><div className="a-help">{BAND_NAME[pic.band as keyof typeof BAND_NAME]} · עודכן {new Date(saved!.at).toLocaleDateString('he-IL')}</div></div>
-          <button className="a-btn light" onClick={() => { setMode('ask'); setPage(0); }}>✏️ עדכון התשובות</button>
+          <div><h2>🧩 התמונה של {name}</h2><div className="a-help">{BAND_NAME[pic.band as keyof typeof BAND_NAME]} · עודכן {new Date(done.completed_at || done.updated_at || done.created_at).toLocaleDateString('he-IL')}</div></div>
+          <button className="a-btn light" onClick={() => { setAns(cleanAnswers(done.answers || {})); setMode('ask'); setPage(0); }}>✏️ עדכון התשובות</button>
         </div>
         <p className="dg-sum">{pic.summary}</p>
         <div className="dg-map">{pic.domains.map((x: Row) => { const u = LEVEL_UI[x.level as keyof typeof LEVEL_UI];
@@ -107,17 +162,18 @@ export default function PictureCard({ child, settings, setSettings }: { child: R
           {x.consult && <div className="dg-consult">🩺 <b>כדאי לבדוק:</b> {x.consultText}</div>}
         </div>; })}
       {byLevel('ok').length > 0 && <div className="a-card"><h2>✅ מתאים לגיל</h2><div className="a-help">{byLevel('ok').map((x: Row) => `${x.e} ${x.name}`).join(' · ')}</div></div>}
-      {(pic.dx.length || pic.check.length || pic.sup.length) ? <div className="a-card"><h2>🗂️ רקע</h2>
-        {pic.dx.length > 0 && <div className="a-help">אבחנות: {pic.dx.join(', ')}</div>}
-        {pic.check.length > 0 && <div className="a-help">בבירור: {pic.check.join(', ')}</div>}
-        {pic.sup.length > 0 && <div className="a-help">עזרה היום: {pic.sup.join(', ')}</div>}
-      </div> : null}
+      {pic.helps.length > 0 && <div className="a-card"><h2>🗝️ מה עוזר לו ללמוד</h2><div className="a-help">{pic.helps.join(' · ')}</div></div>}
       {pic.recs.length > 0 && <div className="a-card dg-recs"><h2>🩺 מה כדאי לבדוק עם איש מקצוע</h2><ul className="dg-list">{pic.recs.map((r: string) => <li key={r}>{r}</li>)}</ul>
         <div className="a-help">אלה המלצות להתייעצות, לא אבחנה. הכי טוב להתחיל בשיחה עם המורה / הגננת – לשמוע אם גם הם רואים את זה.</div></div>}
       <div className="a-card dg-next"><h2>🎨 השלב הבא: לבנות את המשחק יחד עם {name}</h2>
         <p>עכשיו החלק המשותף: שבו יחד מול המשחק ולחצו על <b>״🎨 המשחק שלי״</b> בתחתית מסך הבית. {name} יבחר מה מעניין אותו ועל מה הוא רוצה לזכות,
           ואתם תראו שם את מה שכדאי לחזק{pic.focus.length || pic.focusKid.length ? ' – כבר מסומן לפי התמונה' : ''}.</p>
         {pic.sessionMin && <div className="a-help">⏱️ לפי מה שסיפרתם, המשחק יציע הפסקה אחרי {pic.sessionMin} דקות.</div>}
+      </div>
+      <div className="a-card dg-priv"><h2>🔒 איפה זה נשמר</h2>
+        <p className="a-help">התשובות נשמרות בטבלה נפרדת שרק ההורים במשפחה רואים. למשחק של {name} עובר רק מה שנגזר מהן: רמת הקריאה, מה לחזק ואורך ההפסקה – לא התשובות עצמן.
+          {history.length > 1 ? ` מילאתם את השאלון ${history.length} פעמים – כל פעם נשמרת, כדי שאפשר יהיה לראות התקדמות.` : ''}</p>
+        <button className="a-btn light" disabled={busy} onClick={remove}>🗑️ מחיקת כל התשובות</button>
       </div>
       <p className="dg-disc">ℹ️ {DISCLAIMER}</p>
     </>
