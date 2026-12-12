@@ -2173,3 +2173,44 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .cert-sign { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 10px; font-family: 'Brush Script MT', cursive; font-size: 26px; }
 .cert-sign img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
 .cert-sign small { display: block; font-family: inherit; font-size: 13px; font-style: normal; }
+/* 🖋️ סיפור המסגרת: חדשות מיובל, נוצות של המוחק, שורה בראש המפה, משפט בכניסה לתחנה */
+.lore-news{text-align:center;max-width:620px}
+.ln-head{display:flex;align-items:center;gap:12px;justify-content:center;text-align:right}
+.ln-head small{display:inline-block;background:#e23b3b;color:#fff;font:800 14px/1 Rubik,Heebo,sans-serif;padding:5px 10px;border-radius:999px;animation:pulse 1.4s infinite}
+.ln-head h2{margin:4px 0 0}
+.ln-yuval{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);flex:none}
+.ln-art{font-size:40px;letter-spacing:8px;margin:10px 0 4px;filter:grayscale(.85) opacity(.55);animation:lnFade 2.4s ease-in-out infinite alternate}
+.lore-news.kid .ln-art{font-size:64px;filter:none;animation:none}
+@keyframes lnFade{to{filter:grayscale(1) opacity(.2)}}
+.ln-lines p{margin:8px 0;font-size:21px;line-height:1.55}
+.fth-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.fth{display:flex;flex-direction:column;align-items:center;gap:2px;width:54px;padding:6px 0 4px;border-radius:14px;border:2px dashed #c9b38a;background:#fff8e6}
+.fth i{font-style:normal;font-size:26px;filter:grayscale(1) opacity(.25)}
+.fth small{font-size:16px}
+.fth.got{border:2px solid #2b2140;background:#3b3157}
+.fth.got i{filter:brightness(.35) drop-shadow(0 0 4px #b28cff)}
+.fth.gold{background:linear-gradient(#ffe9a8,#ffc928);border-color:#b07a12}
+.fth.gold i{filter:sepia(1) saturate(4) hue-rotate(5deg) brightness(1.1)}
+.fth-pop{text-align:center;max-width:560px}
+.fth-big{font-size:84px;filter:brightness(.3) drop-shadow(0 0 14px #b28cff);animation:fthFloat 2s ease-in-out infinite alternate;margin:4px 0}
+.fth-pop.gold .fth-big{filter:sepia(1) saturate(4) brightness(1.1) drop-shadow(0 0 14px #ffd24a)}
+@keyframes fthFloat{from{transform:rotate(-12deg) translateY(4px)}to{transform:rotate(10deg) translateY(-6px)}}
+.fth-where{font-size:18px;margin:4px 0}
+.fth-note{background:#fdf3d6;border:2px solid #d9bf85;border-radius:16px;padding:12px 16px;margin:10px auto;font:500 20px/1.55 Heebo,sans-serif;color:#3d2a10;text-align:right;box-shadow:inset 0 0 18px rgba(160,110,30,.18)}
+.fth-end{margin:10px 0 0;font-weight:800;color:#6b2fb5}
+.fth-prize{font:800 22px/1 Rubik,Heebo,sans-serif;margin:6px 0 10px;display:flex;align-items:center;justify-content:center;gap:4px}
+.fth-clues{text-align:right;max-width:760px;margin:0 auto 14px;padding:12px 18px}
+.fth-clues p{margin:6px 0;font-size:18px;line-height:1.5}
+.world .w-fth{position:absolute;top:8px;left:8px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(255,255,255,.92);border:2px dashed #b28cff;animation:pulse 1.8s infinite}
+.world .w-fth.got{border:2px solid #2b2140;background:#3b3157;animation:none}
+.world .w-fth.got{filter:none}
+.lore-strip{display:flex;align-items:center;gap:10px;max-width:1100px;width:100%;margin:0 auto 8px;padding:7px 14px;border-radius:14px;border:2px solid rgba(90,58,20,.25);background:rgba(255,248,230,.95);color:#4a2f10;font:600 17px/1.35 Heebo,sans-serif;text-align:right;cursor:pointer;box-shadow:0 2px 0 rgba(90,58,20,.18)}
+.lore-strip .ls-ic{font-size:20px;flex:none}
+.lore-strip .ls-t{flex:1}
+.lore-strip .ls-f{flex:none;display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:#efe3ff;border:2px dashed #9b6dff;font:800 15px/1 Rubik,sans-serif;color:#4a2a8a}
+.lore-strip .ls-f.got{background:#3b3157;color:#fff;border-style:solid}
+.lore-strip .ls-f .ico{width:16px;height:16px}
+.lore-st{text-align:center;max-width:520px}
+.lore-st .ln-yuval{width:76px;height:76px}
+.lore-st .ls-big{font-size:46px;margin:6px 0}
+.lore-st .story{font-size:23px;line-height:1.55}

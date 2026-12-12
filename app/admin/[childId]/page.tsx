@@ -313,6 +313,9 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
       case 'shop_buy': return `🛍️ קנה ${plain(SHOP.find((i: Row) => i.id === x.item)?.name || '')}`;
       case 'session_start': return '🎮 נכנס למשחק';
       case 'en_review': return `🔁 משחק חזרה על מילים מהשיעורים עם דיאנה: ${x.score}/${x.n} בניסיון ראשון (${x.words})`;
+      case 'lore_news': return '🖋️ שמע מיובל: המוחק מוחק את כל הידע (סיפור המסגרת)';
+      case 'feather': return `🪶 מצא נוצה של המוחק בעולם ${(NUDGE_NAME['w:' + x.world] || String(x.world)).replace(/^עולם ה?/, '')} (${x.n}/7)${x.all ? ' – כל הנוצות!' : ''}`;
+      case 'lore_station': return '🖋️ יובל הסביר לו בתחנה מה המוחק מחק שם';
       case 'en_cert': return `🎓 קיבל תעודה באנגלית: שלב ${x.level} (${x.name})${(x.round as number) > 1 ? ' – סבב ' + x.round : ''} אחרי ${x.lessons} שיעורים`;
       case 'course_view': return '🗺️ הסתכל במסלול השיעורים שלו עם דיאנה';
       default: return e.type;

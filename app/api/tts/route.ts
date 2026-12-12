@@ -48,6 +48,8 @@ function allowedLines() {
     for (const l of money.moneyKidLines()) set.add(l);   // 🐷🛒 חזיר החיסכון והמכולת
     const rev = (await import('@/lib/game/review.js')) as unknown as { reviewKidLines: () => string[] };
     for (const l of rev.reviewKidLines()) set.add(l);   // 🔁 חזרה על המילים של דיאנה (ינאי)
+    const lore = (await import('@/lib/game/lore.js')) as unknown as { loreKidLines: () => string[] };
+    for (const l of lore.loreKidLines()) set.add(l);   // 🖋️ סיפור המסגרת (ינאי)
     for (const l of Object.values(content.LEVELS).flat()) collect(set, l.steps);
     for (const f of seasons.SEASON_FILES) for (const ep of (await f.load())[f.exp] || []) collect(set, ep.steps);
     for (const b of bonus.BONUS_STORIES) collect(set, b.steps);
