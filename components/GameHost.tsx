@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import '@/app/game.css';
 import '@/app/kinder.css';
 import '@/app/island.css';
+import '@/app/decor.css';
 import '@/app/critters.css';
 import '@/app/arcade.css';
 import '@/app/islandui.css';
