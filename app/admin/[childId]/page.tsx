@@ -17,7 +17,7 @@ import { ITEMS as SHOP } from '@/lib/game/avatar.js';
 import { JOINT, JOINT_CATS } from '@/lib/game/joint.js';
 import { READ_LEVELS, LEARN_CHALLENGES } from '@/lib/game/learner.js';
 import { VIDEOS } from '@/lib/game/videos.js';
-import { rewardsOf, isOwed, prizeTitle } from '@/lib/game/rewards.js';
+import { rewardsOf, isOwed, prizeTitle, itemTitle, rewardsToSave, minutesPerTicket } from '@/lib/game/rewards.js';
 import { challengeProgress, CHALLENGE_REWARD, CHALLENGE_REASON, CHALLENGE_TABLES } from '@/lib/game/times.js';
 const NUDGE_NAME: Record<string, string> = { 'w:history': 'עולם הגיבורים', 'w:stories': 'עולם הסיפורים', 'w:science': 'עולם המדע', 'w:magic': 'עולם הקסם', 'w:nature': 'עולם הטבע', 'w:geo': 'עולם הגאוגרפיה', 'w:lab': 'מעבדת המדע',
   's:math': 'זירת החשבון', 's:times': 'לוח הכפל', 's:en': 'אנגלית באוזן', 's:tutor': 'שיעור עם דיאנה', 's:duel': 'הדו-קרב', 's:write': 'סדנת הכתיבה', 's:riddle': 'מערת החידות', 's:money': 'הדוכן בחוף' };
@@ -70,7 +70,7 @@ function ChildView({ child }: { child: Row }) {
   return (
     <>
       <div className="a-card"><div className="a-child-card"><KeeperHead equipped={s.equipped} look={s.look} /><div className="a-grow"><b style={{ fontSize: 22 }}>{child.name}</b>
-        <div className="a-help">🪙 {s.coins || 0} מטבעות · 🎟️ {d.balance} כרטיסים ({d.balance * settings.ticketMinutes} דק׳)</div></div></div></div>
+        <div className="a-help">🪙 {s.coins || 0} מטבעות · 🎟️ {d.balance} כרטיסים</div></div></div></div>
       <div className="a-tabs">{TABS.map(t => (
         <button key={t.id} className={'a-tab' + (tab === t.id ? ' on' : '')} onClick={() => { setTab(t.id); history.replaceState(null, '', '?tab=' + t.id); }}>
           {t.t}{badge[t.id] ? <span className="a-badge">{badge[t.id]}</span> : null}
@@ -439,23 +439,29 @@ function PrizeShopEditor({ child, settings, setSettings }: { child: Row; setting
   const upd = (i: number, k: string, v: string | number) => setList(l => l.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
   const save = async () => {
     setMsg('שומר…');
-    const clean = await Promise.all(list.filter(r => String(r.title || '').trim() && +r.price > 0).map(async (r, i) => {
+    const clean = await Promise.all(list.filter(r => (r.kind || String(r.title || '').trim()) && +r.price > 0).map(async (r, i) => {
+      if (r.kind) return r;   // 📺⚽ מסך / קלפים – השם נגזר מהכמות
       const t = String(r.title).trim(), plainT = t.replace(/[\u0591-\u05C7]/g, '');
       // ניקוד אוטומטי לשם (הילד קורא עם ניקוד) – רק אם ההורה כתב בלי ניקוד
       const title = t === plainT ? await vowelize(t) : t;
       return { id: r.id || 'r' + Date.now().toString(36) + i, e: r.e || '🎁', title, price: Math.max(1, Math.round(+r.price)) };
     }));
-    const n = { ...settings, rewards: clean };
-    await api().saveSettings(child.id, n); setSettings(n); setList(clean); setMsg('נשמר ✔ (מופיע לו במשחק תוך חצי דקה)'); setTimeout(() => setMsg(''), 3000);
+    const saved = rewardsToSave(clean), m = minutesPerTicket(child, { rewards: saved, rewardsV: 2 });
+    const n = { ...settings, rewards: saved, rewardsV: 2, ...(m ? { ticketMinutes: m } : {}) };
+    await api().saveSettings(child.id, n); setSettings(n); setList(rewardsOf(child, n).map((r: Row) => ({ ...r }))); setMsg('נשמר ✔ (מופיע לו במשחק תוך חצי דקה)'); setTimeout(() => setMsg(''), 3000);
   };
   return (
     <div className="a-card"><h2>🎁 חנות הפרסים של {child.name}</h2>
-      <p className="a-help">מה אפשר לקנות בכרטיסים (חוץ ממסך וקלפי כדורגל). כרטיסים ביום: עד {settings.dailyTicketCap}. מחיר גבוה = יעד לחסוך אליו.</p>
+      <p className="a-help">על מה {child.name} מוציא את הכרטיסים – זמן מסך, קלפי כדורגל וכל השאר, באותה רשימה. כרטיסים ביום: עד {settings.dailyTicketCap}. מחיר גבוה = יעד לחסוך אליו.</p>
       <p className="a-help">🤝 את הפרסים קובעים יחד עם {child.name}: במשחק, בכפתור ״🎨 המשחק שלי״ ← ״העסקה שלנו״. כאן אפשר לתקן אחר כך.</p>
       {list.map((r, i) => (
         <div key={i} className="a-row" style={{ gap: 6, marginTop: 8, alignItems: 'center', flexWrap: 'wrap', borderBottom: '1px solid #eee', paddingBottom: 8 }}>
-          <input className="a-input" style={{ width: 56, flex: '0 0 56px', textAlign: 'center', fontSize: 22 }} value={r.e || ''} onChange={e => upd(i, 'e', e.target.value)} aria-label="אימוג'י" />
-          <input className="a-input" style={{ flex: '1 1 160px', minWidth: 0 }} value={r.title || ''} onChange={e => upd(i, 'title', e.target.value)} placeholder="שם הפרס" />
+          <input className="a-input" style={{ width: 56, flex: '0 0 56px', textAlign: 'center', fontSize: 22 }} value={r.e || ''} disabled={!!r.kind} onChange={e => upd(i, 'e', e.target.value)} aria-label="אימוג'י" />
+          {r.kind ? <span style={{ flex: '1 1 160px', minWidth: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <input className="a-input" type="number" min={1} max={r.kind === 'screen' ? 120 : 50} style={{ width: 70 }} value={r.kind === 'screen' ? r.minutes : r.cards}
+                onChange={e => setList(l => l.map((x, j) => (j === i ? { ...x, [x.kind === 'screen' ? 'minutes' : 'cards']: Math.max(1, +e.target.value || 1), title: itemTitle({ ...x, [x.kind === 'screen' ? 'minutes' : 'cards']: Math.max(1, +e.target.value || 1) }) } : x)))} aria-label="כמה" />
+              <span>{r.kind === 'screen' ? 'דקות מסך' : 'קלפי כדורגל'}</span></span>
+            : <input className="a-input" style={{ flex: '1 1 160px', minWidth: 0 }} value={r.title || ''} onChange={e => upd(i, 'title', e.target.value)} placeholder="שם הפרס" />}
           <input className="a-input" type="number" min={1} max={500} style={{ width: 76 }} value={r.price || ''} onChange={e => upd(i, 'price', +e.target.value)} aria-label="מחיר" />
           <span className="a-help">🎟️</span>
           <button className="a-btn" onClick={() => setList(l => l.filter((_, j) => j !== i))} aria-label="מחיקה">🗑️</button>
@@ -475,7 +481,7 @@ function Rewards({ d, child, settings, setSettings, reload }: { d: Row; child: R
   return (
     <>
       <div className="a-card" style={{ textAlign: 'center' }}><div style={{ fontSize: 44, fontWeight: 800 }}>🎟️ {d.balance}</div>
-        <div className="a-help">= {d.balance * settings.ticketMinutes} דקות מסך · כל כרטיס = {settings.ticketMinutes} דקות (אפשר לשנות בהגדרות)</div></div>
+        <div className="a-help">כרטיסים שנשארו לו. על מה מוציאים אותם (מסך, קלפים ופרסים) – ב״🎁 חנות הפרסים״ למטה.</div></div>
       <OwedCard d={d} child={child} reload={reload} />
       {pending.length > 0 && <div className="a-card a-urgent"><h2>ממתין לאישור שלך</h2><div className="a-list">{pending.map((r: Row) => <RedemptionCard key={r.id} row={r} onDone={reload} />)}</div></div>}
       <div className="a-card"><h2>לתת כרטיס בונוס</h2>
@@ -572,9 +578,8 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
     <>
       <VideosCard settings={s} save={saveNow} />
       <div className="a-card"><h2>🎟️ פרסים בעולם האמיתי</h2>
-        {num('ticketMinutes', 'כרטיס אחד שווה (דקות מסך)', 'מומלץ 5–10 דקות', 1, 60)}
         {num('dailyGoal', 'משימת היום: כמה דפים', 'השלמת המשימה = כרטיס בונוס', 1, 10)}
-        {num('dailyTicketCap', 'מקסימום כרטיסים ביום', `כרגע: עד ${s.dailyTicketCap * s.ticketMinutes} דקות ביום`, 1, 30)}
+        {num('dailyTicketCap', 'מקסימום כרטיסים ביום', 'כמה כרטיסים הוא יכול להרוויח ביום', 1, 30)}
       </div>
       <div className="a-card"><h2>📞 גלגל הצלה</h2>
         <label className="a-label">מי עונה?</label>

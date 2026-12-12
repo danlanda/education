@@ -165,7 +165,7 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
           <div className="a-sub">במשחק יש &quot;טלפון&quot;: הוא שולח שאלה, ואתם מקבלים התראה ושולחים לו רמז.</div>
           <div className="w-grades">{Object.keys(HELPERS).map(h => <button key={h} type="button" className={'w-grade wide' + (d.helper === h ? ' on' : '')} onClick={() => set({ helper: h })}>{h}</button>)}</div>
           <div className="a-help" style={{ textAlign: 'center' }}>הרמז שתשלחו יופיע לו מנוקד.</div>
-          <div className="w-deal">🤝 <span><b>ומה עם הפרסים?</b> את זה לא קובעים לבד. בכניסה הראשונה למשחק תשבו יחד עם {he} ותסגרו את &quot;העסקה שלכם&quot;: כמה דקות מסך שווה כרטיס, ועל אילו פרסים הוא חוסך.</span></div>
+          <div className="w-deal">🤝 <span><b>ומה עם הפרסים?</b> את זה לא קובעים לבד. בכניסה הראשונה למשחק תשבו יחד עם {he} ותסגרו את &quot;העסקה שלכם&quot;: על מה הוא מוציא את הכרטיסים – זמן מסך, קלפי כדורגל, ארוחה שאבא מכין, סרט – וכמה כל דבר עולה.</span></div>
           {err && <div className="a-msg a-err">{err}</div>}
           <div className="w-nav"><button className="a-btn light" onClick={back}>→ חזרה</button>
             {steps.includes('account') ? <button className="a-btn gold" onClick={next}>המשך ←</button>
@@ -207,7 +207,7 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
             <div>📖 <span>תנו לו לקרוא לבד. אם הוא נתקע, יש רמזים, וגם &quot;טלפון ל{d.helper}&quot;.</span></div>
             <div>🌙 <span>כל יום נפתחים 2 דפים חדשים. כשהם נגמרים, הוא יחכה למחר. זה בכוונה.</span></div>
           </div>}
-          <div className="w-joint">🤝 <span><b>הפעם הראשונה – ביחד.</b> כש{he} נכנס למשחק בפעם הראשונה, נפתח ״בונים יחד את המשחק״: {he} בוחר מה מעניין אותו, אתם בוחרים מה לחזק{pic === 'done' ? ' (כבר מסומן לפי התמונה)' : ''}, וביחד סוגרים את הפרסים – כמה שווה כרטיס ועל מה חוסכים. 5 דקות, ליד המחשב.</span></div>
+          <div className="w-joint">🤝 <span><b>הפעם הראשונה – ביחד.</b> כש{he} נכנס למשחק בפעם הראשונה, נפתח ״בונים יחד את המשחק״: {he} בוחר מה מעניין אותו, אתם בוחרים מה לחזק{pic === 'done' ? ' (כבר מסומן לפי התמונה)' : ''}, וביחד סוגרים את הפרסים – על מה מוציאים את הכרטיסים וכמה כל דבר עולה. 5 דקות, ליד המחשב.</span></div>
           {pic !== 'done' && <div className="w-pic">🧩 <span><b>{pic === 'later' ? 'השאלון מחכה לך' : 'מומלץ'}: התמונה של {he}.</b> 5–12 דק׳, ואפשר לעצור באמצע. נמצא באזור ההורים, בלשונית ״🧩 התמונה״.</span>
             <button className="a-btn light" onClick={() => { const i = steps.indexOf('picture'); setPic(''); setStep(i); window.scrollTo(0, 0); }}>לשאלון ←</button></div>}
           <button className="a-btn block gold w-next" onClick={goPlay}>🎮 {d.name.trim() ? `${d.name.trim()} משחק` : 'מתחילים לשחק'} במכשיר הזה</button>

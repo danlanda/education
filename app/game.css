@@ -2282,10 +2282,13 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .pz-n{min-width:36px;text-align:center}
 .pz-goal{font:700 16px/1.2 Heebo,sans-serif;border-radius:12px;border:2px dashed #e0b45a;background:#fff;padding:7px;cursor:pointer;color:#8a5d12}
 .pf-pz.goal .pz-goal{background:#ffb020;border-style:solid;border-color:#d08a00;color:#2a1a00}
+.pz-amt{display:flex;align-items:center;justify-content:center;gap:6px}
+.pz-amt .pz-t{font-size:19px;color:#2b1838;line-height:1.2;text-align:center}
+.pz-a{width:34px;height:34px;border-radius:50%;border:2px solid #b5761b;background:#fff8e6;font:800 20px/1 Rubik,sans-serif;cursor:pointer;color:#8a5d12;flex:none}
 .pf-add{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .pf-add input{font:500 19px Heebo,sans-serif;padding:10px 14px;border-radius:14px;border:2px solid #d8c8ea;min-width:0;flex:1 1 220px;max-width:380px}
 .pf-pz,.pf-sec{min-width:0}.pf-pz b{overflow-wrap:anywhere}
-@media (max-width:560px){.pf-card{padding:16px 10px}.pf-card h1{font-size:28px}.pf-sec{padding:10px 8px 12px}.pf-sec h2{font-size:20px}.pf-prz{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pf-pz{padding:6px}.pf-pz b{font-size:15px}.pf-pz .pe{font-size:32px}.pz-price{gap:3px;font-size:17px}.pz-step{width:30px;height:30px;font-size:20px;flex:none}.pz-n{min-width:24px}.pz-goal{font-size:14px;padding:5px}.pf-min{padding:10px 14px;font-size:19px}}
+@media (max-width:560px){.pf-card{padding:16px 10px}.pf-card h1{font-size:28px}.pf-sec{padding:10px 8px 12px}.pf-sec h2{font-size:20px}.pf-prz{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pf-pz{padding:6px}.pf-pz b{font-size:15px}.pf-pz .pe{font-size:32px}.pz-price{gap:3px;font-size:17px}.pz-step{width:30px;height:30px;font-size:20px;flex:none}.pz-n{min-width:24px}.pz-goal{font-size:14px;padding:5px}.pz-amt{gap:3px}.pz-amt .pz-t{font-size:15px}.pz-a{width:28px;height:28px;font-size:17px}.pf-min{padding:10px 14px;font-size:19px}}
 
 /* 📚 חשבון לפי תוכנית הלימודים: שברים, תשובות לבחירה, התקדמות בנושאים */
 .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .08em;font-size:.72em}

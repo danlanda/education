@@ -66,7 +66,7 @@ function Dashboard({ kids }: { kids: Row[] }) {
               </div>
               <div className="a-stats">
                 <div className="a-stat"><b>{t.pages}/{set.dailyGoal}</b><span>משימת היום</span></div>
-                <div className="a-stat"><b>🎟️ {info[k.id]?.balance ?? '…'}</b><span>כרטיסים ({(info[k.id]?.balance || 0) * set.ticketMinutes} דק׳)</span></div>
+                <div className="a-stat"><b>🎟️ {info[k.id]?.balance ?? '…'}</b><span>כרטיסים</span></div>
                 <div className="a-stat"><b>{(s.done || []).length}</b><span>דפים שהציל</span></div>
                 <div className="a-stat"><b>🔥 {s.streak?.count || 0}</b><span>ימים ברצף</span></div>
                 <div className="a-stat"><b>{acc}%</b><span>הצלחה בניסיון ראשון</span></div>
