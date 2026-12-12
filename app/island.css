@@ -64,6 +64,6 @@
 @keyframes isl-hop{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-8px)}90%{transform:translateY(0) scale(1.05,.95)}}
 
 /* בטלפון הסצנה קטנה – מגדילים את הבועות והתגים כדי שיהיה קל לראות וללחוץ */
-@media (max-width:600px){.isl-scene .isl-ready,.isl-scene .isl-req,.isl-scene .isl-hammer{scale:1.45}.isl-scene .isl-q{scale:1.3}}
+@media (max-width:600px){.isl-scene .isl-ready,.isl-scene .isl-req,.isl-scene .isl-hammer{scale:1.6}.isl-scene .isl-q{scale:1.35}}
 
 @media (prefers-reduced-motion:reduce){.isl-scene *,.isl-card *{animation:none!important;transition:none!important}}
