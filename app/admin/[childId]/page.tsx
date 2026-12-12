@@ -276,6 +276,22 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
       case 'riddle_solved': return `🧩 פתר חידה (${x.tries ? x.tries + ' ניסיונות שגויים' : 'בניסיון ראשון'})`;
       case 'practice_math': return x.grade ? `🧮 סבב חשבון של כיתה ${GRADE_L[x.grade] || x.grade}: ${x.score}/5 בניסיון ראשון${(x.topics || []).length ? ' · ' + (x.topics as string[]).map(t => (MT_PARENT as Record<string, string>)[t] || t).join(', ') : ''}` : `🧮 סבב חשבון ברמה ${x.level}: ${x.score}/5 בניסיון ראשון${x.newLevel > x.level ? ' · עלה לרמה ' + x.newLevel : x.newLevel < x.level ? ' · ירד לרמה ' + x.newLevel : ''}`;
       case 'math_topic': return `🏅 נושא חדש בשליטה (תוכנית הלימודים): ${(MT_PARENT as Record<string, string>)[x.topic] || x.topic}`;
+      case 'island': {
+        const B: Record<string, string> = { home: 'בית השומר', arcade: 'מזח המשחקים', hatchery: 'קן הביצים', tower: 'מגדל השמירה', bakery: 'המאפייה', library: 'הספרייה', harbor: 'הנמל', observatory: 'מצפה הכוכבים', garden: 'הגן' };
+        const E: Record<string, string> = { read: 'קריאה ולשון', num: 'חשבון', en: 'אנגלית', know: 'ידע' };
+        const W: Record<string, string> = { bakery: 'חשבון', library: 'לשון', harbor: 'אנגלית', observatory: 'ידע כללי' };
+        switch (x.act) {
+          case 'start': return '🏝️ פתח את "האי שלי"';
+          case 'build': return `🏝️ ${x.lv > 1 ? 'שדרג' : 'בנה'} את ${B[x.b] || x.b}${x.lv > 1 ? ` לרמה ${x.lv}` : ''}`;
+          case 'battle': return `⚔️ קרב באי (רמה ${x.lv}): ${x.win ? 'ניצח' : 'הפסיד'}${x.invasion ? ' · גירש כתם מבניין' : ''}`;
+          case 'arcade': return `🎪 משחק פעולה באי (${E[x.el] || x.el}): ${x.correct} תשובות נכונות`;
+          case 'request': return `🙋 עזר לתושב באי (${W[x.b] || x.b}): ${x.score}/4`;
+          case 'warm': return `🥚 חימם ביצה בשאלות ${E[x.el] || x.el}: ${x.score} נכונות`;
+          case 'hatch': return '🐣 ביצה בקעה – יצור חדש באי';
+          case 'egg': return `🥚 בחר ביצה ראשונה (${E[x.el] || x.el})`;
+          default: return '';
+        }
+      }
       case 'practice_write': return `✍️ כתב מכתב בסדנת הכתיבה (${x.words} מילים)`;
       case 'practice_riddle': return `🧩 פתר חידה ממערת החידות${x.tries ? ` (${x.tries} ניסיונות שגויים)` : ''}`;
       case 'practice_riddle_reveal': return '🏳️ ביקש לגלות תשובה לחידה';
@@ -386,7 +402,7 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
       </div>
       {s.arena?.played ? <p className="a-help" style={{ marginTop: 10 }}>🏆 זירות טריוויה: {s.arena.played} · ניצחונות: {s.arena.wins || 0} · מקום בטבלה השבועית: {s.arena.week?.lastRank || '–'}</p> : null}</div>
       <div className="a-card"><h2>פעילות אחרונה</h2>
-        <div className="a-ledger">{d.events.filter((e: Row) => e.type !== 'session_start').slice(0, 25).map((e: Row, i: number) => <div key={i}><span>{ev(e)}</span><span className="a-help">{fmtTime(e.created_at)}</span></div>)}
+        <div className="a-ledger">{d.events.filter((e: Row) => e.type !== 'session_start' && ev(e)).slice(0, 25).map((e: Row, i: number) => <div key={i}><span>{ev(e)}</span><span className="a-help">{fmtTime(e.created_at)}</span></div>)}
           {!d.events.length && <div className="a-help">עוד אין פעילות</div>}</div></div>
     </>
   );

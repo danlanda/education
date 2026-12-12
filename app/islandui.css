@@ -1,0 +1,163 @@
+/* ==========================================================================
+   🏝️ האי שלי – ממשק (מסך האי, כרטיסי בניין, שאלות, ביצים, יצורים, קרב, מזח המשחקים)
+   ========================================================================== */
+.isl{display:flex;flex-direction:column;gap:12px}
+.isl-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#fff}
+.isl-top h2{margin:0;font-size:30px}
+.isl-mats{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+.isl-mat{display:inline-flex;align-items:center;gap:5px;background:#0d0928;border:2px solid #3b2e94;border-radius:999px;padding:4px 12px 4px 10px;font-size:20px;color:#fff}
+.isl-mat b{font-family:var(--display);font-size:20px;min-width:1.2em;text-align:center}
+.isl-mat.sm{font-size:15px;padding:2px 8px}.isl-mat.sm b{font-size:15px}
+.isl-mats.sm{margin:4px 0 0;justify-content:flex-start}
+.isl-stage{border-radius:26px;overflow:hidden;border:3px solid var(--ui-edge);box-shadow:0 8px 0 rgba(0,0,0,.25);background:#4fb6e8;line-height:0}
+.isl-stage svg{width:100%;height:auto;display:block}
+.isl-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.isl-act{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 10px;border-radius:20px;background:linear-gradient(#5b48d6,#3b2e94);border:3px solid var(--ui-edge);box-shadow:0 5px 0 var(--ui-edge);color:#fff;font-size:20px;font-weight:700;transition:transform .1s}
+.isl-act:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ui-edge)}
+.isl-act span{font-size:28px;line-height:1}
+.isl-act i{position:absolute;top:-8px;inset-inline-end:-6px;min-width:26px;height:26px;border-radius:13px;background:var(--red);border:2px solid var(--ui-edge);font-style:normal;font-size:15px;display:grid;place-items:center;padding:0 5px}
+.isl-act.hot{background:linear-gradient(#ff7a6e,#d23b32);animation:islPulse 1.4s ease-in-out infinite}
+@keyframes islPulse{50%{transform:scale(1.04)}}
+.isl-goal{display:flex;align-items:center;gap:14px}
+.isl-goal.done{flex-direction:column;align-items:flex-start;gap:4px}
+.isl-goal-art{width:92px;height:92px;flex:none}
+.isl-goal-art svg,.isl-home-art svg{width:100%;height:100%}
+.isl-goal small{display:block;color:#c9bcff;font-size:15px}
+.isl-goal b{font-family:var(--display);font-size:24px;display:block}
+.isl-does{display:block;color:#e9e2ff;font-size:16px;margin:2px 0 6px}
+.isl-costs{display:flex;gap:8px;flex-wrap:wrap}
+.isl-cost{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.25);border-radius:12px;padding:3px 10px;font-size:17px;color:#ffb3ad}
+.isl-cost.ok{color:#9dffb9}
+.isl-hint{color:#cfc4ff;font-size:15px;text-align:center;margin:0 6px}
+.isl-got{display:inline-flex;align-items:center;gap:4px;background:#fff6dc;border:2px solid #e6c56a;border-radius:14px;padding:4px 12px;font-size:22px;color:var(--ink)}
+.isl-got .ico{width:24px;height:24px}
+.isl-gots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 14px}
+.isl-pop{text-align:center}
+.isl-pop-art{width:170px;height:170px;margin:0 auto}
+.isl-pop-art svg{width:100%;height:100%}
+.isl-boat{font-size:80px;animation:islBoat 1.6s ease-out}
+@keyframes islBoat{from{transform:translateX(-120px) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.pop-in{animation:islPopIn .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes islPopIn{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+.isl-intro .isl-stage{filter:saturate(.25)}
+.isl-intro-card{text-align:center}
+.isl-intro-card .story{color:#fff;font-size:22px}
+
+/* כרטיס בניין */
+.isl-sheet{text-align:center}
+.isl-sheet-art{width:150px;height:150px;margin:-6px auto 0}
+.isl-sheet-art svg{width:100%;height:100%}
+.isl-sheet h2 small{font-size:18px;color:var(--muted)}
+.isl-sheet-acts{display:flex;flex-direction:column;gap:10px;align-items:center;margin:10px 0}
+.isl-prod{font-size:19px;margin:4px 0}.isl-prod .ico{width:22px;height:22px}
+.isl-up{background:#f3ecff;border:2px solid #d7c7ff;border-radius:18px;padding:10px;margin:10px 0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.isl-up .isl-cost{background:#fff;color:var(--bad)}.isl-up .isl-cost.ok{color:var(--ok)}
+.isl-done{color:var(--ink2);font-size:17px}
+
+/* ❓ שאלה */
+.iq{background:linear-gradient(#fffaf0,#f8ebcb);border:3px solid var(--ui-edge);border-radius:24px;padding:16px;box-shadow:0 6px 0 rgba(0,0,0,.25);position:relative;text-align:center;color:var(--ink)}
+.iq-show{font-size:44px;line-height:1.25;margin-bottom:6px;letter-spacing:2px}
+.iq-prompt{font-size:24px;font-weight:600;line-height:1.4;margin:4px 0 12px}
+.iq-prompt[dir=ltr]{font-family:var(--display);font-size:32px}
+.iq-say{position:absolute;top:8px;inset-inline-start:8px;width:46px;height:46px;border-radius:50%;background:var(--blue);border:3px solid var(--ui-edge);font-size:22px;box-shadow:0 3px 0 var(--ui-edge)}
+.iq-opts{display:grid;gap:10px;grid-template-columns:repeat(var(--n,3),1fr)}
+.iq-opts.n2{--n:2}.iq-opts.n3{--n:3}.iq-opts.n4{--n:2}
+.iq-opt{background:#fff;border:3px solid var(--ui-edge);border-radius:18px;padding:12px 8px;font-size:24px;font-weight:700;box-shadow:0 5px 0 var(--ui-edge);min-height:62px;transition:transform .1s;color:var(--ink)}
+.iq-opt:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ui-edge)}
+.iq.big .iq-opt{font-size:46px;min-height:96px}
+.iq.big .iq-show{font-size:64px}
+.iq-opt.right,.iq-opt.reveal{background:#9dffb9;border-color:var(--ok)}
+.iq-opt.reveal{animation:islPulse .8s ease-in-out 2}
+.iq-opt.wrong{background:#ffd3cf;opacity:.6}
+.iq-note{color:var(--bad);font-weight:700;font-size:19px;margin-top:8px}
+@media (max-width:560px){.iq-opts.n3{--n:1}.iq.big .iq-opts.n3{--n:3}.iq-prompt{font-size:21px}.iq-opt{font-size:21px}}
+
+.isl-quiz{display:flex;flex-direction:column;gap:14px;max-width:720px;margin:0 auto}
+.isl-quiz-head{display:flex;align-items:center;gap:12px;color:#fff}
+.isl-quiz-head b{font-size:19px;line-height:1.35}
+.isl-who{font-size:56px;line-height:1}
+.isl-who.big{font-size:90px}
+.isl-qegg{width:74px;height:74px;flex:none}.isl-qegg svg{width:100%;height:100%}
+.isl-dots{display:flex;gap:6px;margin-top:6px}
+.isl-dots i{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid var(--ui-edge)}
+.isl-dots i.ok{background:var(--green)}.isl-dots i.half{background:var(--gold)}.isl-dots i.no{background:var(--red)}
+
+/* 🥚 ביצים */
+.isl-eggpick,.isl-nest,.isl-hatch,.isl-team,.isl-arc{text-align:center;color:#fff}
+.isl-eggpick .display,.isl-nest .display,.isl-team .display,.isl-arc .display,.isl-hatch .display{font-size:30px}
+.isl-eggpick .story,.isl-nest .story,.isl-team .story,.isl-arc .story,.isl-hatch .story{color:#e9e2ff}
+.isl-eggs4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+@media (max-width:620px){.isl-eggs4{grid-template-columns:repeat(2,1fr)}}
+.isl-egg4{background:linear-gradient(#5b48d6,#3b2e94);border:3px solid var(--ui-edge);border-radius:22px;padding:12px;color:#fff;font-size:20px;box-shadow:0 5px 0 var(--ui-edge)}
+.isl-egg4 span{display:block;width:110px;height:110px;margin:0 auto}.isl-egg4 svg{width:100%;height:100%}
+.isl-eggrow{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.isl-eggc{width:200px;background:linear-gradient(#3b2e94,#2a2070);border:3px solid var(--ui-edge);border-radius:22px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.isl-eggc.ready{background:linear-gradient(#ffcf4a,#e8920a);color:var(--ink)}
+.isl-eggc.empty{opacity:.75;justify-content:center}.isl-eggc.empty small{font-size:14px}
+.isl-eggart{width:130px;height:130px;display:grid;place-items:center;font-size:70px}.isl-eggart svg{width:100%;height:100%}
+.isl-bar{display:block;width:100%;height:14px;background:rgba(0,0,0,.35);border:2px solid var(--ui-edge);border-radius:8px;overflow:hidden}
+.isl-bar i{display:block;height:100%;background:linear-gradient(90deg,#ff9a2e,#ffc928);border-radius:6px;transition:width .5s}
+.isl-bar.xp i{background:linear-gradient(90deg,#4a9bff,#a06bff)}
+.isl-bar.hp i{background:linear-gradient(90deg,#3ddc84,#19a85a)}
+.isl-bar.hp.foe i{background:linear-gradient(90deg,#9a8fae,#5d5470)}
+.isl-hatch-art{width:240px;height:240px;margin:10px auto}.isl-hatch-art svg{width:100%;height:100%}
+.isl-elchip{display:inline-block;background:var(--c);color:#fff;border:2px solid var(--ui-edge);border-radius:12px;padding:2px 12px;font-size:16px;margin-top:6px}
+
+/* 🐾 יצורים */
+.isl-crs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.isl-cr{position:relative;background:linear-gradient(#3b2e94,#2a2070);border:3px solid var(--ui-edge);border-radius:22px;padding:10px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 5px 0 var(--ui-edge)}
+.isl-cr.on{background:linear-gradient(color-mix(in srgb,var(--c) 70%,#fff),var(--c));color:var(--ink)}
+.isl-cr-art{width:110px;height:110px}.isl-cr-art svg{width:100%;height:100%}
+.isl-cr b{font-size:19px}.isl-cr small{font-size:14px;opacity:.9}
+.isl-cr-tag{position:absolute;top:6px;inset-inline-end:8px;font-style:normal;font-size:20px}
+.isl-crs.mini{display:flex;justify-content:center;gap:8px}
+.isl-cr.mini{width:96px;padding:6px;box-shadow:none;color:#fff}.isl-cr.mini .isl-cr-art{width:76px;height:76px}
+
+/* ⚔️ קרב */
+.bt{display:flex;flex-direction:column;gap:12px;max-width:860px;margin:0 auto}
+.bt-foe{display:flex;align-items:center;gap:14px;background:linear-gradient(#4b4560,#2c2840);border:3px solid var(--ui-edge);border-radius:24px;padding:10px 16px;color:#fff}
+.bt-foe-art{width:130px;height:130px;flex:none}.bt-foe-art svg{width:100%;height:100%}
+.bt-foe-info{flex:1;display:flex;flex-direction:column;gap:6px}
+.bt-foe-info b{font-size:20px}
+.bt-charge{font-size:20px;letter-spacing:2px}
+.bt-mid{min-height:170px}
+.bt-pick{display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff;padding:18px;font-size:22px}
+.bt-team{display:flex;gap:10px;justify-content:center}
+.bt-cr{flex:1;max-width:220px;background:linear-gradient(#3b2e94,#2a2070);border:3px solid var(--ui-edge);border-radius:20px;padding:8px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 5px 0 var(--ui-edge);transition:transform .15s}
+.bt-cr.on{background:linear-gradient(color-mix(in srgb,var(--c) 70%,#fff),var(--c));color:var(--ink);transform:translateY(-6px)}
+.bt-cr.out{opacity:.45;filter:grayscale(1)}
+.bt-cr-art{width:84px;height:84px}.bt-cr-art svg{width:100%;height:100%}
+.bt-cr b{font-size:17px}.bt-el{font-size:13px;opacity:.9}
+.bt-hit{animation:btHit .5s}
+@keyframes btHit{20%{transform:translateX(-10px) rotate(-4deg);filter:brightness(2)}50%{transform:translateX(8px) rotate(3deg)}80%{transform:translateX(-4px)}}
+.bt-hurt{animation:btHurt .5s}
+@keyframes btHurt{25%{transform:translateX(-8px);filter:hue-rotate(-40deg) brightness(1.4)}60%{transform:translateX(6px)}}
+.bt-lunge{animation:btLunge .5s}
+@keyframes btLunge{40%{transform:translateY(30px) scale(1.12)}}
+.bt-dmg{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-50%);font-family:var(--display);font-weight:700;font-size:40px;color:#ffe36e;-webkit-text-stroke:2px #2b1838;animation:btDmg 1.1s ease-out forwards}
+.bt-dmg.crit{font-size:52px;color:#ff9a2e}.bt-dmg.bad{color:#ff6157}
+@keyframes btDmg{from{opacity:1;transform:translate(-50%,-50%) scale(.6)}30%{transform:translate(-50%,-90%) scale(1.15)}to{opacity:0;transform:translate(-50%,-160%)}}
+.bt-crit{color:#ff9a2e}
+@media (max-width:560px){.bt-foe-art{width:96px;height:96px}.bt-cr-art{width:64px;height:64px}.bt-cr b{font-size:14px}.bt-el{display:none}}
+
+/* 🎪 מזח */
+.isl-subj{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px 0}
+.isl-subj b{font-size:20px}
+.isl-subj .chip{font-size:20px;padding:6px 14px}
+.isl-subj .chip.on{background:var(--gold);border-color:var(--gold2);box-shadow:0 4px 0 var(--gold2)}
+.isl-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:8px}
+.isl-game{background:linear-gradient(#ff8fb1,#d6457a);border:3px solid var(--ui-edge);border-radius:26px;padding:18px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 6px 0 var(--ui-edge);transition:transform .1s}
+.isl-game:nth-child(2){background:linear-gradient(#7fd6ff,#2a8fd6)}
+.isl-game:active{transform:translateY(3px);box-shadow:0 3px 0 var(--ui-edge)}
+.isl-game-e{font-size:64px;line-height:1.1}
+.isl-game b{font-family:var(--display);font-size:26px}.isl-game small{font-size:16px}
+.isl-play{position:relative;width:100%;height:calc(100dvh - 150px);min-height:420px;border-radius:24px;overflow:hidden;border:3px solid var(--ui-edge)}
+
+/* 🏠 כרטיס האי בבית */
+.isl-home{display:flex;align-items:center;gap:14px;width:100%;text-align:start;margin:12px 0;cursor:pointer}
+.isl-home-art{width:84px;height:84px;flex:none}
+.isl-home b{font-family:var(--display);font-size:24px;display:block}
+.isl-home small{font-size:16px;color:#e2d9ff}
+.isl-home.hot,.isl-home.new{background:linear-gradient(#2fa36b,#1b6e4a);animation:islGlow 2.4s ease-in-out infinite}
+@keyframes islGlow{50%{box-shadow:0 0 0 4px rgba(255,214,90,.55),0 8px 0 rgba(0,0,0,.25)}}
+@media (max-width:560px){.isl-home .btn{display:none}.isl-home-art{width:64px;height:64px}}
