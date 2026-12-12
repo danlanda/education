@@ -210,3 +210,13 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 .wp-go{margin-top:6px;background:linear-gradient(#f6d27a,#d89f2c);color:#3a2614;font-weight:800;border-radius:12px;padding:7px 16px;font-size:16px}
 .wp-links{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .wp-links a{text-decoration:none;color:#5b3fb0;font-weight:700;background:#f3ecff;border-radius:12px;padding:9px 14px;font-size:15px}
+
+/* 🧩 תזכורת לשאלון "התמונה של הילד" */
+.pp-box{background:linear-gradient(135deg,#fff8e6,#f3ecff);border:2px solid #f0c04a;border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.pp-box.compact{margin:16px 0 4px}
+.pp-head{font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px}
+.pp-new{background:#e8473c;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px}
+.pp-sub{color:var(--a-muted);font-size:14px;margin:4px 0 10px}
+.pp-list{display:flex;flex-direction:column;gap:8px}
+.pp-go{display:block;background:#5b3fd6;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:11px 14px;text-align:center}
+.pp-go:hover{filter:brightness(1.08)}

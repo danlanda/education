@@ -4,6 +4,7 @@ import AdminShell from '@/components/admin/AdminShell';
 import { LifelineCard, RedemptionCard } from '@/components/admin/Cards';
 import { DeviceCard } from '@/components/admin/DeviceCard';
 import { KeeperHead } from '@/components/Art';
+import PicturePrompt from '@/components/admin/PicturePrompt';
 import { api, type Row } from '@/lib/admin';
 import { DEFAULT_SETTINGS } from '@/lib/game/content.js';
 import { isOwed, prizeTitle } from '@/lib/game/rewards.js';
@@ -51,6 +52,7 @@ function Dashboard({ kids }: { kids: Row[] }) {
               <b>{k.name}:</b> {info[k.id].owed.map((r: Row) => prizeTitle(r.reason)).join(' · ')} <span className="a-help">←</span></a>))}
         </div>
       )}
+      <PicturePrompt kids={kids} />
       <DeviceCard kids={kids} />
       {kids.map(k => {
         const s = info[k.id]?.state || {}, set = { ...DEFAULT_SETTINGS, ...(k.settings || {}) };

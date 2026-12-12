@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import type { Row } from '@/lib/admin';
 import { Logo, KeeperHead } from '@/components/Art';
 import { startPlaying } from '@/lib/install';
+import PicturePrompt from '@/components/admin/PicturePrompt';
 
 /* 🎮 מסך ההורים "מי משחק עכשיו?" – בכל כניסה חדשה לאתר/לאפליקציה, לפני המשחק */
 const isGan = (k: Row) => k.grade === 0 || k.settings?.mode === 'kinder';
@@ -27,6 +28,7 @@ export default function WhoPlays({ kids }: { kids: Row[] }) {
             <span className="wp-go">▶ לשחק</span>
           </button>))}
         </div>
+        <PicturePrompt kids={kids} compact />
         <div className="wp-links">
           <a href="/admin">🛠️ אזור ההורים</a>
           <a href="/onboarding">➕ הוספת ילד</a>

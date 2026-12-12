@@ -10,7 +10,7 @@ import { bandOf, BAND_NAME, domainsFor, openDeep, buildPicture, BACKGROUND, SCAL
 
 type A = Record<string, number | string[]>;
 const optsOf = (it: Row) => (it.opts || (SCALES as Row)[it.sc]) as Row[];
-const noTable = (e: unknown) => /child_assessments|PGRST205|42P01|schema cache|does not exist/i.test(String((e as Row)?.message || (e as Row)?.code || e));
+const noTable = (e: unknown) => /PGRST205|42P01|schema cache|does not exist/i.test(String((e as Row)?.message || (e as Row)?.code || e));
 
 /** embed = חלק מההרשמה (Wizard): יש "אמשיך אחר כך", ואחרי התמונה – "המשך" לשלב הבא */
 export type PictureEmbed = { onLater: () => void; onNext: () => void };
