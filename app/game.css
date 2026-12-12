@@ -2258,3 +2258,26 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .station.pf-focus::after{content:'💪';position:absolute;top:-12px;left:-10px;font-size:24px;background:#fff;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border:2px solid #3a8be0}
 .pf-rec{display:inline-block;margin-top:2px;padding:2px 8px;border-radius:99px;background:#e6f0ff;color:#1f4f7a !important;font-weight:700}
 .pf-diag{font-size:16px;color:#1f4f7a;background:#eaf4ff;border-radius:12px;padding:8px 12px;margin:-4px auto 14px;max-width:720px}
+
+/* 📚 חשבון לפי תוכנית הלימודים: שברים, תשובות לבחירה, התקדמות בנושאים */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .08em;font-size:.72em}
+.fr i{font-style:normal;padding:0 .12em}
+.fr i:first-child{border-bottom:.08em solid currentColor;padding-bottom:.06em}
+.fr i:last-child{padding-top:.06em}
+.mx{display:inline-flex;align-items:center;gap:.08em}
+.eq.eq-sm{font-size:46px}
+.question.small{font-size:22px;margin:2px 0 6px;opacity:.85}
+.mopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:560px;margin:6px auto 0}
+.mopts.sym{grid-template-columns:repeat(3,minmax(0,1fr));max-width:420px}
+.mopt{font-family:var(--display);font-size:30px;font-weight:700;border-radius:18px;padding:12px 8px;min-height:72px;background:#fff;border:3px solid #e3d4b2;box-shadow:0 4px 0 #e3d4b2;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .08s}
+.mopts.sym .mopt{font-size:40px}
+.mopt:active{transform:translateY(3px);box-shadow:0 1px 0 #e3d4b2}
+.mopt.good{border-color:var(--ok);background:#e6f9ee;color:var(--ok)}
+.mopt.bad{opacity:.45;border-color:#ffb3b3}
+.mopt.reveal{border-color:var(--gold2);background:#fff6d6}
+.numpad .dot{font-size:34px}
+.st-topic{color:var(--purple2)}
+.mc-prog{margin:10px auto 4px;max-width:420px;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:18px}
+.mc-prog .tch-bar{width:100%;background:#ece6f7}
+.mc-prog span{font-size:16px;opacity:.8}
+@media (max-width:640px){.mopt{font-size:24px;min-height:60px}.mopts.sym .mopt{font-size:32px}.eq.eq-sm{font-size:32px}}

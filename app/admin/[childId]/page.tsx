@@ -8,6 +8,9 @@ import { KinderLearn } from '@/components/admin/KinderView';
 import LingCard, { TimesCard } from '@/components/admin/LingCard';
 import VideosCard from '@/components/admin/VideosCard';
 import PictureCard from '@/components/admin/PictureCard';
+import CurriculumCard from '@/components/admin/CurriculumCard';
+import { MT_PARENT } from '@/lib/game/mathcurr.js';
+const GRADE_L = ['', 'א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳'];
 import { api, vowelize, fmtTime, type Row } from '@/lib/admin';
 import { LEVELS, DEFAULT_SETTINGS } from '@/lib/game/content.js';
 import { ITEMS as SHOP } from '@/lib/game/avatar.js';
@@ -29,7 +32,7 @@ const SEASONS: { name: string; levels: Row[] }[] = [];
 ALL_LEVELS.filter(l => !l.locked).forEach(l => { if (l.chapter || !SEASONS.length) SEASONS.push({ name: plain(l.chapter || l.title), levels: [] }); SEASONS[SEASONS.length - 1].levels.push(l); });
 const levelTitle = (id: string) => id === 'practice' ? 'סדנת הכתיבה' : plain(ALL_LEVELS.find(l => l.id === id)?.title || id || '');
 const TABS = [
-  { id: 'overview', t: 'סקירה' }, { id: 'picture', t: '🧩 התמונה' }, { id: 'rewards', t: 'פרסים' }, { id: 'letters', t: 'מכתבים' },
+  { id: 'overview', t: 'סקירה' }, { id: 'picture', t: '🧩 התמונה' }, { id: 'curr', t: '📚 תוכנית הלימודים' }, { id: 'rewards', t: 'פרסים' }, { id: 'letters', t: 'מכתבים' },
   { id: 'lifeline', t: 'גלגל הצלה' }, { id: 'riddles', t: 'חידות' }, { id: 'settings', t: 'הגדרות' },
 ];
 
@@ -74,6 +77,7 @@ function ChildView({ child }: { child: Row }) {
         </button>))}</div>
       {tab === 'overview' && <Overview d={d} child={child} settings={settings} setSettings={setSettings} reload={load} />}
       {tab === 'picture' && <PictureCard child={child} settings={settings} setSettings={setSettings} />}
+      {tab === 'curr' && <CurriculumCard child={child} s={s} settings={settings} setSettings={setSettings} onGrade={() => location.reload()} />}
       {tab === 'rewards' && <Rewards d={d} child={child} settings={settings} setSettings={setSettings} reload={load} />}
       {tab === 'letters' && <Letters d={d} reload={load} />}
       {tab === 'lifeline' && <Lifelines d={d} reload={load} />}
@@ -270,7 +274,8 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
       case 'daily_goal': return '🎯 השלים את משימת היום';
       case 'lifeline': return `📞 ביקש עזרה ב"${levelTitle(x.level)}"`;
       case 'riddle_solved': return `🧩 פתר חידה (${x.tries ? x.tries + ' ניסיונות שגויים' : 'בניסיון ראשון'})`;
-      case 'practice_math': return `🧮 סבב חשבון ברמה ${x.level}: ${x.score}/5 בניסיון ראשון${x.newLevel > x.level ? ' · עלה לרמה ' + x.newLevel : x.newLevel < x.level ? ' · ירד לרמה ' + x.newLevel : ''}`;
+      case 'practice_math': return x.grade ? `🧮 סבב חשבון של כיתה ${GRADE_L[x.grade] || x.grade}: ${x.score}/5 בניסיון ראשון${(x.topics || []).length ? ' · ' + (x.topics as string[]).map(t => (MT_PARENT as Record<string, string>)[t] || t).join(', ') : ''}` : `🧮 סבב חשבון ברמה ${x.level}: ${x.score}/5 בניסיון ראשון${x.newLevel > x.level ? ' · עלה לרמה ' + x.newLevel : x.newLevel < x.level ? ' · ירד לרמה ' + x.newLevel : ''}`;
+      case 'math_topic': return `🏅 נושא חדש בשליטה (תוכנית הלימודים): ${(MT_PARENT as Record<string, string>)[x.topic] || x.topic}`;
       case 'practice_write': return `✍️ כתב מכתב בסדנת הכתיבה (${x.words} מילים)`;
       case 'practice_riddle': return `🧩 פתר חידה ממערת החידות${x.tries ? ` (${x.tries} ניסיונות שגויים)` : ''}`;
       case 'practice_riddle_reveal': return '🏳️ ביקש לגלות תשובה לחידה';

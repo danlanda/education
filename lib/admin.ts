@@ -27,6 +27,8 @@ export interface AdminApi {
   addRiddle(childId: string, r: Row): Promise<void>;
   archiveRiddle(id: string): Promise<void>;
   saveSettings(childId: string, settings: Row): Promise<void>;
+  /** 📚 הכיתה של הילד (א–ו) – קובעת את תוכנית הלימודים במשחק */
+  setGrade(childId: string, grade: number): Promise<void>;
   /** 🧩 שאלון "התמונה של הילד": טבלה נפרדת (child_assessments) – לא מגיעה למשחק */
   assessments(childId: string): Promise<Row[]>;
   saveAssessment(childId: string, a: Row): Promise<Row>;
@@ -80,6 +82,7 @@ function cloudApi(): AdminApi {
     async addRiddle(childId, r) { await must(db.from('riddles').insert({ child_id: childId, ...r })); kidPing(childId, 'kid-riddle'); },
     async archiveRiddle(id) { await must(db.from('riddles').update({ status: 'archived' }).eq('id', id)); },
     async saveSettings(childId, settings) { await must(db.from('children').update({ settings }).eq('id', childId)); },
+    async setGrade(childId, grade) { await must(db.from('children').update({ grade }).eq('id', childId)); },
     async assessments(childId) { return (await must(db.from('child_assessments').select('*').eq('child_id', childId).order('created_at', { ascending: false }).limit(20))) || []; },
     async saveAssessment(childId, a) {
       const row = { child_id: childId, version: a.version, grade: a.grade, status: a.status, answers: a.answers, result: a.result || {}, ...(a.status === 'done' ? { completed_at: new Date().toISOString() } : {}) };
@@ -108,8 +111,8 @@ function demoApi(): AdminApi {
     demo: true,
     async me() { return { email: 'הדגמה' }; },
     // הדגמה: הילד הרגיל, ואם שיחקו בהדגמת הגן – גם ילד הגן
-    async children() { const g = gan(); return [{ ...d().child, grade: 3, intake: {} }, ...(g ? [{ ...g.child, id: 'gan', grade: 0, intake: { stage: 'gan' } }] : [])]; },
-    async child(id) { const g = gan(); return id === 'gan' && g ? { ...g.child, id: 'gan', grade: 0 } : { ...d().child, grade: 3, intake: {} }; },
+    async children() { const g = gan(); return [{ ...d().child, grade: d().child.grade || 3, intake: {} }, ...(g ? [{ ...g.child, id: 'gan', grade: 0, intake: { stage: 'gan' } }] : [])]; },
+    async child(id) { const g = gan(); return id === 'gan' && g ? { ...g.child, id: 'gan', grade: 0 } : { ...d().child, grade: d().child.grade || 3, intake: {} }; },
     async state(id) { const g = gan(); return id === 'gan' && g ? g.state || {} : d().state; },
     async events(id) { const g = gan(); return id === 'gan' && g ? [...(g.events || [])].reverse().slice(0, 60) : [...d().events].reverse().slice(0, 30); },
     async drawings(id) { const g = gan(); const evs = id === 'gan' && g ? g.events || [] : d().events; return [...evs].filter((e: Row) => e.type === 'drawing').reverse().slice(0, 12); },
@@ -134,6 +137,7 @@ function demoApi(): AdminApi {
       localStorage.setItem('keepers-assess-' + c, JSON.stringify(list)); return row;
     },
     async deleteAssessments(c) { localStorage.removeItem('keepers-assess-' + c); },
+    async setGrade(c, grade) { if (c !== 'gan') upd(x => { x.child.grade = grade; }); },
     async saveSettings(c, settings) { if (c === 'gan') { const g = gan(); if (g) { g.child.settings = settings; localStorage.setItem('keepers-gan', JSON.stringify(g)); } return; } upd(x => { x.child.settings = settings; }); },
     live(onChange) { const t = setInterval(onChange, 3000); return () => clearInterval(t); },
     async signOut() {},
