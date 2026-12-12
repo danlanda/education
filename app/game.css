@@ -2214,3 +2214,45 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .lore-st .ln-yuval{width:76px;height:76px}
 .lore-st .ls-big{font-size:46px;margin:6px 0}
 .lore-st .story{font-size:23px;line-height:1.55}
+
+/* 🎨 בונים יחד את המשחק – אונבורדינג משותף להורה ולילד */
+.pf{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:radial-gradient(circle at 20% 10%,#ffe9a8 0,transparent 40%),radial-gradient(circle at 85% 90%,#d9c6ff 0,transparent 45%),linear-gradient(160deg,#fff4d6,#f3e6ff)}
+.pf-card{width:100%;max-width:980px;background:#fffdf6;border:3px solid var(--ink);border-radius:28px;box-shadow:0 6px 0 var(--ink);padding:22px 26px 20px;text-align:center;animation:pop .45s both}
+.pf-card h1{margin:6px 0 2px;font-size:36px}
+.pf-card .story{font-size:22px;line-height:1.55;max-width:680px;margin:8px auto}
+.pf-sub{margin:0 0 14px;font-size:18px;color:#6a5a7a}
+.pf-dots{display:flex;gap:8px;justify-content:center;margin-bottom:6px}
+.pf-dots i{width:34px;height:8px;border-radius:99px;background:#e6dcf0}
+.pf-dots i.on{background:#9b6dff}.pf-dots i.ok{background:#2fcf6f}
+.pf-pair{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0}
+.pf-av{width:120px;height:140px;display:block}.pf-av svg{width:100%;height:100%}
+.pf-plus{font-size:44px;animation:pulse 1.6s infinite}.pf-big{font-size:84px}
+.pf-preview{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:34px;margin:10px 0 14px}
+.pf-preview span{animation:pop .5s both}.pf-preview span:nth-child(2n){animation-delay:.1s}.pf-preview span:nth-child(3n){animation-delay:.2s}
+.pf-preview.big{font-size:42px}
+.pf-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 16px}
+.pf-tiles.styles,.pf-tiles.prizes{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.pf-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 10px;border-radius:20px;border:3px solid #e0d2ee;background:#fff;cursor:pointer;box-shadow:0 4px 0 #d8c8ea;transition:transform .12s,border-color .12s,background .12s;font-family:inherit}
+.pf-tile:hover{transform:translateY(-2px)}
+.pf-tile .art{display:block;width:100%;height:84px;border-radius:14px;overflow:hidden}
+.pf-tile .art svg{width:100%;height:100%;display:block}
+.pf-tile .pe{font-size:40px;line-height:1}
+.pf-tiles.topics .pe{font-size:28px;margin-top:-22px;background:#fff;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:2px solid #e0d2ee}
+.pf-tile b{font-size:20px;color:#2b1838;line-height:1.25}
+.pf-tile small{font-size:15px;color:#6a5a7a;line-height:1.3}
+.pf-tile .pf-ok{position:absolute;top:8px;left:8px;width:30px;height:30px;border-radius:50%;background:#2fcf6f;color:#fff;font:800 18px/30px Rubik,sans-serif;font-style:normal;opacity:0;transform:scale(.4);transition:.15s}
+.pf-tile.on{border-color:#2fcf6f;background:#effff4;box-shadow:0 4px 0 #1f9e52}
+.pf-tile.on .pf-ok{opacity:1;transform:scale(1)}
+.pf-card.parent{background:#f6fbff;border-color:#1f4f7a;box-shadow:0 6px 0 #1f4f7a}
+.pf-ptag{display:inline-block;padding:6px 16px;border-radius:99px;background:#1f4f7a;color:#fff;font:700 18px/1.2 Heebo,sans-serif;margin:4px 0 2px}
+.pf-card.parent .pf-tile.on{border-color:#3a8be0;background:#eaf4ff;box-shadow:0 4px 0 #2a6fb8}
+.pf-card.parent .pf-tile.on .pf-ok{background:#3a8be0}
+.pf-burst{font-size:64px;animation:pulse 1.4s infinite}
+.pf-first{display:flex;align-items:center;gap:14px;max-width:520px;margin:10px auto;padding:10px;border-radius:20px;border:3px solid #ffc928;background:#fff8dc;text-align:right}
+.pf-first .art{width:150px;height:90px;border-radius:14px;overflow:hidden;flex:none}.pf-first .art svg{width:100%;height:100%;display:block}
+.pf-first small{display:block;font-size:16px;color:#7a6040}.pf-first b{font-size:24px}
+.pf-fx{list-style:none;padding:0;margin:10px auto;max-width:620px;text-align:right}
+.pf-fx li{font-size:19px;line-height:1.45;padding:6px 12px;margin:5px 0;border-radius:12px;background:#f3ecff}
+.pf-edit{font-size:16px;color:#6a5a7a;margin:8px 0 12px}
+.station.pf-focus{outline:3px solid #3a8be0;outline-offset:3px;position:relative}
+.station.pf-focus::after{content:'💪';position:absolute;top:-12px;left:-10px;font-size:24px;background:#fff;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border:2px solid #3a8be0}

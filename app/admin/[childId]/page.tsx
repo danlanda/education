@@ -313,6 +313,8 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
       case 'shop_buy': return `🛍️ קנה ${plain(SHOP.find((i: Row) => i.id === x.item)?.name || '')}`;
       case 'session_start': return '🎮 נכנס למשחק';
       case 'en_review': return `🔁 משחק חזרה על מילים מהשיעורים עם דיאנה: ${x.score}/${x.n} בניסיון ראשון (${x.words})`;
+      case 'profile_set': { const j = (v: unknown) => (Array.isArray(v) ? v.join(', ') : ''); return `🎨 ${x.edit ? 'עדכנתם יחד' : 'בניתם יחד'} את המשחק שלו: אוהב ${j(x.topics)} · אוהב ${j(x.styles)} · רוצה לזכות ב${j(x.prizes)}${j(x.focus) ? ' · לחזק: ' + j(x.focus) : ''}`; }
+      case 'profile_invite': return '🎨 הוזמן לבנות יחד איתכם את המשחק';
       case 'lore_news': return '🖋️ שמע מיובל: המוחק מוחק את כל הידע (סיפור המסגרת)';
       case 'feather': return `🪶 מצא נוצה של המוחק בעולם ${(NUDGE_NAME['w:' + x.world] || String(x.world)).replace(/^עולם ה?/, '')} (${x.n}/7)${x.all ? ' – כל הנוצות!' : ''}`;
       case 'lore_station': return '🖋️ יובל הסביר לו בתחנה מה המוחק מחק שם';
