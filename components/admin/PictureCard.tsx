@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api, type Row } from '@/lib/admin';
+import { api, type Row, type PictureIO } from '@/lib/admin';
 import { bandOf, BAND_NAME, domainsFor, openDeep, buildPicture, BACKGROUND, SCALES, LEVEL_UI, DISCLAIMER, DIAG_V, cleanAnswers, resultOf, gameView } from '@/lib/game/diagnose.js';
 
 /* 🧩 חלק 1 של האונבורדינג – להורה: שאלון קשיי למידה לפי הגיל, שבונה "תמונה" של הילד.
@@ -13,9 +13,11 @@ const optsOf = (it: Row) => (it.opts || (SCALES as Row)[it.sc]) as Row[];
 const noTable = (e: unknown) => /PGRST205|42P01|schema cache|does not exist/i.test(String((e as Row)?.message || (e as Row)?.code || e));
 
 /** embed = חלק מההרשמה (Wizard): יש "אמשיך אחר כך", ואחרי התמונה – "המשך" לשלב הבא */
-export type PictureEmbed = { onLater: () => void; onNext: () => void };
+export type PictureEmbed = { onLater: () => void; onNext: () => void; kicker?: string };
 
-export default function PictureCard({ child, settings, setSettings, embed }: { child: Row; settings: Row; setSettings: (s: Row) => void; embed?: PictureEmbed }) {
+/** io = איפה שומרים (ברירת מחדל: המסד). בהרשמה, לפני שיש חשבון – בדפדפן (pendingPictureIO), ועובר למסד כשהילד נוצר */
+export default function PictureCard({ child, settings, setSettings, embed, io }: { child: Row; settings: Row; setSettings: (s: Row) => void; embed?: PictureEmbed; io?: PictureIO }) {
+  const db = () => io || api();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [err, setErr] = useState('');
   const [mode, setMode] = useState<'view' | 'intro' | 'ask'>('intro');
@@ -31,17 +33,17 @@ export default function PictureCard({ child, settings, setSettings, embed }: { c
 
   const load = useCallback(async () => {
     try {
-      let list: Row[] = await api().assessments(child.id);
+      let list: Row[] = await db().assessments(child.id);
       // מעבר חד־פעמי: גרסה קודמת שמרה את התשובות בהגדרות של הילד – מעבירים לטבלה ומוחקים משם
       if (settings.diag) {
         const old = settings.diag, answers = cleanAnswers(old.answers || {});
         if (Object.keys(answers).length && !list.length) {
           const p: Row = buildPicture(answers, old.grade ?? child.grade, name);
-          await api().saveAssessment(child.id, { version: DIAG_V, grade: old.grade ?? child.grade, status: old.at ? 'done' : 'draft', answers, result: old.at ? resultOf(p) : {} });
-          list = await api().assessments(child.id);
+          await db().saveAssessment(child.id, { version: DIAG_V, grade: old.grade ?? child.grade, status: old.at ? 'done' : 'draft', answers, result: old.at ? resultOf(p) : {} });
+          list = await db().assessments(child.id);
         }
         const next: Row = { ...settings, ...(old.at && list.length ? { diagFocus: gameView(buildPicture(answers, old.grade ?? child.grade, name)) } : {}) }; delete next.diag;
-        await api().saveSettings(child.id, next); setSettings(next);
+        await db().saveSettings(child.id, next); setSettings(next);
       }
       setRows(list);
       const dr = list.find(r => r.status === 'draft'), dn = list.find(r => r.status === 'done');
@@ -54,17 +56,17 @@ export default function PictureCard({ child, settings, setSettings, embed }: { c
 
   const set = (k: string, v: number | string[]) => setAns(a => ({ ...a, [k]: v }));
   const saveDraft = async (a: A) => {
-    try { const r = await api().saveAssessment(child.id, { id: draftId, version: DIAG_V, grade: child.grade, status: 'draft', answers: a }); setDraftId(r.id); }
+    try { const r = await db().saveAssessment(child.id, { id: draftId, version: DIAG_V, grade: child.grade, status: 'draft', answers: a }); setDraftId(r.id); }
     catch (e) { setErr(noTable(e) ? 'table' : 'לא הצלחנו לשמור – בדקו את החיבור לאינטרנט.'); }
   };
   const finish = async () => {
     setBusy(true);
     try {
       const a = cleanAnswers(ans), p: Row = buildPicture(a, child.grade, name);
-      await api().saveAssessment(child.id, { id: draftId, version: DIAG_V, grade: child.grade, status: 'done', answers: a, result: resultOf(p) });
+      await db().saveAssessment(child.id, { id: draftId, version: DIAG_V, grade: child.grade, status: 'done', answers: a, result: resultOf(p) });
       const profile = { ...(child.intake || {}), ...(settings.profile || {}), challenges: p.challenges, ...(p.reading ? { reading: p.reading } : {}) };
       const next: Row = { ...settings, profile, diagFocus: gameView(p), ...(p.sessionMin ? { sessionMin: p.sessionMin } : {}) }; delete next.diag;
-      await api().saveSettings(child.id, next); setSettings(next);
+      await db().saveSettings(child.id, next); setSettings(next);
       setDraftId(null); await load(); window.scrollTo(0, 0);
     } catch (e) { setErr(noTable(e) ? 'table' : 'לא הצלחנו לשמור – נסו שוב.'); }
     setBusy(false);
@@ -73,9 +75,9 @@ export default function PictureCard({ child, settings, setSettings, embed }: { c
     if (!confirm(`למחוק את כל התשובות של ${name}? (המשחק ימשיך לעבוד כרגיל)`)) return;
     setBusy(true);
     try {
-      await api().deleteAssessments(child.id);
+      await db().deleteAssessments(child.id);
       const next: Row = { ...settings }; delete next.diagFocus; delete next.diag;
-      await api().saveSettings(child.id, next); setSettings(next); setAns({}); setDraftId(null); setRows([]); setMode('intro');
+      await db().saveSettings(child.id, next); setSettings(next); setAns({}); setDraftId(null); setRows([]); setMode('intro');
     } catch (e) { setErr(String((e as Row)?.message || e)); }
     setBusy(false);
   };
@@ -97,7 +99,7 @@ export default function PictureCard({ child, settings, setSettings, embed }: { c
     <div className="a-card dg-intro">
       {err && <div className="a-msg a-err">{err}</div>}
       <div className="dg-big">🧩</div>
-      {embed && <div className="dg-kicker">שלב אחרון בהרשמה · מומלץ</div>}
+      {embed && <div className="dg-kicker">{embed.kicker || 'שלב אחרון בהרשמה · מומלץ'}</div>}
       <h2>התמונה של {name}</h2>
       <p>כמה שאלות על הלמידה של {name} – כדי להבין איפה הוא חזק, איפה קשה לו ולמה. השאלות מותאמות לגיל ({BAND_NAME[band as keyof typeof BAND_NAME]}).
         בכל תחום יש שאלה אחת קצרה, ואם מסמנים שיש קושי – נפתחות עוד כמה שאלות שיורדות לפרטים.</p>

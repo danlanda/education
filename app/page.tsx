@@ -6,6 +6,7 @@ import { api, type Row } from '@/lib/admin';
 import WhoPlays from '@/components/WhoPlays';
 import { Logo } from '@/components/Art';
 import { PENDING_KEY, createFamilyFromIntake } from '@/components/Wizard';
+import { flushPendingPicture } from '@/lib/admin';
 import { scene } from '@/lib/game/art.js';
 
 /* מסך הבית:
@@ -31,13 +32,14 @@ export default function Home() {
       const { data } = await sb().auth.getUser();
       if (!data.user) { setView('landing'); return; }
       let kids = await api().children();
-      // השאלון מולא לפני אישור המייל – משלימים עכשיו, וממשיכים לשלב האחרון בהרשמה ("התמונה של הילד").
+      // הפרטים והשאלון מולאו לפני אישור המייל – יוצרים את הילד עכשיו, וממשיכים לשלב האחרון ("בונים יחד").
       // קודם מהדפדפן הזה, ואם אישרו את המייל ממכשיר אחר – מהחשבון עצמו
       const intake = pending ? (() => { try { return JSON.parse(pending); } catch { return null; } })() : data.user.user_metadata?.intake;
       if (!kids.length && intake && intake.name) {
         try {
           const id = await createFamilyFromIntake(intake);
           try { localStorage.removeItem(PENDING_KEY); } catch {}
+          await flushPendingPicture(id).catch(() => false);   // השאלון שמולא לפני ההרשמה (שלב 1) עובר לילד
           router.replace('/onboarding?child=' + encodeURIComponent(id)); return;
         } catch {}
       }
@@ -57,8 +59,9 @@ export default function Home() {
         <div className="lp-top"><Logo size={48} /><a href="/login">כניסת הורים</a></div>
         <div className="lp-hero">
           <div>
-            <h1>הילד שלך לא אוהב לקרוא?<br />הוא פשוט עוד לא מצא את הסיפור הנכון.</h1>
-            <p>שומרי הזמן הוא משחק הרפתקאות: המוחק מוחק את כל הידע של העולם, והילד שלכם מציל אותו – בקריאה, בחשבון, באנגלית ובמדע. משימות קצרות, טקסט מנוקד, הצלחה בכל צעד, ואתם בתוך המשחק.</p>
+            <h1>משחק הרפתקאות שלומד להכיר את הילד שלך.</h1>
+            <p className="lp-lead">קריאה, חשבון, אנגלית ומדע – בקצב שלו, סביב מה שהוא אוהב.</p>
+            <p>המוחק מוחק את כל הידע של העולם, והילד שלכם מציל אותו – פרק אחרי פרק. המשחק מתאים את עצמו לגיל, לחוזקות ולקשיים של כל ילד, לפי תוכנית הלימודים. משימות קצרות, הצלחה בכל צעד, ואתם בתוך המשחק.</p>
             <a className="lp-cta" href="/start">בואו נתחיל ✨</a>
             <span className="lp-small">מגן חובה עד כיתה ו׳ · מחשב, טאבלט וטלפון</span>
           </div>
@@ -68,16 +71,17 @@ export default function Home() {
           </div>
         </div>
         <div className="lp-feats">
-          <div className="lp-feat"><div className="e">📖</div><b>קורא בלי לשים לב</b><span>גיבורים מההיסטוריה, חלל, ים, קסמים ומעבדה – 2–3 משפטים בכל מסך, הכול מנוקד. ובגן חובה: הכול מוקרא בקול.</span></div>
+          <div className="lp-feat"><div className="e">🧩</div><b>מותאם בדיוק לילד</b><span>שאלון היכרות קצר, ומדידה תוך כדי משחק: המשחק יודע איפה הוא חזק ואיפה צריך חיזוק – ומשנה את הרמה בהתאם.</span></div>
+          <div className="lp-feat"><div className="e">📚</div><b>כל המקצועות, בתוך סיפור</b><span>קריאה והבנה, חשבון ולוח הכפל, אנגלית, מדע וכסף – עם גיבורים מההיסטוריה, חלל, ים ומעבדה. ובגן חובה: אותיות וחשבון ראשון, הכול בקול.</span></div>
           <div className="lp-feat"><div className="e">🎯</div><b>מצליח כל הזמן</b><span>משימות של 4 דקות, רמזים במקום כישלון, ופרסים קטנים בעולם האמיתי שאתם מאשרים.</span></div>
           <div className="lp-feat"><div className="e">📞</div><b>אתם בתוך המשחק</b><span>הוא &quot;מתקשר&quot; אליכם כשהוא נתקע, אתם שולחים חידות ועונים למכתבים שלו, ומקבלים התראה לטלפון.</span></div>
         </div>
         <div className="lp-how">
           <h2>איך מתחילים? שלושה צעדים, בערך רבע שעה</h2>
           <div className="lp-steps">
-            <div><i>1</i><b>מספרים על הילד</b><span>שם, כיתה, מה הוא אוהב ואיך הוא קורא – ופותחים חשבון הורה. 2 דקות.</span></div>
-            <div><i>2</i><b>התמונה של הילד</b><span>שאלון היכרות לפי הגיל: איפה הוא חזק, איפה קשה לו ולמה. המשחק מתאים את עצמו לתשובות. 5–12 דקות, אפשר גם אחר כך.</span></div>
-            <div><i>3</i><b>בונים יחד את המשחק</b><span>בפעם הראשונה יושבים יחד: הילד בוחר נושאים, אתם בוחרים מה לחזק, וביחד סוגרים את הפרסים – על מה מוציאים את הכרטיסים וכמה כל דבר עולה. 5 דקות.</span></div>
+            <div><i>1</i><b>על הילד – ההורה לבד</b><span>שם, כיתה, מה הוא אוהב, ושאלון היכרות לפי הגיל: איפה הוא חזק, איפה קשה לו ולמה. המשחק מתאים את עצמו לתשובות. 5–12 דקות.</span></div>
+            <div><i>2</i><b>פותחים חשבון הורה</b><span>מייל וסיסמה – כדי לשמור את ההתקדמות ולקבל התראות. דקה.</span></div>
+            <div><i>3</i><b>בונים יחד את המשחק – ההורה והילד</b><span>בפעם הראשונה יושבים יחד: הילד בוחר נושאים, אתם בוחרים מה לחזק, וביחד סוגרים את הפרסים – על מה מוציאים את הכרטיסים וכמה כל דבר עולה. 5 דקות.</span></div>
           </div>
           <a className="lp-cta" href="/start">בואו נתחיל ✨</a>
         </div>

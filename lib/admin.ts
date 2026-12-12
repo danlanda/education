@@ -164,3 +164,39 @@ export const fmtTime = (iso?: string) => {
   if (diff < 60 * 24) return `לפני ${Math.round(diff / 60)} שע׳`;
   return d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) + ' ' + d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
 };
+
+/* 🧩 שאלון שמולא לפני שיש חשבון/ילד במסד (שלב 1 בהרשמה – ההורה לבד).
+   נשמר בדפדפן בלבד (לא בחשבון – כדי שהתשובות לא יגיעו למכשיר של הילד), ועובר למסד ברגע שהילד נוצר. */
+const PEND_ROWS = 'keepers-assess-pending', PEND_SET = 'keepers-picset-pending';
+const readPend = (): Row[] => { try { return JSON.parse(localStorage.getItem(PEND_ROWS) || '[]'); } catch { return []; } };
+export type PictureIO = Pick<AdminApi, 'assessments' | 'saveAssessment' | 'deleteAssessments' | 'saveSettings'>;
+export const pendingPictureIO: PictureIO = {
+  async assessments() { return readPend(); },
+  async saveAssessment(_c, a) {
+    const now = new Date().toISOString();
+    const row: Row = { ...a, id: a.id || 'p' + Math.random().toString(36).slice(2), created_at: a.created_at || now, updated_at: now, ...(a.status === 'done' ? { completed_at: now } : {}) };
+    const list = [row, ...readPend().filter(x => x.id !== row.id && !(row.status === 'draft' && x.status === 'draft'))];
+    localStorage.setItem(PEND_ROWS, JSON.stringify(list)); return row;
+  },
+  async deleteAssessments() { localStorage.removeItem(PEND_ROWS); localStorage.removeItem(PEND_SET); },
+  // רק מה שנגזר מהשאלון (רמת קריאה, מה לחזק, אורך הפסקה) – יתווסף להגדרות של הילד כשהוא נוצר
+  async saveSettings(_c, s) { const keep: Row = {}; for (const k of ['profile', 'diagFocus', 'sessionMin']) if (s[k] != null) keep[k] = s[k]; localStorage.setItem(PEND_SET, JSON.stringify(keep)); },
+};
+export const hasPendingPicture = () => readPend().length > 0;
+/** מעביר את השאלון מהדפדפן לילד שנוצר עכשיו. מחזיר true אם הושלם שאלון. */
+export async function flushPendingPicture(childId: string): Promise<boolean> {
+  let rows: Row[] = [], set: Row = {};
+  try { rows = readPend(); set = JSON.parse(localStorage.getItem(PEND_SET) || '{}'); } catch {}
+  if (!rows.length) return false;
+  const a = api();
+  for (const r of [...rows].reverse()) {
+    await a.saveAssessment(childId, { version: r.version, grade: r.grade, status: r.status, answers: r.answers || {}, result: r.result || {} });
+  }
+  if (Object.keys(set).length) {
+    const c = await a.child(childId);
+    const st = { ...(c.settings || {}), ...set, profile: { ...(c.intake || {}), ...(c.settings?.profile || {}), ...(set.profile || {}) } };
+    await a.saveSettings(childId, st);
+  }
+  try { localStorage.removeItem(PEND_ROWS); localStorage.removeItem(PEND_SET); } catch {}
+  return rows.some(r => r.status === 'done');
+}

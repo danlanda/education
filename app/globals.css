@@ -111,6 +111,7 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 .lp-top a{color:#ffe7a6;text-decoration:none;font-size:15px;border:1px solid rgba(240,195,90,.4);border-radius:10px;padding:7px 14px}
 .lp-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;margin-top:24px}
 .lp-hero h1{font-family:var(--display);font-size:52px;line-height:1.15;margin:0 0 14px;background:linear-gradient(#fff3c4,#f0c35a 60%,#c98d1e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lp-hero p.lp-lead{font-size:22px;font-weight:700;color:#f0c35a;margin:0 0 10px}
 .lp-hero p{font-size:20px;line-height:1.6;color:#e6dcff;margin:0 0 22px}
 .lp-cta{display:inline-block;font-size:21px;font-weight:800;text-decoration:none;color:#3a2614;background:linear-gradient(#f6d27a,#d89f2c);border-radius:16px;padding:16px 30px;box-shadow:0 6px 0 #8a5d12,0 10px 30px rgba(240,195,90,.35)}
 .lp-small{display:block;margin-top:12px;font-size:14px;color:#b9addf}
@@ -118,7 +119,7 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 .lp-art svg{width:100%;height:100%;display:block}
 .lp-bubble{position:absolute;bottom:14px;right:14px;left:14px;display:flex;gap:10px;align-items:center;background:rgba(253,247,230,.96);color:var(--ink);border-radius:16px;padding:10px 12px;font-weight:700;font-size:17px}
 .lp-bubble img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid var(--goldline)}
-.lp-feats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+.lp-feats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
 .lp-feat{background:rgba(255,255,255,.06);border:1px solid rgba(240,195,90,.25);border-radius:18px;padding:18px}
 .lp-how{margin-top:40px;text-align:center}
 .lp-how h2{font-family:var(--display);font-size:30px;color:#ffe7a6;margin:0 0 16px}
@@ -220,3 +221,18 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 .pp-list{display:flex;flex-direction:column;gap:8px}
 .pp-go{display:block;background:#5b3fd6;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:11px 14px;text-align:center}
 .pp-go:hover{filter:brightness(1.08)}
+
+/* הרשמה: 3 שלבים */
+.w-phases{display:flex;justify-content:center;gap:6px;margin:-4px 0 12px;flex-wrap:wrap}
+.w-phases span{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--a-muted);background:#f3f0fa;border-radius:999px;padding:4px 10px 4px 12px}
+.w-phases i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ddd6ee;color:#fff;font-size:12px}
+.w-phases span.on{color:#3b2a8a;background:#ece6ff}.w-phases span.on i{background:#5b3fd6}
+.w-phases span.ok{color:#1e7a47;background:#e6f6ec}.w-phases span.ok i{background:#1e9e5a}
+.w-together{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px}
+.w-together div{display:flex;gap:10px;align-items:flex-start;background:#f7f4ff;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.45}
+.w-together span{font-size:22px;line-height:1}
+.w-together b{margin-inline-end:4px}
+@media (max-width:420px){.w-phases span{font-size:12px;padding:3px 8px}}
+
+.lp-lead{font-size:20px;font-weight:700;color:#f0c35a;margin-bottom:6px}
+@media (max-width:1100px) and (min-width:761px){.lp-feats{grid-template-columns:repeat(2,1fr)}}
