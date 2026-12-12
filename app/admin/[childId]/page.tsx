@@ -289,6 +289,7 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
           case 'warm': return `🥚 חימם ביצה בשאלות ${E[x.el] || x.el}: ${x.score} נכונות`;
           case 'hatch': return '🐣 ביצה בקעה – יצור חדש באי';
           case 'egg': return `🥚 בחר ביצה ראשונה (${E[x.el] || x.el})`;
+          case 'season': return `🏆 אסף פרס במסלול העונה (שלב ${x.t})`;
           default: return '';
         }
       }
