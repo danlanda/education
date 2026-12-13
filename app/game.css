@@ -103,7 +103,7 @@ button.res{cursor:pointer}
   box-shadow:inset 0 3px 0 rgba(255,255,255,.45);transition:width .55s cubic-bezier(.3,1.5,.5,1);min-width:18px}
 
 /* ---------- סרגל טאבים תחתון ---------- */
-#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;justify-content:center;padding:0 10px max(10px,env(safe-area-inset-bottom));pointer-events:none}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;transform:translateZ(0);-webkit-transform:translateZ(0);display:flex;justify-content:center;padding:0 10px max(10px,env(safe-area-inset-bottom));pointer-events:none}
 #tabbar .tabs{pointer-events:auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;width:100%;max-width:680px;padding:6px;border-radius:26px;
   background:linear-gradient(#372b88,#241a60);border:3px solid var(--ui-edge);box-shadow:inset 0 2px 0 rgba(255,255,255,.16),0 6px 0 var(--ui-edge),0 14px 34px rgba(0,0,0,.55)}
 .tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0 5px;border-radius:19px;color:#bdb3ee;
@@ -2254,6 +2254,7 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .pf-fx{list-style:none;padding:0;margin:10px auto;max-width:620px;text-align:right}
 .pf-fx li{font-size:19px;line-height:1.45;padding:6px 12px;margin:5px 0;border-radius:12px;background:#f3ecff}
 .pf-edit{font-size:16px;color:#6a5a7a;margin:8px 0 12px}
+.pf-goal1{font-size:21px;font-weight:700;margin:10px 0 14px}
 .station.pf-focus{outline:3px solid #3a8be0;outline-offset:3px;position:relative}
 .station.pf-focus::after{content:'💪';position:absolute;top:-12px;left:-10px;font-size:24px;background:#fff;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border:2px solid #3a8be0}
 .pf-rec{display:inline-block;margin-top:2px;padding:2px 8px;border-radius:99px;background:#e6f0ff;color:#1f4f7a !important;font-weight:700}

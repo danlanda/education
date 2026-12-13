@@ -14,17 +14,14 @@ import { startPlaying } from '@/lib/install';
    withAccount=false כשההורה כבר מחובר (למשל מוסיף ילד נוסף) – בלי שלב 2.
    resume=<childId> – חוזרים מאישור המייל: הילד כבר נוצר, ממשיכים לשלב 3. */
 
-const INTERESTS = [
-  { k: 'היסטוריה', e: '🏛️' }, { k: 'הרפתקאות', e: '🗺️' }, { k: 'גיבורי על', e: '🦸' }, { k: 'חלל', e: '🚀' },
-  { k: 'חיות', e: '🦁' }, { k: 'ספורט', e: '⚽' }, { k: 'מדע והמצאות', e: '🔬' }, { k: 'אגדות וקסמים', e: '🧙' },
-];
 const READING = [
   { k: 'עוד לומד את האותיות', e: '🔤', d: 'מזהה חלק מהאותיות' },
   { k: 'קורא עם ניקוד, לאט', e: '🐢', d: 'מפענח מילה אחרי מילה' },
   { k: 'קורא עם ניקוד, בשטף', e: '🐇', d: 'קורא משפטים בקלות' },
   { k: 'קורא בלי ניקוד', e: '🚀', d: 'קורא ספרים לבד' },
 ];
-const CHALLENGES = ['קריאה', 'הבנת הנקרא', 'כתיבה', 'חשבון'];   // רק קשיי למידה
+// ברירת מחדל לפי הכיתה, עד שההורה ממלא את השאלון (שם יש את השאלה המדויקת) – המשחק ממילא מתאים את עצמו תוך כדי
+const readingFor = (g: number) => READING[g <= 2 ? 1 : g <= 4 ? 2 : 3].k;
 const HELPERS: Record<string, string> = { 'אבא': 'אַבָּא', 'אמא': 'אִמָּא', 'סבא': 'סַבָּא', 'סבתא': 'סַבְתָּא' };
 const GRADES = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
 export const PENDING_KEY = 'pendingIntake';
@@ -35,7 +32,7 @@ export async function createFamilyFromIntake(d: Data): Promise<string> {
   const { data, error } = await sb().rpc('create_family_with_child', {
     p_family_name: '', p_child_name: d.name.trim(), p_grade: d.grade,
     p_intake: d.grade === 0 ? { stage: 'gan', reading: 'עוד לומד את האותיות', interests: d.interests, notes: d.notes, filled_at: new Date().toISOString() }
-      : { reading: d.reading, interests: d.interests, challenges: d.challenges, notes: d.notes, filled_at: new Date().toISOString() },
+      : { reading: d.reading || readingFor(d.grade), interests: d.interests, challenges: d.challenges, notes: d.notes, filled_at: new Date().toISOString() },
     p_settings: d.grade === 0 ? { mode: 'kinder', helperName: HELPERS[d.helper] || d.helper, ticketMinutes: d.ticketMinutes }
       : { helperName: HELPERS[d.helper] || d.helper, ticketMinutes: d.ticketMinutes },
   });
@@ -48,18 +45,18 @@ const unNikud = (s: string) => String(s || '').replace(/[\u0591-\u05C7]/g, '');
 export default function Wizard({ withAccount, resume }: { withAccount: boolean; resume?: string }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [d, setD] = useState<Data>({ name: '', grade: 3, interests: [], reading: READING[1].k, challenges: [], ticketMinutes: 5, helper: 'אבא', notes: '' });
+  const [d, setD] = useState<Data>({ name: '', grade: 3, interests: [], reading: '', challenges: [], ticketMinutes: 5, helper: 'אבא', notes: '' });
   const [email, setEmail] = useState(''), [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false), [err, setErr] = useState(''), [waitEmail, setWaitEmail] = useState(false);
   const [childId, setChildId] = useState('');
   const [kid, setKid] = useState<Row | null>(null), [kidSet, setKidSet] = useState<Row>({});
   const [pic, setPic] = useState<'' | 'done' | 'later'>('');
   const set = (p: Partial<Data>) => setD({ ...d, ...p });
-  const toggle = (k: 'interests' | 'challenges', v: string) => set({ [k]: d[k].includes(v) ? d[k].filter(x => x !== v) : [...d[k], v] } as Partial<Data>);
   const he = d.name.trim() || 'הוא';
 
   const gan = d.grade === 0;   // גן חובה: משחק אחר לגמרי (אותיות וחשבון בקול), בלי שאלון קריאה ופרסים
-  const stepsFor = (g: number) => [...(g === 0 ? ['child', 'interests', 'gan', 'helper'] : ['child', 'interests', 'reading', 'helper']), 'picture', ...(withAccount && !DEMO ? ['account'] : []), 'done'];
+  // בלי כפילויות: רמת הקריאה והקשיים – בשאלון "התמונה של הילד"; מה מעניין אותו – הילד בוחר בעצמו בשלב המשותף
+  const stepsFor = (_g: number) => ['child', 'helper', 'picture', ...(withAccount && !DEMO ? ['account'] : []), 'done'];
   const steps = stepsFor(d.grade);
   const cur = steps[step];
   const PHASES = steps.includes('account') ? ['על הילד', 'חשבון הורה', 'בונים יחד'] : ['על הילד', 'בונים יחד'];
@@ -148,36 +145,8 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
           <label className="a-label">באיזו כיתה?</label>
           <div className="w-grades"><button type="button" className={'w-grade wide' + (d.grade === 0 ? ' on' : '')} onClick={() => set({ grade: 0 })}>גן חובה</button>
             {GRADES.map((g, i) => <button key={g} type="button" className={'w-grade' + (d.grade === i + 1 ? ' on' : '')} onClick={() => set({ grade: i + 1 })}>{g}׳</button>)}</div>
-          {d.grade === 0 && <div className="a-help" style={{ textAlign: 'center' }}>🐣 לגן חובה יש משחק מיוחד: אותיות וחשבון ראשון, הכול בקול ובתמונות – בלי צורך לקרוא.</div>}
+          {d.grade === 0 && <div className="a-help" style={{ textAlign: 'center' }}>🐣 לגן חובה יש משחק מיוחד: אותיות וחשבון ראשון, הכול בקול ובתמונות – בלי צורך לקרוא.<br />🔊 חשוב להגביר את הווליום (ובאייפון – לבדוק שהמתג בצד לא על שקט).</div>}
           <button className="a-btn block gold w-next" disabled={!d.name.trim()} onClick={next}>המשך ←</button>
-        </>}
-
-        {cur === 'interests' && <>
-          <div className="w-emoji">✨</div>
-          <h1>מה {he} הכי אוהב?</h1>
-          <div className="a-sub">אפשר לבחור כמה. נבנה את הסיפורים סביב זה.</div>
-          <div className="w-tiles">{INTERESTS.map(x => (
-            <button key={x.k} type="button" className={'w-tile' + (d.interests.includes(x.k) ? ' on' : '')} onClick={() => toggle('interests', x.k)}><span>{x.e}</span>{x.k}</button>))}</div>
-          <div className="w-nav"><button className="a-btn light" onClick={back}>→ חזרה</button><button className="a-btn gold" disabled={!d.interests.length} onClick={next}>המשך ←</button></div>
-        </>}
-
-        {cur === 'gan' && <>
-          <div className="w-emoji">🦉</div>
-          <h1>המשחק של {he} – במצב גן</h1>
-          <div className="a-sub">אותו משחק, אותם גיבורים, אותה מפה, חנות ומרוץ – רק שהסיפור מוקרא לו בקול, וכל המשימות הן אותיות וחשבון ראשון. כל פרק מלמד אות חדשה. הוא משחק לבד, בלי לקרוא.</div>
-          <div className="a-help" style={{ textAlign: 'center' }}>🔊 חשוב: הקול. בטלפון או בטאבלט – להגביר את הווליום (ובאייפון לבדוק שהמתג בצד לא על שקט).</div>
-          <div className="w-nav"><button className="a-btn light" onClick={back}>→ חזרה</button><button className="a-btn gold" onClick={next}>המשך ←</button></div>
-        </>}
-
-        {cur === 'reading' && <>
-          <div className="w-emoji">📖</div>
-          <h1>איך {he} קורא היום?</h1>
-          <div className="a-sub">אין תשובה לא נכונה. המשחק יתאים את עצמו.</div>
-          <div className="w-list">{READING.map(x => (
-            <button key={x.k} type="button" className={'w-row' + (d.reading === x.k ? ' on' : '')} onClick={() => set({ reading: x.k })}><span className="e">{x.e}</span><span><b>{x.k}</b><small>{x.d}</small></span></button>))}</div>
-          <label className="a-label">במה הכי קשה לו? (לא חובה)</label>
-          <div className="a-chips">{CHALLENGES.map(c => <button key={c} type="button" className={'a-chip' + (d.challenges.includes(c) ? ' on' : '')} onClick={() => toggle('challenges', c)}>{c}</button>)}</div>
-          <div className="w-nav"><button className="a-btn light" onClick={back}>→ חזרה</button><button className="a-btn gold" onClick={next}>המשך ←</button></div>
         </>}
 
         {cur === 'helper' && <>
@@ -212,7 +181,7 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
             embed={{ onLater: () => afterPicture('later'), onNext: () => afterPicture('done'), kicker: `התמונה של ${he}` }} />
         </div> : <div className="a-help">טוען…</div>) : <div className="w-picture">
           {err && <div className="a-msg a-err">{err}</div>}
-          <PictureCard key="pending" io={pendingPictureIO} child={{ id: 'pending', name: d.name.trim(), grade: d.grade, intake: { reading: d.reading, interests: d.interests, challenges: d.challenges } }}
+          <PictureCard key="pending" io={pendingPictureIO} child={{ id: 'pending', name: d.name.trim(), grade: d.grade, intake: { reading: d.reading || readingFor(d.grade), interests: d.interests, challenges: d.challenges } }}
             settings={kidSet} setSettings={setKidSet}
             embed={{ onLater: () => afterPicture('later'), onNext: () => afterPicture('done'), kicker: 'שלב 1 · ההורה לבד · מומלץ' }} />
           {busy && <div className="a-help" style={{ textAlign: 'center' }}>שומרים…</div>}
