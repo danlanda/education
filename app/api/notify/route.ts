@@ -20,6 +20,8 @@ function message(kind: string, name: string, childId: string, d: Record<string, 
     case 'lab_new': return { title: `🧪 ${name} רוצה לעשות איתך ניסוי!`, body: `"${d.title || ''}" – צריך: ${String(d.need || '').slice(0, 120)}`, url: base };
     case 'lab': return { title: `🔬 ${name} סיים איתך ניסוי!`, body: `"${d.title || ''}"${d.report ? ` – הוא כתב: ${String(d.report).slice(0, 140)}` : ''} – לאשר ולתת לו פרס?`, url: base };
     case 'exp_video': return { title: `🎬 ${name} רוצה לראות סרטון של ניסוי`, body: `"${d.title || ''}" – הסרטון מחכה לאישור שלך באזור ההורים`, url: base };
+    case 'paper': return { title: `📄 ${name} סיים משימת דף!`, body: `"${d.title || ''}" – צלמו את הדף והעלו אותו${d.writes ? ' (ובדקו את הכתיבה)' : ''} כדי שיקבל פרס`, url: base };
+    case 'paper_up': return { title: `🖼️ ${name} העלה דף חדש לתערוכה`, body: `"${d.title || ''}"${d.fix ? ` – מילים לתיקון: ${String(d.fix).slice(0, 120)}` : ''}`, url: base };
     case 'joint': return { title: `🤝 ${name} סיים איתך משימה משותפת!`, body: `"${d.title || ''}" – לאשר ולתת לו פרס?`, url: base };
     case 'times-ready': return { title: `🏆 ${name} מוכן למבדק לוח הכפל!`, body: `לפי המשחק הוא יודע את כל הלוח (${d.known || 45}/45). בדוק אותו בעל פה – עבר? תן לו 40 כרטיסים באזור ההורים.`, url: base, urgent: true };
     case 'english': return { title: `🎙️ ${name} סיים שיעור אנגלית עם המורה`, body: [d.words ? `מילים חדשות: ${String(d.words).slice(0, 120)}` : '', d.good ? `הלך טוב: ${String(d.good).slice(0, 120)}` : ''].filter(Boolean).join(' · ') || 'כל הכבוד לו 👏', url: base };

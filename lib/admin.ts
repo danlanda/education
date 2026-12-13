@@ -14,6 +14,9 @@ export interface AdminApi {
   state(id: string): Promise<Row>;
   events(id: string, limit?: number): Promise<Row[]>;
   drawings(id: string): Promise<Row[]>;
+  /** 📄 דפים מצולמים (משימות דף) */
+  papers(id: string): Promise<Row[]>;
+  addPaper(childId: string, data: Row): Promise<void>;
   ledger(id: string): Promise<Row[]>;
   redemptions(childIds: string[], pendingOnly?: boolean): Promise<Row[]>;
   decide(redemptionId: string, approve: boolean): Promise<void>;
@@ -57,7 +60,9 @@ function cloudApi(): AdminApi {
     },
     async child(id) { return must(db.from('children').select('*').eq('id', id).single()); },
     async state(id) { const r = await must(db.from('game_states').select('state,updated_at').eq('child_id', id).maybeSingle()); return { ...(r?.state || {}), _updated: r?.updated_at }; },
-    async events(id, limit = 30) { return (await must(db.from('events').select('*').eq('child_id', id).order('created_at', { ascending: false }).limit(limit))) || []; },
+    async events(id, limit = 30) { return (await must(db.from('events').select('*').eq('child_id', id).neq('type', 'paper').order('created_at', { ascending: false }).limit(limit))) || []; },
+    async papers(id) { return (await must(db.from('events').select('*').eq('child_id', id).eq('type', 'paper').order('created_at', { ascending: false }).limit(12))) || []; },
+    async addPaper(childId, data) { await must(db.from('events').insert({ child_id: childId, type: 'paper', data })); },
     async drawings(id) { return (await must(db.from('events').select('*').eq('child_id', id).eq('type', 'drawing').order('created_at', { ascending: false }).limit(12))) || []; },
     async ledger(id) { return (await must(db.from('ticket_ledger').select('*').eq('child_id', id).order('created_at', { ascending: false }).limit(200))) || []; },
     async redemptions(ids, pendingOnly = false) {
@@ -116,6 +121,12 @@ function demoApi(): AdminApi {
     async state(id) { const g = gan(); return id === 'gan' && g ? g.state || {} : d().state; },
     async events(id) { const g = gan(); return id === 'gan' && g ? [...(g.events || [])].reverse().slice(0, 60) : [...d().events].reverse().slice(0, 30); },
     async drawings(id) { const g = gan(); const evs = id === 'gan' && g ? g.events || [] : d().events; return [...evs].filter((e: Row) => e.type === 'drawing').reverse().slice(0, 12); },
+    async papers(id) { const g = gan(); const evs = id === 'gan' && g ? g.events || [] : d().events; return [...evs].filter((e: Row) => e.type === 'paper').reverse().slice(0, 12); },
+    async addPaper(c, data) {
+      const ev = { id: Math.random().toString(36).slice(2), type: 'paper', data, created_at: now() };
+      if (c === 'gan') { const g = gan(); if (g) { g.events = [...(g.events || []), ev].slice(-200); localStorage.setItem('keepers-gan', JSON.stringify(g)); } return; }
+      upd(x => { x.events.push(ev); x.events = x.events.slice(-200); });
+    },
     async ledger() { return [...d().ledger].reverse(); },
     async redemptions(_ids, pendingOnly) { const r = [...d().redemptions].reverse(); return pendingOnly ? r.filter((x: Row) => x.status === 'pending') : r; },
     async decide(id, approve) { upd(x => { const r = x.redemptions.find((y: Row) => y.id === id); if (r && r.status === 'pending') { r.status = approve ? 'approved' : 'declined'; r.decided_at = now(); if (approve) x.ledger.push({ delta: -r.tickets, reason: 'מימוש', created_at: now() }); } }); },

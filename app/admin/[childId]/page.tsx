@@ -8,6 +8,7 @@ import { KinderLearn } from '@/components/admin/KinderView';
 import LingCard, { TimesCard } from '@/components/admin/LingCard';
 import VideosCard from '@/components/admin/VideosCard';
 import PictureCard from '@/components/admin/PictureCard';
+import PaperCard from '@/components/admin/PaperCard';
 import CurriculumCard from '@/components/admin/CurriculumCard';
 import { MT_PARENT } from '@/lib/game/mathcurr.js';
 const GRADE_L = ['', 'א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳'];
@@ -53,10 +54,10 @@ function ChildView({ child }: { child: Row }) {
   useEffect(() => { const t = new URLSearchParams(window.location.search).get('tab'); if (t) setTab(t); }, []);
   const load = useCallback(async () => {
     const a = api(), id = child.id;
-    const [state, events, ledger, reds, letters, lifelines, riddles, drawings] = await Promise.all([
-      a.state(id), a.events(id, 40), a.ledger(id), a.redemptions([id]), a.letters(id), a.lifelines([id]), a.riddles(id), a.drawings(id).catch(() => []),
+    const [state, events, ledger, reds, letters, lifelines, riddles, drawings, papers] = await Promise.all([
+      a.state(id), a.events(id, 40), a.ledger(id), a.redemptions([id]), a.letters(id), a.lifelines([id]), a.riddles(id), a.drawings(id).catch(() => []), a.papers(id).catch(() => []),
     ]);
-    setD({ state, events: events.filter((e: Row) => e.type !== 'drawing' && e.type !== 'push_sub' && e.type !== 'push_remind'), drawings, ledger, reds, letters, lifelines, riddles, balance: ledger.reduce((s: number, r: Row) => s + r.delta, 0) });
+    setD({ state, events: events.filter((e: Row) => e.type !== 'drawing' && e.type !== 'paper' && e.type !== 'push_sub' && e.type !== 'push_remind'), drawings, papers, ledger, reds, letters, lifelines, riddles, balance: ledger.reduce((s: number, r: Row) => s + r.delta, 0) });
   }, [child.id]);
   useEffect(() => { load(); return api().live(load); }, [load]);
 
@@ -311,6 +312,9 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
       case 'owl_stage': return `🦉 הינשוף גדל לשלב ${x.stage + 1} (${x.words} מילים)`;
       case 'badge': return `🏅 קיבל תג חדש`;
       case 'adapt': return `🧠 ${ADAPT_TEXT[x.what] || 'המשחק התאים את עצמו לילד'}`;
+      case 'paper_new': return `📄 קיבל משימת דף: "${x.title || ''}"`;
+      case 'paper_ask': return `📸 סיים משימת דף ("${x.title || ''}") – מחכה שתצלמו ותעלו`;
+      case 'paper_done': return `🖼️ הדף "${x.title || ''}" נתלה בתערוכה${x.fixed ? ` – ותיקן ${x.fixed} מילים` : ''}`;
       case 'joint_new': return `🤝 קיבל משימה משותפת: "${plain((JOINT as Row[]).find(j => j.id === x.id)?.title || '')}"`;
       case 'joint_ask': return `🙌 סימן שסיימתם את המשימה המשותפת – מחכה לאישור`;
       case 'joint_done': return `🤝 קיבל פרס על משימה משותפת`;
@@ -353,6 +357,7 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
         return pend && settings.videos !== false ? <a className="a-card" href="?tab=settings" style={{ display: 'block', textDecoration: 'none', color: 'inherit', background: '#fff8e1' }}>🎬 <b>{pend} סרטונים מחכים לאישור שלך</b><div className="a-help">הילד רואה סרטון רק אחרי שאישרת. לחץ כדי לראות ולאשר (בהגדרות).</div></a> : null; })()}
       {!settings.diagFocus?.at && <a className="a-card dg-nudge" href="?tab=picture">🧩 <b>בנו את התמונה של {child.name}</b><div className="a-help">שאלון היכרות קצר לפי הגיל – איפה הוא חזק, איפה קשה לו (קריאה, כתיבה, חשבון, אנגלית) ומה כדאי לבדוק. המשחק מתאים את עצמו לפי התשובות. 5–12 דקות.</div></a>}
       {!(child.grade === 0 || child.settings?.mode === 'kinder') && <ChallengeCard s={s} child={child} ledger={d.ledger} reload={reload} />}
+      <PaperCard s={s} child={child} settings={settings} setSettings={setSettings} papers={d.papers || []} reload={reload} />
       <JointCard s={s} child={child} settings={settings} setSettings={setSettings} />
       <LabCard s={s} child={child} settings={settings} setSettings={setSettings} />
       <DianaCard s={s} child={child} settings={settings} setSettings={setSettings} />
@@ -623,6 +628,7 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
           return <button key={v} className={'a-chip' + (on ? ' on' : '')} onClick={() => setS({ ...s, endGame: v })}>{l}</button>; })}</div>
         <div className="a-help" style={{ marginTop: 4 }}>מרוץ: הדמות שלו רצה בעולם של הפרק, אוספת מטבעות וקופצת מעל מכשולים, ובכל שער עונים על שאלה מהסיפור. המרוץ נעצר בזמן השאלה, כך שאין לחץ זמן. זירה: 5 שאלות עם שעון מול שחקנים אחרים.</div>
         <label className="a-label"><input type="checkbox" checked={s.jointTasks !== false} onChange={e => setS({ ...s, jointTasks: e.target.checked })} /> משימות משותפות איתך (בלי מסך) מדי כמה ימים – אתה מאשר כשסיימתם</label>
+        <label className="a-label"><input type="checkbox" checked={s.paperTasks !== false} onChange={e => setS({ ...s, paperTasks: e.target.checked })} /> משימת דף כל יום – מצייר/כותב על דף, אתם מצלמים ומעלים (ובודקים את הכתיבה)</label>
         <label className="a-label"><input type="checkbox" checked={s.wheelTickets !== false} onChange={e => setS({ ...s, wheelTickets: e.target.checked })} /> גלגל המזל יכול לתת כרטיס (נספר בתוך מקסימום הכרטיסים היומי)</label>
         <label className="a-label"><input type="checkbox" checked={!!s.nikud} onChange={e => setS({ ...s, nikud: e.target.checked })} /> ניקוד בכל המשחק (מומלץ)</label>
         <label className="a-label"><input type="checkbox" checked={s.readAloud !== false} onChange={e => setS({ ...s, readAloud: e.target.checked })} /> כפתור הקראה בדפי הסיפור (בתשלום מטבעות)</label>
