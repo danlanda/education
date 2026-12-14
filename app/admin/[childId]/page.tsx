@@ -6,6 +6,7 @@ import { LifelineCard, RedemptionCard, ReplyBox } from '@/components/admin/Cards
 import { KeeperHead } from '@/components/Art';
 import { KinderLearn } from '@/components/admin/KinderView';
 import LingCard, { TimesCard } from '@/components/admin/LingCard';
+import Grade3Card, { GanReadyCard } from '@/components/admin/Grade3Card';
 import VideosCard from '@/components/admin/VideosCard';
 import PictureCard from '@/components/admin/PictureCard';
 import PaperCard from '@/components/admin/PaperCard';
@@ -314,6 +315,12 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
       case 'adapt': return `🧠 ${ADAPT_TEXT[x.what] || 'המשחק התאים את עצמו לילד'}`;
       case 'paper_new': return `📄 קיבל משימת דף: "${x.title || ''}"`;
       case 'paper_ask': return `📸 סיים משימת דף ("${x.title || ''}") – מחכה שתצלמו ותעלו`;
+      case 'g3_run': return `🏃 ריצת קריאה: ${x.wcpm} מילים בדקה (${x.w} מילים, ${x.err || 0} טעויות, ${x.sec} שנ׳)${x.best ? ' · 🏆 שיא חדש' : ''}${x.adult ? '' : ' · קרא לבד'}`;
+      case 'g3_test45': return `⏱️ מבחן 45 שניות: ${x.n} מילים נכונות`;
+      case 'g3_spell': return `🕵️ בלש האותיות: ${x.score}/${x.of} בניסיון ראשון`;
+      case 'g3_time': return `📏 קו הזמן: ${x.score}/${x.of} בניסיון ראשון`;
+      case 'g3_mix': return `🎯 אתגרי כיתה ג: ${x.score}/${x.of} בניסיון ראשון`;
+      case 'g3_card': return `🃏 כתב כרטיס גיבור: "${x.title || ''}" – ${x.body || ''}`;
       case 'paper_done': return `🖼️ הדף "${x.title || ''}" נתלה בתערוכה${x.fixed ? ` – ותיקן ${x.fixed} מילים` : ''}`;
       case 'joint_new': return `🤝 קיבל משימה משותפת: "${plain((JOINT as Row[]).find(j => j.id === x.id)?.title || '')}"`;
       case 'joint_ask': return `🙌 סימן שסיימתם את המשימה המשותפת – מחכה לאישור`;
@@ -366,7 +373,7 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={e.data?.img} alt="" style={{ width: '100%', borderRadius: 12, border: '2px solid #eee', background: '#fff' }} />
           <figcaption className="a-help">{fmtTime(e.created_at)}</figcaption></figure>)}</div></div>}
-      {child.grade === 0 || child.settings?.mode === 'kinder' ? <KinderLearn s={s} /> : <><LearnCard s={s} settings={settings} child={child} /><LingCard s={s} /><TimesCard s={s} /></>}
+      {child.grade === 0 || child.settings?.mode === 'kinder' ? <><GanReadyCard s={s} /><KinderLearn s={s} /></> : <><Grade3Card s={s} settings={settings} /><LearnCard s={s} settings={settings} child={child} /><LingCard s={s} /><TimesCard s={s} /></>}
       <div className="a-card"><h2>היום</h2><div className="a-stats">
         <div className="a-stat"><b>{t.pages}/{settings.dailyGoal}</b><span>משימת היום</span></div>
         <div className="a-stat"><b>🎟️ {t.tickets}/{settings.dailyTicketCap}</b><span>כרטיסים היום</span></div>

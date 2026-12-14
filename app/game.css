@@ -2370,3 +2370,126 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 .pp-w,.pp-in{font-family:inherit;border:2.5px solid var(--goldline);border-radius:14px;background:#fff;direction:rtl;box-sizing:border-box;color:var(--ink)}
 .pp-w:focus,.pp-in:focus{outline:3px solid var(--gold2);outline-offset:1px}
 .pp-fixer .small{font-size:18px;color:var(--ink);font-weight:600;margin:2px 0}
+
+/* ---------- 🎒 מסלול כיתה ג ---------- */
+.st-g3{--sc:#ff9f1c}
+.g3-hub .pr-goal{margin-bottom:14px}
+.g3-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.g3-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:16px 16px 14px;border-radius:22px;color:var(--ink);
+  background:linear-gradient(170deg,var(--parch1),var(--parch2));border:3px solid var(--ink);box-shadow:inset 0 6px 0 #ff9f1c,0 6px 0 var(--ink),0 14px 26px rgba(0,0,0,.28);transition:transform .12s}
+.g3-card:active{transform:translateY(4px);box-shadow:inset 0 6px 0 #ff9f1c,0 2px 0 var(--ink)}
+.g3-card .g3-e{font-size:54px;line-height:1.1}
+.g3-card b{font-family:var(--display);font-size:24px}
+.g3-card > span{font-size:17px;line-height:1.55;font-weight:500}
+.g3-card em{font-style:normal;font-weight:700;font-size:15px;background:rgba(255,255,255,.75);border:2px dashed #e3d4b2;border-radius:12px;padding:4px 10px;margin-top:4px}
+.g3-card.done{opacity:.92}
+.g3-card .g3-ok{position:absolute;top:-12px;left:-12px;width:40px;height:40px}
+.g3-card .g3-ok .ico{width:100%;height:100%}
+.g3-chip{display:inline-flex;align-items:center;gap:6px;margin:4px;padding:8px 14px;border-radius:999px;background:#fff;border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-size:19px;font-weight:600}
+.g3-chip:disabled{opacity:.35;box-shadow:none}
+.g3-pre{background:rgba(255,201,40,.18);border:2px dashed var(--goldline);border-radius:16px;padding:10px 12px;margin:10px 0;text-align:center}
+.g3-pre b{display:block;margin-bottom:4px}
+/* 🏃 ריצת השומר */
+.rr-text{font-family:var(--book);font-size:30px;line-height:2.1;text-align:right;padding:6px 4px}
+.rr-w{display:inline-block;padding:0 3px;border-radius:8px;cursor:pointer}
+.rr-w.bad{background:#ffd6d3;color:var(--red2);text-decoration:underline wavy}
+.rr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px 10px;font-family:var(--book);font-size:28px;text-align:center}
+.rr-list .rr-w{background:rgba(255,255,255,.6);border:2px solid var(--parchline);padding:4px 6px}
+.rr-clock{font-variant-numeric:tabular-nums;min-width:64px;text-align:center}
+#rrMsg.hot{color:var(--red2)}
+.rr-bars{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:110px;margin:12px 0}
+.rr-bars span{position:relative;width:26px;border-radius:8px 8px 3px 3px;background:linear-gradient(#7ad6ff,var(--blue2));border:2px solid var(--ink)}
+.rr-bars span:last-child{background:linear-gradient(var(--gold),var(--gold2))}
+.rr-bars i{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-style:normal;font-size:13px;font-weight:700}
+/* 🕵️ בלש האותיות */
+.sp-word{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px auto;padding:14px 26px;border-radius:22px;background:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);
+  font-family:var(--book);font-size:58px;font-weight:700;line-height:1.3}
+.sp-word small{font-size:24px}
+.sp-hole{display:inline-block;min-width:.75em;text-align:center;border-bottom:5px solid var(--purple);color:var(--purple);background:rgba(160,107,255,.12);border-radius:8px 8px 0 0}
+.sp-hole.filled{border-color:var(--green2);color:var(--green2);background:rgba(61,220,132,.15)}
+.sp-opts{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.sp-opt{width:96px;height:96px;border-radius:24px;font-family:var(--book);font-size:56px;font-weight:700;background:linear-gradient(#fff,#f1e8ff);border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink)}
+.sp-opt:disabled{opacity:.4}
+.sp-opt.right{background:linear-gradient(#c8ffd9,#7ff0ad)}
+.sp-fam{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:8px 0;font-family:var(--book);font-size:30px;transition:opacity .6s}
+.sp-fam span{background:#fff;border:2px solid var(--parchline);border-radius:14px;padding:4px 12px}
+.sp-fam.gone{opacity:0}
+.sp-mark{color:var(--purple2);background:rgba(160,107,255,.2);border-radius:6px}
+.sp-gs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.sp-g{padding:6px 12px;border-radius:12px;border:2px solid var(--ink);font-weight:700;background:#eee}
+.sp-g.lv1{background:#ffe98a}.sp-g.lv2{background:#8cf0b4}
+/* ✖️ רמז מלבן + משפחה */
+.t-area{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0}
+.ta-grid{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:3px;width:min(320px,90%)}
+.ta-grid i{aspect-ratio:1;border-radius:4px;border:1.5px solid rgba(0,0,0,.25)}
+.ta-grid i.p1{background:#7ab8ff}.ta-grid i.p2{background:#ffb35c}
+.ta-eq{font-size:22px;font-weight:700}.ta-eq .p1{color:var(--blue2)}.ta-eq .p2{color:#c76a00}
+.t-fam{display:block;font-size:15px;font-weight:600;margin-top:4px;opacity:.9}
+/* 📏 קו הזמן */
+.tl-ev{display:flex;align-items:center;justify-content:center;gap:12px;font-size:24px;margin:6px 0}
+.tl-ev span{font-size:52px}
+.tl-axis{position:relative;height:120px;margin:40px 18px 10px;cursor:crosshair;touch-action:manipulation}
+.tl-line,.tl-mine .tl-line{position:absolute;left:0;right:0;top:58px;height:8px;border-radius:4px;background:var(--ink)}
+.tl-tick{position:absolute;top:50px;width:3px;height:24px;margin-left:-1.5px;background:var(--ink)}
+.tl-tick.minor{height:14px;top:55px;opacity:.6}
+.tl-tick i{position:absolute;top:28px;left:50%;transform:translateX(-50%);font-style:normal;font-size:13px;font-weight:700;white-space:nowrap}
+.tl-pin{position:absolute;top:-8px;transform:translateX(-50%);font-size:38px;text-align:center;pointer-events:none}
+.tl-pin i{display:block;font-style:normal;font-size:14px;font-weight:800;background:var(--gold);border:2px solid var(--ink);border-radius:8px;padding:0 6px}
+.tl-true{position:absolute;top:84px;transform:translateX(-50%);font-weight:800;background:var(--green);border:2px solid var(--ink);border-radius:8px;padding:0 6px}
+.tl-true::before{content:'▲';display:block;text-align:center;font-size:12px;margin-top:-14px}
+.tl-order{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.tl-o{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:200px;padding:12px;border-radius:18px;background:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font-size:17px}
+.tl-o span{font-size:40px}.tl-o em{font-style:normal;font-weight:800;color:var(--blue2)}
+.tl-o.on{background:#d6ffe6}
+.tl-o i{position:absolute;top:-12px;right:-12px;width:34px;height:34px;border-radius:50%;background:var(--gold);border:2px solid var(--ink);font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}
+.tl-mine{position:relative;height:140px;margin:10px 10px 18px}
+.tl-m{position:absolute;top:18px;transform:translateX(-50%);font-size:28px;text-align:center}
+.tl-m.dn{top:70px}
+.tl-m i{display:block;font-style:normal;font-size:12px;font-weight:700}
+/* 🃏 כרטיס הגיבור */
+.hc-text{font-size:24px;line-height:2.1;text-align:right}
+.hc-b{display:inline-block;min-width:70px;text-align:center;border-bottom:3px solid var(--ink2);border-radius:6px 6px 0 0;padding:0 6px}
+.hc-b.cur{background:rgba(255,201,40,.45);border-color:var(--gold2);animation:pulse 1.4s infinite}
+.hc-b.ok{background:rgba(61,220,132,.2);border-color:var(--green2);font-weight:700}
+.hc-bank{text-align:center;margin-top:10px}
+.hc-title,.hc-body{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:22px;padding:10px 14px;border-radius:14px;border:3px solid var(--ink);margin:8px 0;background:#fff;direction:rtl}
+.hc-title{font-weight:700}
+.hc-check{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}
+.hc-check span{padding:4px 12px;border-radius:12px;background:#eee;font-weight:600}
+.hc-check span.on{background:#8cf0b4}
+.hc-mine{max-width:420px;margin:0 auto 12px;padding:16px 18px;border-radius:20px;background:linear-gradient(170deg,#fff,#ffeec2);border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);text-align:right}
+.hc-mine .hc-top{font-size:48px;text-align:center}.hc-mine h3{font-family:var(--display);font-size:26px;text-align:center;margin:4px 0}
+.hc-mine p{font-size:19px;line-height:1.7;white-space:pre-wrap}.hc-mine small{display:block;text-align:left;color:var(--muted)}
+/* 🎯 אתגרים */
+.g3-q{font-size:24px;line-height:1.7}
+.g3-eq{font-size:26px;font-weight:700;text-align:center;margin:4px 0}
+.g3-opts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:10px 0}
+.g3-opts .ans{min-width:110px;font-size:30px}
+.g3-rect{position:relative;display:grid;grid-template-columns:repeat(var(--w),22px);gap:2px;width:max-content;margin:12px auto 26px}
+.g3-rect i{width:22px;height:22px;background:#ffe5a3;border:1.5px solid #c99a2e;border-radius:3px}
+.g3-rect .rw{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);font-weight:800}
+.g3-rect .rh{position:absolute;right:-24px;top:50%;transform:translateY(-50%);font-weight:800}
+.g3-vert{display:flex;flex-direction:column;align-items:flex-end;width:max-content;margin:8px auto;font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;border-bottom:0}
+.g3-vert span:nth-child(2){border-bottom:3px solid var(--ink)}
+.g3-vert .bad-ans{color:var(--red2);text-decoration:line-through}
+@media (max-width:560px){
+  .g3-grid{grid-template-columns:1fr}
+  .rr-text{font-size:24px}.sp-word{font-size:44px}.sp-opt{width:78px;height:78px;font-size:46px}
+  .tl-axis{margin:40px 6px 10px}.tl-tick i{font-size:11px}.tl-o{width:100%}
+  .hc-text{font-size:20px}.g3-rect{grid-template-columns:repeat(var(--w),16px)}.g3-rect i{width:16px;height:16px}
+}
+/* מסלול כיתה ג – כפתורי בחירה + תוויות ציר בטלפון */
+.g3-o{background:#fff;color:var(--ink);border:3px solid #e3d4b2;border-radius:18px;padding:10px 18px;box-shadow:0 5px 0 #e3d4b2;font-family:inherit;font-weight:800;cursor:pointer;transition:transform .1s}
+.g3-o:active{transform:translateY(3px);box-shadow:0 2px 0 #e3d4b2}
+.g3-o.right{background:#dcf8e8;border-color:var(--green2);box-shadow:0 5px 0 var(--green2);color:#137a43}
+.g3-o:disabled:not(.right){opacity:.4}
+@media (max-width:600px){.tl-axis .tl-tick:nth-of-type(even) i{display:none}.g3-opts .ans{min-width:84px;font-size:26px}}
+/* מסך לפטופ נמוך: מכווצים כדי שהשאלה והמקלדת ייכנסו בלי גלילה */
+@media (max-height:720px) and (min-width:700px){
+  .g3-q{font-size:21px;line-height:1.5;margin:4px 0}
+  .g3-vert{font-size:24px;line-height:1.15;margin:2px auto}
+  .g3-ask .eq{margin:4px 0}
+  .hc-body{min-height:0;height:84px}
+  .hc-title,.hc-body{margin:4px 0;font-size:19px;padding:7px 12px}
+  .g3-card .story,.g3-card p.story{margin:4px 0}
+}

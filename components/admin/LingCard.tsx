@@ -49,10 +49,11 @@ export function TimesCard({ s }: { s: Row }) {
       <p className="a-help">מתאמן עכשיו על לוח ה־{cur}. יודע {known} מתוך 100 תרגילים. לוח חדש נפתח כש־8 מתוך 10 התרגילים של הלוח יושבים (סדר: 1, 10, 2, 5, 3, 4, 9, 6, 7, 8). {T.rounds || 0} סבבים עד עכשיו.</p>
       <div dir="ltr" style={{ display: 'grid', gridTemplateColumns: 'repeat(10,1fr)', gap: 3, maxWidth: 360 }}>
         {[...Array(100)].map((_, i) => { const a = Math.floor(i / 10) + 1, b = (i % 10) + 1, f = facts[fk(a, b)], k = (f?.streak || 0) >= 2;
-          return <span key={i} title={f ? `${a}×${b}: ${f.ok}/${f.n} נכון` : `${a}×${b}`} style={{ fontSize: 11, fontWeight: 700, textAlign: 'center', padding: '5px 0', borderRadius: 6,
-            background: k ? '#bff0cf' : f?.n ? '#fff1c2' : '#f2f0f7', color: k ? '#11663a' : f?.n ? '#7a5a00' : '#bbb', outline: a === cur || b === cur ? '2px solid #7a4cff' : 'none', outlineOffset: -2 }}>{a * b}</span>; })}
+          const fast = k && f?.ms && f.ms <= 4000;
+          return <span key={i} title={f ? `${a}×${b}: ${f.ok}/${f.n} נכון${f.ms ? ` · ${(f.ms / 1000).toFixed(1)} שנ׳` : ''}` : `${a}×${b}`} style={{ fontSize: 11, fontWeight: 700, textAlign: 'center', padding: '5px 0', borderRadius: 6,
+            background: fast ? '#5fd38d' : k ? '#bff0cf' : f?.n ? '#fff1c2' : '#f2f0f7', color: fast ? '#06381c' : k ? '#11663a' : f?.n ? '#7a5a00' : '#bbb', outline: a === cur || b === cur ? '2px solid #7a4cff' : 'none', outlineOffset: -2 }}>{a * b}</span>; })}
       </div>
-      <div className="a-help" style={{ marginTop: 6 }}>🟩 יודע · 🟨 מתאמן · ⬜ עוד לא</div>
+      <div className="a-help" style={{ marginTop: 6 }}>🟢 יודע ומהר (עד 4 שניות) · 🟩 יודע · 🟨 מתאמן · ⬜ עוד לא</div>
     </div>
   );
 }
