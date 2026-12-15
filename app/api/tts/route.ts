@@ -168,7 +168,7 @@ async function speak(text: string, voiceOverride = ''): Promise<ArrayBuffer> {
 }
 
 /** טקסט של המשחק: עברית (עם או בלי ניקוד), מספרים וסימני פיסוק בלבד, עד 500 תווים */
-const gameText = (t: string) => t.length <= 500 && /[\u05D0-\u05EA]/.test(t) && /^[\u0590-\u05FF0-9\s.,!?:;"'()\-–—…׳״%+=/{}]+$/.test(t);
+const gameText = (t: string) => t.length <= 500 && /[\u05D0-\u05EA]/.test(t) && /^[\u0590-\u05FFa-zA-Z0-9\s.,!?:;"'()\-–—…׳״%+=/{}]+$/.test(t);
 /** מגבלת קצב פשוטה לכל כתובת: עד 240 משפטים חדשים בעשר דקות (משפטים שכבר הוקראו מגיעים מהמטמון ולא נספרים) */
 const hits = new Map<string, number[]>();
 function rateOk(req: Request) {
