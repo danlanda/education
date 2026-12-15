@@ -2493,3 +2493,47 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
   .hc-title,.hc-body{margin:4px 0;font-size:19px;padding:7px 12px}
   .g3-card .story,.g3-card p.story{margin:4px 0}
 }
+
+/* ---- 📅 הזמן שלנו: מתכנן משותף ילד+הורה ---- */
+.pf-ptag.plan{background:#1f8a6a}
+.pl-anchors{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:4px 0 6px}
+.pl-a{display:flex;flex-direction:column;gap:6px}
+.pl-a .pf-tile{height:100%;min-height:132px;justify-content:center}
+.pl-time{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;font:800 20px/1 Rubik,sans-serif;color:#6a5a7a}
+.pl-a.on .pl-time{color:#1f8a6a}
+.pl-t{width:40px;height:40px;border-radius:50%;border:3px solid var(--ink);background:#fff;font:800 22px/1 Rubik,sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--ink);color:#2b1838}
+.pl-t:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.pl-note{font-size:15px;color:#6a5a7a;margin:2px 0 10px}
+.pl-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.pl-d{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px;border-radius:16px;border:3px solid #bfe9d4;background:#effff4;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #9fd8bb}
+.pl-d b{font-size:16px;color:#2b1838}.pl-d small{font-size:13px;color:#1f8a6a;font-weight:700}
+.pl-d.busy{border-color:#f3c9a0;background:#fff3e6;box-shadow:0 3px 0 #e8b17d}.pl-d.busy small{color:#b5761b}
+.pl-chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pl-g,.pl-m{min-width:62px;height:62px;border-radius:18px;border:3px solid #e0d2ee;background:#fff;font:800 26px/1 Rubik,sans-serif;color:#2b1838;cursor:pointer;box-shadow:0 4px 0 #d8c8ea}
+.pl-g.on,.pl-m.on{border-color:#2fcf6f;background:#effff4;box-shadow:0 4px 0 #1f9e52}
+.pl-g:disabled{opacity:.35;cursor:default}
+.pl-prize{font-size:18px;font-weight:700;color:#b5761b;margin:10px 0 12px}
+.pl-sum{display:grid;gap:8px;max-width:520px;margin:8px auto 12px;text-align:right}
+.pl-sum>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:16px;background:#f4fbf7;border:2px solid #bfe9d4;font-size:19px}
+.pl-sum span{font-size:28px}.pl-sum small{color:#6a5a7a;font-size:16px}.pl-sum bdi{font:800 20px Rubik,sans-serif;color:#1f8a6a;margin-inline-start:auto}
+.pl-hands{display:flex;gap:16px;justify-content:center;margin:6px 0 10px}
+.pl-h{display:flex;flex-direction:column;align-items:center;gap:4px;width:150px;padding:14px 8px;border-radius:22px;border:3px dashed #c9b6dd;background:#fff;cursor:pointer;font-family:inherit}
+.pl-h span{font-size:52px;line-height:1;transition:transform .2s}.pl-h b{font-size:20px;color:#2b1838}
+.pl-h.on{border-style:solid;border-color:#2fcf6f;background:#effff4}.pl-h.on span{transform:rotate(-15deg) scale(1.1)}
+.pl-deal{font:800 32px/1.2 Rubik,sans-serif;color:#1f8a6a;animation:pop .45s both;margin-bottom:8px}
+.quest .pl-n{font:800 20px Rubik,sans-serif;color:#fff}
+.pl-pop .pl-when{font-size:20px;margin:6px 0 10px}.pl-pop .pl-when bdi{font-weight:800}
+.pl-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:440px;margin:0 auto 8px}
+.pl-c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:12px;background:#f2edf7;border:2px solid transparent}
+.pl-c b{font-size:15px}.pl-c i{font-style:normal;font-size:18px;min-height:22px;font-weight:800}
+.pl-c.ok{background:#dff7e8;border-color:#2fcf6f}.pl-c.ok i{color:#1f9e52}.pl-c.busy{background:#fff3e6}.pl-c.miss i{color:#b9a9c9}
+.pl-c.today{border-color:#9b6dff;box-shadow:0 0 0 2px #9b6dff inset}
+.pl-tmr{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px auto 0;padding:10px 14px;max-width:560px;border-radius:16px;background:rgba(255,255,255,.12);font-size:18px}
+.pl-tmr .pe{font-size:28px}.pl-tmr bdi{font-weight:800}
+@media (max-width:820px){.pl-anchors{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:600px){
+  .pl-anchors{grid-template-columns:1fr 1fr;gap:8px}.pl-a .pf-tile{min-height:112px}.pl-a .pf-tile .pe{font-size:32px}.pl-a .pf-tile b{font-size:17px}
+  .pl-days{gap:4px}.pl-d{padding:8px 0;border-radius:12px}.pl-d b{font-size:13px}.pl-d small{font-size:11px}
+  .pl-g,.pl-m{min-width:52px;height:52px;font-size:22px}.pl-h{width:130px}.pl-sum>div{font-size:17px}
+}
+@media (max-height:720px) and (min-width:700px){.pl-a .pf-tile{min-height:112px;padding:8px}.pl-a .pf-tile .pe{font-size:32px}.pf-card.plan h1{font-size:30px}}

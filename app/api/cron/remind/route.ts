@@ -48,6 +48,7 @@ export async function GET(req: Request) {
   for (const k of kids || []) {
     if (k.settings?.remind === false) { out[k.id] = 'off'; continue; }
     const gs = (states || []).find(s => s.child_id === k.id);
+    if (gs?.state?.plan) { out[k.id] = 'plan'; continue; }   // יש "זמן שלנו" – התזכורת יוצאת בזמן שקבעו (/api/cron/slots)
     if (gs?.updated_at && ilDate(new Date(gs.updated_at)) === today) { out[k.id] = 'played'; continue; }
     if (already.has(k.id)) { out[k.id] = 'already'; continue; }
     const kinder = +k.grade === 0 || k.settings?.mode === 'kinder';

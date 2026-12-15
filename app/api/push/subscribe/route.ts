@@ -20,3 +20,16 @@ export async function POST(req: Request) {
   if (process.env.SUPABASE_SERVICE_ROLE_KEY) await sbAdmin().from('events').delete().eq('type', 'push_sub').eq('data->>endpoint', sub.endpoint);
   return NextResponse.json({ ok: true });
 }
+
+/** כמה טלפונים של הורים במשפחה רשומים להתראות (כדי לבקש מההורה לחבר טלפון – ולדעת מתי זה הצליח) */
+export async function GET() {
+  if (!serverConfigured) return NextResponse.json({ count: -1 });
+  const db = await sbServer();
+  const { data } = await db.auth.getUser();
+  if (!data.user) return NextResponse.json({ error: 'not signed in' }, { status: 401 });
+  const { data: m } = await db.from('family_members').select('family_id').eq('user_id', data.user.id).limit(1);
+  if (!m?.length) return NextResponse.json({ count: 0 });
+  const q = process.env.SUPABASE_SERVICE_ROLE_KEY ? sbAdmin() : db;
+  const { count } = await q.from('push_subscriptions').select('id', { count: 'exact', head: true }).eq('family_id', m[0].family_id);
+  return NextResponse.json({ count: count || 0 }, { headers: { 'cache-control': 'no-store' } });
+}

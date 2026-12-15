@@ -1,0 +1,13 @@
+# 📅 "הזמן שלנו" – בודק כל 10 דקות אם הגיע זמן משחק שילד והורה קבעו יחד, ושולח תזכורת לטלפון.
+# (Vercel בתוכנית החינמית מריץ cron רק פעם ביום, לכן השעון כאן. הכתובת בטוחה לקריאה חוזרת – כל ילד מקבל תזכורת אחת ביום לכל היותר.)
+name: play-reminders
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch: {}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: curl -fsS --max-time 60 "https://education-eight-topaz.vercel.app/api/cron/slots"

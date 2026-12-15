@@ -25,6 +25,8 @@ function message(kind: string, name: string, childId: string, d: Record<string, 
     case 'joint': return { title: `🤝 ${name} סיים איתך משימה משותפת!`, body: `"${d.title || ''}" – לאשר ולתת לו פרס?`, url: base };
     case 'times-ready': return { title: `🏆 ${name} מוכן למבדק לוח הכפל!`, body: `לפי המשחק הוא יודע את כל הלוח (${d.known || 45}/45). בדוק אותו בעל פה – עבר? תן לו 40 כרטיסים באזור ההורים.`, url: base, urgent: true };
     case 'english': return { title: `🎙️ ${name} סיים שיעור אנגלית עם המורה`, body: [d.words ? `מילים חדשות: ${String(d.words).slice(0, 120)}` : '', d.good ? `הלך טוב: ${String(d.good).slice(0, 120)}` : ''].filter(Boolean).join(' · ') || 'כל הכבוד לו 👏', url: base };
+    case 'plan_set': return { title: `📅 ${name} קבע איתך זמן משחק`, body: `${d.e || ''} ${d.at || ''} (${d.time || ''}) · ${d.goal || ''} ימים בשבוע, ${d.mins || ''} דקות.${d.busy ? ` ימים עמוסים: ${d.busy}.` : ''} נזכיר לך בזמן הזה – רק אם עוד לא שיחק.`, url: base };
+    case 'plan_goal': return { title: `🏆 ${name} עמד ביעד השבועי!`, body: `${d.done || ''} ימים מתוך ${d.goal || ''} – בדיוק כמו שקבעתם יחד. הוא קיבל בונוס כרטיסים 🎟️`, url: base };
     case 'riddle': return { title: `🧩 ${name} פתר את החידה!`, body: `התשובה שלו: ${d.answer || ''}`, url: `${base}?tab=riddles` };
     default: return null;
   }

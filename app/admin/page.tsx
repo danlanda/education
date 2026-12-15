@@ -5,6 +5,8 @@ import { LifelineCard, RedemptionCard } from '@/components/admin/Cards';
 import { DeviceCard } from '@/components/admin/DeviceCard';
 import { KeeperHead } from '@/components/Art';
 import PicturePrompt from '@/components/admin/PicturePrompt';
+import ParentPhone, { familyPhones } from '@/components/ParentPhone';
+import { deviceRole } from '@/lib/install';
 import { api, type Row } from '@/lib/admin';
 import { DEFAULT_SETTINGS } from '@/lib/game/content.js';
 import { isOwed, prizeTitle } from '@/lib/game/rewards.js';
@@ -52,6 +54,7 @@ function Dashboard({ kids }: { kids: Row[] }) {
               <b>{k.name}:</b> {info[k.id].owed.map((r: Row) => prizeTitle(r.reason)).join(' · ')} <span className="a-help">←</span></a>))}
         </div>
       )}
+      <PhoneAsk />
       <PicturePrompt kids={kids} />
       <DeviceCard kids={kids} />
       {kids.map(k => {
@@ -81,4 +84,18 @@ function Dashboard({ kids }: { kids: Row[] }) {
       <div style={{ textAlign: 'center' }}><a className="a-btn light" style={{ textDecoration: 'none', display: 'inline-block' }} href="/onboarding">➕ הוסף ילד</a></div>
     </>
   );
+}
+
+/** 📱 אין עדיין טלפון של הורה שמקבל התראות → מבקשים לחבר (פעם ביום אפשר לדחות). ?setup=phone – הגיעו מסריקת הקוד */
+function PhoneAsk() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const setup = new URLSearchParams(location.search).has('setup');
+    let later = '';
+    try { later = localStorage.getItem('phoneLater') || ''; } catch {}
+    if (!setup && (deviceRole().role === 'kid' || later === new Date().toDateString())) return;
+    familyPhones().then(n => setShow(setup || n === 0));
+  }, []);
+  if (!show) return null;
+  return <ParentPhone banner onLater={() => { try { localStorage.setItem('phoneLater', new Date().toDateString()); } catch {} setShow(false); }} />;
 }

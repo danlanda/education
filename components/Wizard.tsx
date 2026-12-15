@@ -5,6 +5,7 @@ import { DEMO, sb } from '@/lib/supabase/client';
 import { api, type Row, pendingPictureIO, flushPendingPicture } from '@/lib/admin';
 import PictureCard from '@/components/admin/PictureCard';
 import { startPlaying } from '@/lib/install';
+import ParentPhone from '@/components/ParentPhone';
 
 /* הרשמה בשלושה שלבים:
    1. על הילד – ההורה לבד: פרטים בסיסיים + "התמונה של הילד" (שאלון לפי הגיל, אפשר "אמשיך אחר כך").
@@ -56,11 +57,11 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
 
   const gan = d.grade === 0;   // גן חובה: משחק אחר לגמרי (אותיות וחשבון בקול), בלי שאלון קריאה ופרסים
   // בלי כפילויות: רמת הקריאה והקשיים – בשאלון "התמונה של הילד"; מה מעניין אותו – הילד בוחר בעצמו בשלב המשותף
-  const stepsFor = (_g: number) => ['child', 'helper', 'picture', ...(withAccount && !DEMO ? ['account'] : []), 'done'];
+  const stepsFor = (_g: number) => ['child', 'helper', 'picture', ...(withAccount && !DEMO ? ['account', 'phone'] : []), 'done'];
   const steps = stepsFor(d.grade);
   const cur = steps[step];
-  const PHASES = steps.includes('account') ? ['על הילד', 'חשבון הורה', 'בונים יחד'] : ['על הילד', 'בונים יחד'];
-  const phase = cur === 'done' ? PHASES.length - 1 : cur === 'account' ? 1 : 0;
+  const PHASES = steps.includes('account') ? ['על הילד', 'חשבון הורה', 'הטלפון שלך', 'בונים יחד'] : ['על הילד', 'בונים יחד'];
+  const phase = cur === 'done' ? PHASES.length - 1 : cur === 'phone' ? 2 : cur === 'account' ? 1 : 0;
   const next = () => { setErr(''); setStep(s => s + 1); window.scrollTo(0, 0); };
   const back = () => { setErr(''); setStep(s => Math.max(0, s - 1)); };
 
@@ -75,7 +76,7 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
       const g = Number(c.grade ?? 3), it = c.intake || {}, st = c.settings || {};
       setD(x => ({ ...x, name: c.name || '', grade: g, interests: it.interests || [], reading: it.reading || x.reading, challenges: it.challenges || [],
         ticketMinutes: st.ticketMinutes || x.ticketMinutes, helper: unNikud(st.helperName) || x.helper, notes: it.notes || '' }));
-      setChildId(resume); setStep(stepsFor(g).indexOf('done'));
+      setChildId(resume); const sf = stepsFor(g); setStep(sf.includes('phone') ? sf.indexOf('phone') : sf.indexOf('done'));
     }).catch(() => router.replace('/'));
   }, [resume]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -187,6 +188,8 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
           {busy && <div className="a-help" style={{ textAlign: 'center' }}>שומרים…</div>}
         </div>)}
 
+        {cur === 'phone' && <ParentPhone name={d.name.trim()} onDone={next} onLater={next} />}
+
         {cur === 'done' && <>
           <div className="w-emoji">🤝</div>
           <h1>עכשיו – ביחד עם {he}!</h1>
@@ -195,6 +198,7 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
             <div><span>🧒</span><b>{he} בוחר</b> מה מעניין אותו ואיך הוא אוהב לשחק</div>
             <div><span>🎯</span><b>אתם בוחרים</b> מה לחזק{pic === 'done' ? ' – כבר מסומן לפי השאלון' : ''}</div>
             <div><span>🎟️</span><b>וביחד סוגרים את העסקה:</b> על מה מוציאים את הכרטיסים – זמן מסך, קלפי כדורגל, סרט – וכמה כל דבר עולה</div>
+            <div><span>📅</span><b>וקובעים יחד מתי משחקים:</b> רגע קבוע ביום וכמה ימים בשבוע – ואתה מקבל תזכורת בטלפון רק אם {he} עוד לא שיחק</div>
           </div>
           <button className="a-btn block gold w-next" onClick={goPlay}>🤝 {he === 'הוא' ? 'מתחילים יחד' : `${he} כאן – מתחילים יחד`} ←</button>
           {pic !== 'done' && <div className="w-pic">🧩 <span><b>{pic === 'later' ? 'השאלון מחכה לך' : 'מומלץ'}: התמונה של {he}.</b> 5–12 דק׳, ואפשר לעצור באמצע. גם אחר כך – באזור ההורים.</span>

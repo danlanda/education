@@ -12,6 +12,7 @@ import PictureCard from '@/components/admin/PictureCard';
 import PaperCard from '@/components/admin/PaperCard';
 import CurriculumCard from '@/components/admin/CurriculumCard';
 import { MT_PARENT } from '@/lib/game/mathcurr.js';
+import PlanCard from '@/components/admin/PlanCard';
 const GRADE_L = ['', 'א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳'];
 import { api, vowelize, fmtTime, type Row } from '@/lib/admin';
 import { LEVELS, DEFAULT_SETTINGS } from '@/lib/game/content.js';
@@ -58,7 +59,7 @@ function ChildView({ child }: { child: Row }) {
     const [state, events, ledger, reds, letters, lifelines, riddles, drawings, papers] = await Promise.all([
       a.state(id), a.events(id, 40), a.ledger(id), a.redemptions([id]), a.letters(id), a.lifelines([id]), a.riddles(id), a.drawings(id).catch(() => []), a.papers(id).catch(() => []),
     ]);
-    setD({ state, events: events.filter((e: Row) => e.type !== 'drawing' && e.type !== 'paper' && e.type !== 'push_sub' && e.type !== 'push_remind'), drawings, papers, ledger, reds, letters, lifelines, riddles, balance: ledger.reduce((s: number, r: Row) => s + r.delta, 0) });
+    setD({ state, events: events.filter((e: Row) => e.type !== 'drawing' && e.type !== 'paper' && e.type !== 'push_sub' && e.type !== 'push_remind' && e.type !== 'push_slot' && e.type !== 'push_week' && e.type !== 'plan_invite'), drawings, papers, ledger, reds, letters, lifelines, riddles, balance: ledger.reduce((s: number, r: Row) => s + r.delta, 0) });
   }, [child.id]);
   useEffect(() => { load(); return api().live(load); }, [load]);
 
@@ -348,6 +349,8 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
       case 'shop_buy': return `🛍️ קנה ${plain(SHOP.find((i: Row) => i.id === x.item)?.name || '')}`;
       case 'session_start': return '🎮 נכנס למשחק';
       case 'en_review': return `🔁 משחק חזרה על מילים מהשיעורים עם דיאנה: ${x.score}/${x.n} בניסיון ראשון (${x.words})`;
+      case 'plan_set': return `📅 ${x.edit ? 'שיניתם יחד' : 'קבעתם יחד'} זמן משחק: ${x.at} (${x.time}) · ${x.goal} ימים בשבוע, ${x.mins} דקות${x.busy ? ` · ימים עמוסים: ${x.busy}` : ''}`;
+      case 'plan_goal': return `🏆 עמד ביעד השבועי שקבעתם: ${x.done}/${x.goal} ימים`;
       case 'profile_set': { const j = (v: unknown) => (Array.isArray(v) ? v.join(', ') : ''); return `🎨 ${x.edit ? 'עדכנתם יחד' : 'בניתם יחד'} את המשחק שלו: אוהב ${j(x.topics)} · אוהב ${j(x.styles)} · רוצה לזכות ב${j(x.prizes)}${j(x.focus) ? ' · לחזק: ' + j(x.focus) : ''}`; }
       case 'profile_invite': return '🎨 הוזמן לבנות יחד איתכם את המשחק';
       case 'lore_news': return '🖋️ שמע מיובל: המוחק מוחק את כל הידע (סיפור המסגרת)';
@@ -364,6 +367,7 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
         return pend && settings.videos !== false ? <a className="a-card" href="?tab=settings" style={{ display: 'block', textDecoration: 'none', color: 'inherit', background: '#fff8e1' }}>🎬 <b>{pend} סרטונים מחכים לאישור שלך</b><div className="a-help">הילד רואה סרטון רק אחרי שאישרת. לחץ כדי לראות ולאשר (בהגדרות).</div></a> : null; })()}
       {!settings.diagFocus?.at && <a className="a-card dg-nudge" href="?tab=picture">🧩 <b>בנו את התמונה של {child.name}</b><div className="a-help">שאלון היכרות קצר לפי הגיל – איפה הוא חזק, איפה קשה לו (קריאה, כתיבה, חשבון, אנגלית) ומה כדאי לבדוק. המשחק מתאים את עצמו לפי התשובות. 5–12 דקות.</div></a>}
       {!(child.grade === 0 || child.settings?.mode === 'kinder') && <ChallengeCard s={s} child={child} ledger={d.ledger} reload={reload} />}
+      <PlanCard s={s} child={child} settings={settings} setSettings={setSettings} />
       <PaperCard s={s} child={child} settings={settings} setSettings={setSettings} papers={d.papers || []} reload={reload} />
       <JointCard s={s} child={child} settings={settings} setSettings={setSettings} />
       <LabCard s={s} child={child} settings={settings} setSettings={setSettings} />
