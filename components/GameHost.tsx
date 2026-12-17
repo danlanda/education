@@ -38,8 +38,10 @@ export default function GameHost({ childId }: { childId: string }) {
       onExit: () => { try { sessionStorage.setItem('adminUnlocked', '1'); } catch {} router.push('/admin'); },   // אחרי קוד נכון
       onSwitch: () => { try { sessionStorage.removeItem(PLAYING_KEY); } catch {} router.push('/'); },   // 🔄 החלפת שחקן → "מי משחק עכשיו?"
       onLocked: () => { try { sessionStorage.removeItem('adminUnlocked'); } catch {} router.push('/admin'); },   // לאזור ההורים דרך מסך הקוד (וגם "שכחתי את הקוד")
-      energy: energyHost(childId, cloud),   // ⚡ יום משחק / שיעור עם המורה
+      energy: energyHost(childId, cloud),   // ⚡ דקות שימוש
     };
+    // 🔋 נגמר והילד סיים את מה שהתחיל → עוצרים ומראים "הסוללה ריקה"
+    opts.energy.onEmpty = () => { if (game) { game.destroy(); game = null; } el.innerHTML = ''; window.scrollTo(0, 0); setEmpty(true); };
     // ילד בגן חובה (grade 0) – אותו משחק במצב גן: הסיפור מוקרא, והמשימות הן אותיות וחשבון ראשון
     let dead = false;
     (async () => {
@@ -48,7 +50,7 @@ export default function GameHost({ childId }: { childId: string }) {
         const { data } = await sb().auth.getSession();
         if (!data.session) { router.replace('/login?next=' + encodeURIComponent('/play/' + childId)); return; }
       }
-      // 🔋 יום חדש כשהאנרגיה נגמרה → מסך "הסוללה ריקה" (באמצע יום משחק לעולם לא עוצרים)
+      // 🔋 נכנסים כשהאנרגיה כבר נגמרה → מסך "הסוללה ריקה"
       const e = await canPlayToday(childId, cloud);
       if (dead) return;
       if (e.canPlay === false) { setEmpty(true); return; }
@@ -70,7 +72,7 @@ function EmptyBattery({ childId, onRetry, onSwitch }: { childId: string; onRetry
     <div className="bat-card">
       <div className="bat-icon" aria-hidden><i /></div>
       <h1>הַסּוֹלְלָה שֶׁל הַמִּשְׂחָק רֵיקָה</h1>
-      <p>הָאֵנֶרְגִּיָּה שֶׁל הַחֹדֶשׁ נִגְמְרָה. מְבַקְּשִׁים מֵהַהוֹרִים לְהַטְעִין – וּמִיָּד מַמְשִׁיכִים מֵאוֹתוֹ מָקוֹם. שׁוּם דָּבָר לֹא הוֹלֵךְ לְאִבּוּד!</p>
+      <p>הַדַּקּוֹת שֶׁל הַמִּשְׂחָק נִגְמְרוּ. מְבַקְּשִׁים מֵהַהוֹרִים לְהַטְעִין – וּמִיָּד מַמְשִׁיכִים מֵאוֹתוֹ מָקוֹם. שׁוּם דָּבָר לֹא הוֹלֵךְ לְאִבּוּד!</p>
       {asked
         ? <p className="bat-sent">✅ שָׁלַחְנוּ לַהוֹרִים הוֹדָעָה</p>
         : <button className="bat-btn go" onClick={() => { setAsked(true); energyHost(childId, cloud).ask().catch(() => {}); }}>⚡ לְבַקֵּשׁ מֵהַהוֹרִים לְהַטְעִין</button>}

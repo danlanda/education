@@ -1,13 +1,15 @@
 import { NextResponse } from 'next/server';
 import { sbServer, sbAdmin, serverConfigured } from '@/lib/supabase/server';
 import { sendAll, type Sub } from '@/lib/push-server';
-import { spend, summary, familyFor, todayIL, ENFORCE, loadWallet, canStart } from '@/lib/energyServer';
-import { dayRef, balance, PACKS } from '@/lib/energy.js';
+import { meter, summary, familyFor, ENFORCE, loadWallet, canStartAI, type Tier } from '@/lib/energyServer';
+import { balance, PACKS, RATES } from '@/lib/energy.js';
 import { gAdult, genderOf } from '@/lib/gender.js';
 
 /* ⚡ אנרגיה
-   GET  ?child=<id>            → מצב הארנק (להורה: הכול; לילד: רק האם אפשר לשחק היום)
-   POST {action:'day', child}  → יום משחק (נגבה פעם אחת ביום לילד, במשימה הראשונה)
+   GET  (הורה)                 → הסיכום המלא
+   GET  ?child=<id>            → המכשיר של הילד: רק "אפשר לשחק?"
+   GET  ?child=<id>&kind=ai    → אפשר להתחיל שיעור חי עם דיאנה?
+   POST {action:'use', child, tier, secs, ref} → דקות שימוש (learn / play / ai)
    POST {action:'ask', child}  → הילד מבקש מההורה להטעין (התראה להורה, פעם בשעה לכל היותר)
    POST {action:'buy', pack}   → קנייה (ייפתח אחרי חיבור חברת סליקה) */
 const off = () => NextResponse.json({ ok: true, off: true });
@@ -22,13 +24,11 @@ export async function GET(req: Request) {
   if (!fam) return NextResponse.json({ error: 'not allowed' }, { status: 403 });
   const admin = sbAdmin();
   try {
-    if (child && new URL(req.url).searchParams.get('kind') === 'english') return NextResponse.json(await canStart(admin, fam.familyId, child, 'english'));
+    if (child && new URL(req.url).searchParams.get('kind') === 'ai') return NextResponse.json(await canStartAI(admin, fam.familyId, child));
     if (child) {   // המכשיר של הילד: רק "אפשר לשחק?"
       const w = await loadWallet(admin, fam.familyId);
       if (!w) return off();
-      const { data: paid } = await admin.from('energy_ledger').select('id').eq('family_id', fam.familyId).eq('ref', dayRef(child, todayIL())).limit(1);
-      const today = !!(paid && paid.length);
-      return NextResponse.json({ ok: true, canPlay: today || balance(w) > 0 || !ENFORCE(), paidToday: today, empty: balance(w) <= 0, enforced: ENFORCE() });
+      return NextResponse.json({ ok: true, canPlay: balance(w) > 0 || !ENFORCE(), empty: balance(w) <= 0, enforced: ENFORCE() });
     }
     const s = await summary(admin, fam.familyId);
     return s ? NextResponse.json({ ok: true, ...s }) : off();
@@ -48,14 +48,10 @@ export async function POST(req: Request) {
   if (!fam) return NextResponse.json({ error: 'not allowed' }, { status: 403 });
   const admin = sbAdmin();
   try {
-    if (action === 'day' && child) {
-      const r = await spend(admin, fam.familyId, child, 'day', dayRef(child, todayIL()));
-      return NextResponse.json(r);
-    }
-    if (action === 'english' && child) {   // שיעור אמיתי הסתיים
-      const ref = String(body.ref || '').slice(0, 80);
-      if (!ref.startsWith('en:' + child + ':')) return NextResponse.json({ error: 'bad ref' }, { status: 400 });
-      return NextResponse.json(await spend(admin, fam.familyId, child, 'english', ref));
+    if (action === 'use' && child) {
+      const tier = String(body.tier) as Tier, ref = String(body.ref || '').slice(0, 100);
+      if (!(tier in RATES) || !ref.startsWith('u:' + child + ':')) return NextResponse.json({ error: 'bad request' }, { status: 400 });
+      return NextResponse.json(await meter(admin, fam.familyId, child, tier, Number(body.secs) || 0, ref));
     }
     if (action === 'ask' && child) {
       const hour = new Date().toISOString().slice(0, 13);

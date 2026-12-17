@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { newWallet, refresh, charge, balance, daysLeft, daysToRefill, periodEnd, COSTS, ENGLISH_PER_DAY, PACKS, PLAN, LOW_DAYS } from '@/lib/energy.js';
+import { newWallet, refresh, charge, balance, costOf, buildSummary, RATES, AI_MIN_PER_DAY } from '@/lib/energy.js';
 
 /* ⚡ הארנק בשרת (מפתח השירות). כל שינוי ביתרה עובר כאן – הדפדפן לא יכול לשנות אותה.
    אם טבלאות האנרגיה עוד לא נוצרו (0003_energy.sql) – הכול מחזיר null והמשחק ממשיך כרגיל. */
@@ -49,43 +49,40 @@ async function save(admin: SupabaseClient, familyId: string, old: Wallet, next: 
   return !!(data && data.length);
 }
 
-export type SpendResult = { ok: boolean; reason?: 'empty' | 'cap' | 'off'; already?: boolean; balance?: number; enforced?: boolean };
+export type SpendResult = { ok: boolean; reason?: 'empty' | 'cap' | 'off'; already?: boolean; empty?: boolean; balance?: number; enforced?: boolean };
+export type Tier = keyof typeof RATES;
 
-/** גבייה חד־פעמית (ref). day – יום משחק; english – שיעור. */
-export async function spend(admin: SupabaseClient, familyId: string, childId: string, kind: keyof typeof COSTS, ref: string, today = todayIL()): Promise<SpendResult> {
-  const cost = COSTS[kind].cost;
+/** דקות שימוש: tier – learn/play/ai, secs – כמה שניות פעילות (עד 3 דקות בבת אחת). חד־פעמי לפי ref.
+ *  נגמר? רושמים את הדקות (delta 0) ומחזירים empty – המשחק מחליט מתי לעצור (בסוף מה שהתחילו). */
+export async function meter(admin: SupabaseClient, familyId: string, childId: string, tier: Tier, secs: number, ref: string, today = todayIL()): Promise<SpendResult> {
+  const sec = Math.max(0, Math.min(180, Math.round(secs || 0)));
+  const kind = 'use_' + tier, cost = costOf(tier, sec);
   for (let i = 0; i < 4; i++) {
     const w = await loadWallet(admin, familyId, today);
     if (!w) return { ok: true, reason: 'off' };
     const { data: seen } = await admin.from('energy_ledger').select('id').eq('family_id', familyId).eq('ref', ref).limit(1);
-    if (seen && seen.length) return { ok: true, already: true, balance: balance(w), enforced: ENFORCE() };
+    if (seen && seen.length) return { ok: true, already: true, balance: balance(w), empty: balance(w) <= 0, enforced: ENFORCE() };
     const c = charge(w, cost);
-    if (!c.ok) {
-      if (ENFORCE()) return { ok: false, reason: 'empty', balance: balance(w), enforced: true };
-      // עוד אין סליקה – לא עוצרים, רק רושמים שהשתמשו
-      await admin.from('energy_ledger').insert({ family_id: familyId, child_id: childId, delta: 0, kind: kind === 'english' ? 'free_use_english' : 'free_use', ref, note: COSTS[kind].label + ' (האנרגיה נגמרה – עוד לא נגבה)' });
-      return { ok: true, balance: balance(w), enforced: false };
+    if (!c.ok || !cost) {
+      await admin.from('energy_ledger').insert({ family_id: familyId, child_id: childId, delta: 0, kind, secs: sec, ref });
+      return { ok: true, balance: balance(w), empty: balance(w) <= 0, enforced: ENFORCE() };
     }
     if (!(await save(admin, familyId, w, c.w))) continue;   // מכשיר אחר עדכן באותו רגע – מנסים שוב
-    const { error } = await admin.from('energy_ledger').insert({ family_id: familyId, child_id: childId, delta: -cost, kind, ref, note: COSTS[kind].label });
-    if (error && error.code === '23505') {   // נגבה במקביל – מחזירים
-      await refund(admin, familyId, cost);
-      return { ok: true, already: true, balance: balance(w), enforced: ENFORCE() };
-    }
-    return { ok: true, balance: balance(c.w), enforced: ENFORCE() };
+    const { error } = await admin.from('energy_ledger').insert({ family_id: familyId, child_id: childId, delta: -cost, kind, secs: sec, ref });
+    if (error && error.code === '23505') { await refund(admin, familyId, cost); return { ok: true, already: true, enforced: ENFORCE() }; }
+    return { ok: true, balance: balance(c.w), empty: balance(c.w) <= 0, enforced: ENFORCE() };
   }
   return { ok: true, reason: 'off' };   // לא הצלחנו לעדכן – לא עוצרים ילד בגלל זה
 }
 
-/** אפשר להתחיל? (לפני שיעור עם המורה) – תקרה יומית לילד, ויתרה אם כבר גובים */
-export async function canStart(admin: SupabaseClient, familyId: string, childId: string, kind: keyof typeof COSTS, today = todayIL()): Promise<SpendResult> {
+/** אפשר להתחיל שיעור חי? תקרה יומית לילד, ויתרה לדקה אחת לפחות (רק אם כבר גובים) */
+export async function canStartAI(admin: SupabaseClient, familyId: string, childId: string, today = todayIL()): Promise<SpendResult> {
   const w = await loadWallet(admin, familyId, today);
   if (!w) return { ok: true, reason: 'off' };
-  if (kind === 'english') {
-    const { count } = await admin.from('energy_ledger').select('id', { count: 'exact', head: true }).eq('family_id', familyId).eq('child_id', childId).in('kind', ['english', 'free_use_english']).gte('created_at', today + 'T00:00:00+02:00');
-    if ((count || 0) >= ENGLISH_PER_DAY) return { ok: false, reason: 'cap', balance: balance(w), enforced: ENFORCE() };
-  }
-  if (ENFORCE() && balance(w) <= 0) return { ok: false, reason: 'empty', balance: balance(w), enforced: true };
+  const { data } = await admin.from('energy_ledger').select('secs').eq('family_id', familyId).eq('child_id', childId).eq('kind', 'use_ai').gte('created_at', today + 'T00:00:00+02:00');
+  const secs = (data || []).reduce((s, r) => s + (r.secs || 0), 0);
+  if (secs >= AI_MIN_PER_DAY * 60) return { ok: false, reason: 'cap', balance: balance(w), enforced: ENFORCE() };
+  if (ENFORCE() && balance(w) < RATES.ai.rate) return { ok: false, reason: 'empty', balance: balance(w), enforced: true };
   return { ok: true, balance: balance(w), enforced: ENFORCE() };
 }
 
@@ -112,27 +109,12 @@ export async function summary(admin: SupabaseClient, familyId: string) {
   const today = todayIL();
   const w = await loadWallet(admin, familyId, today);
   if (!w) return null;
-  const since14 = new Date(Date.now() - 14 * 864e5).toISOString();
-  const [{ data: recent }, { data: period }, { data: kids }] = await Promise.all([
-    admin.from('energy_ledger').select('delta,kind,created_at').eq('family_id', familyId).gte('created_at', since14).lt('delta', 0).in('kind', ['day', 'english']),
-    admin.from('energy_ledger').select('delta,kind,child_id,note,created_at').eq('family_id', familyId).gte('created_at', w.period + 'T00:00:00+02:00').order('created_at', { ascending: false }).limit(200),
-    admin.from('children').select('id,name').eq('family_id', familyId),
+  const since = new Date(Math.min(Date.now() - 14 * 864e5, Date.parse(w.period + 'T00:00:00+02:00'))).toISOString();
+  const [{ data: rows }, { data: kids }] = await Promise.all([
+    admin.from('energy_ledger').select('delta,kind,child_id,secs,note,created_at').eq('family_id', familyId).gte('created_at', since).order('created_at', { ascending: false }).limit(5000),
+    admin.from('children').select('id,name').eq('family_id', familyId).order('created_at'),
   ]);
-  const spent14 = -(recent || []).reduce((s, r) => s + r.delta, 0);
-  const firstUse = (recent || []).reduce((m, r) => Math.min(m, Date.parse(r.created_at)), Date.now());
-  const days = Math.max(1, Math.min(14, Math.ceil((Date.now() - firstUse) / 864e5)));
-  const usage: Record<string, { day: number; english: number }> = {};
-  for (const r of period || []) if (r.child_id && ['day', 'english', 'free_use', 'free_use_english'].includes(r.kind)) {
-    const u = (usage[r.child_id] ||= { day: 0, english: 0 });
-    if (r.kind === 'day' || r.kind === 'free_use') u.day++; else u.english++;
-  }
-  const left = daysLeft(w, spent14 ? (spent14 / days) * 14 : null);
-  return {
-    free: w.free, paid: w.paid, balance: balance(w), period: w.period, periodEnd: periodEnd(w.period), refillIn: daysToRefill(w, today),
-    daysLeft: left, low: left <= LOW_DAYS, empty: balance(w) <= 0, enforced: ENFORCE(), plan: w.plan, kids: w.kids,
-    usage: (kids || []).map(k => ({ id: k.id, name: k.name, ...(usage[k.id] || { day: 0, english: 0 }) })),
-    history: (period || []).slice(0, 30), packs: PACKS, planOffer: PLAN, costs: COSTS,
-  };
+  return buildSummary(w, rows || [], kids || [], today, ENFORCE());
 }
 
 /** המשפחה של ההורה המחובר (ואם ביקשו ילד – לוודא שהוא במשפחה) */

@@ -20,11 +20,15 @@ create table if not exists public.energy_ledger (
   family_id uuid not null references public.families(id) on delete cascade,
   child_id uuid references public.children(id) on delete set null,
   delta int not null,                   -- + טעינה/חינם/בונוס, − שימוש
-  kind text not null,                   -- 'grant' | 'expire' | 'day' | 'english' | 'buy' | 'bonus' | 'refund' | 'free_use' | 'free_use_english' | 'ask' | 'remind'
-  ref text,                             -- מפתח חד־פעמי (למשל day:<ילד>:<תאריך>) – אותה גבייה לא נרשמת פעמיים
+  secs int,                             -- בשורות שימוש: כמה שניות פעילות
+  kind text not null,                   -- 'grant' | 'expire' | 'use_learn' | 'use_play' | 'use_ai' | 'buy' | 'bonus' | 'refund' | 'ask' | 'remind'
+  ref text,                             -- מפתח חד־פעמי (למשל u:<ילד>:<מפגש>:<מספר>) – אותה גבייה לא נרשמת פעמיים
   note text,
   created_at timestamptz not null default now()
 );
+-- למי שכבר הריץ את הגרסה הקודמת של הקובץ
+alter table public.energy_ledger add column if not exists secs int;
+
 create unique index if not exists energy_ledger_ref on public.energy_ledger(family_id, ref) where ref is not null;
 create index if not exists energy_ledger_family_idx on public.energy_ledger(family_id, created_at desc);
 

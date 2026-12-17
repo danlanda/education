@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sbServer, sbAdmin, serverConfigured } from '@/lib/supabase/server';
-import { canStart, familyFor } from '@/lib/energyServer';
+import { canStartAI, familyFor } from '@/lib/energyServer';
 
 /* 🎙️ מורה לאנגלית (ElevenLabs Agents)
    הדפדפן מבקש כאן "כתובת חתומה" חד־פעמית לשיחה עם המורה.
@@ -37,7 +37,7 @@ export async function GET(req: Request) {
       if (who && c && process.env.SUPABASE_SERVICE_ROLE_KEY) {
         const fam = await familyFor(db, c);
         if (fam) {
-          const g = await canStart(sbAdmin(), fam.familyId, c, 'english').catch(() => ({ ok: true, reason: undefined }));
+          const g = await canStartAI(sbAdmin(), fam.familyId, c).catch(() => ({ ok: true, reason: undefined }));
           if (!g.ok) return NextResponse.json({ error: g.reason }, { status: g.reason === 'cap' ? 429 : 402 });
         }
       }

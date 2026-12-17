@@ -2,18 +2,19 @@
 /* ⚡ אנרגיה – צד הדפדפן. בענן: דרך /api/energy (השרת הוא היחיד שמשנה יתרה).
    בהדגמה: ארנק בדפדפן (keepers-energy), אותם כללים בדיוק – כדי שאפשר יהיה לראות ולבדוק הכול.
    בהדגמה לא חוסמים, אלא אם הדליקו energyEnforce=1 (לבדיקות). */
-import { newWallet, refresh, charge, balance, daysLeft, daysToRefill, periodEnd, COSTS, PACKS, PLAN, LOW_DAYS, ENGLISH_PER_DAY, dayRef } from '@/lib/energy.js';
+import { newWallet, refresh, charge, balance, costOf, buildSummary, PACKS, PLAN, RATES, AI_MIN_PER_DAY } from '@/lib/energy.js';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
+export type Tier = keyof typeof RATES;
 export type EnergySummary = {
-  free: number; paid: number; balance: number; period: string; periodEnd: string; refillIn: number; daysLeft: number;
+  free: number; paid: number; balance: number; minutes: number; monthly: number; period: string; periodEnd: string; refillIn: number; daysLeft: number;
   low: boolean; empty: boolean; enforced: boolean; plan: string | null; kids: number;
-  usage: { id: string; name: string; day: number; english: number }[];
-  history: { delta: number; kind: string; child_id?: string | null; note: string; created_at: string }[];
-  packs: typeof PACKS; planOffer: typeof PLAN; costs: typeof COSTS; demo?: boolean;
+  usage: { id: string; name: string; learn: number; play: number; ai: number; energy: number }[];
+  history: { delta: number; kind: string; child_id?: string | null; note: string; created_at: string; secs?: number }[];
+  packs: typeof PACKS; planOffer: typeof PLAN; rates: typeof RATES; demo?: boolean;
 };
-export type Check = { ok: boolean; reason?: string; canPlay?: boolean; enforced?: boolean };
+export type Check = { ok: boolean; reason?: string; canPlay?: boolean; enforced?: boolean; empty?: boolean };
 
 const KEY = 'keepers-energy';
 const todayIL = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
@@ -40,53 +41,52 @@ function demoLoad(): Demo {
   return d;
 }
 function demoSave(d: Demo) { try { d.ledger = d.ledger.slice(-300); localStorage.setItem(KEY, JSON.stringify(d)); } catch {} }
-function demoSpend(childId: string, kind: keyof typeof COSTS, ref: string): Check {
-  const d = demoLoad();
-  if (d.ledger.some(r => r.ref === ref)) return { ok: true };
-  const c = charge(d.w, COSTS[kind].cost);
-  const at = new Date().toISOString();
-  if (!c.ok) {
-    if (demoEnforced()) return { ok: false, reason: 'empty' };
-    d.ledger.push({ delta: 0, kind: kind === 'english' ? 'free_use_english' : 'free_use', child_id: childId, ref, note: COSTS[kind].label + ' (האנרגיה נגמרה – עוד לא נגבה)', created_at: at });
-  } else {
-    d.w = c.w;
-    d.ledger.push({ delta: -COSTS[kind].cost, kind, child_id: childId, ref, note: COSTS[kind].label, created_at: at });
-  }
+function demoMeter(childId: string, tier: Tier, secs: number, ref: string): Check {
+  const d = demoLoad(), sec = Math.max(0, Math.min(180, Math.round(secs)));
+  if (d.ledger.some(r => r.ref === ref)) return { ok: true, empty: balance(d.w) <= 0, enforced: demoEnforced() };
+  const cost = costOf(tier, sec), c = charge(d.w, cost), at = new Date().toISOString();
+  if (c.ok && cost) d.w = c.w;
+  d.ledger.push({ delta: c.ok ? -cost : 0, kind: 'use_' + tier, child_id: childId, secs: sec, ref, created_at: at });
   demoSave(d);
-  return { ok: true };
+  return { ok: true, empty: balance(d.w) <= 0, enforced: demoEnforced() };
 }
 
 const post = (body: Row) => fetch('/api/energy', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json().catch(() => ({})));
 const getJ = (q: string) => fetch('/api/energy' + q, { cache: 'no-store', signal: AbortSignal.timeout(5000) }).then(r => r.json().catch(() => ({})));
 
-/** המכשיר של הילד: אפשר לפתוח יום משחק חדש? (שגיאה/איטיות → כן. לעולם לא נועלים בגלל תקלה) */
+/** המכשיר של הילד: אפשר להתחיל לשחק? (שגיאה/איטיות → כן. לעולם לא נועלים בגלל תקלה) */
 export async function canPlayToday(childId: string, cloud: boolean): Promise<Check> {
-  if (!cloud) {
-    const d = demoLoad();
-    const paid = d.ledger.some(r => r.ref === dayRef(childId, todayIL()));
-    return { ok: true, canPlay: paid || balance(d.w) > 0 || !demoEnforced(), enforced: demoEnforced() };
-  }
+  if (!cloud) { const d = demoLoad(); return { ok: true, canPlay: balance(d.w) > 0 || !demoEnforced(), enforced: demoEnforced() }; }
   try { const j = await getJ('?child=' + encodeURIComponent(childId)); return { ok: true, canPlay: j.canPlay !== false, enforced: !!j.enforced }; }
   catch { return { ok: true, canPlay: true }; }
 }
 
-/** מה שהמשחק מקבל (opts.energy) */
+export type EnergyHost = ReturnType<typeof energyHost>;
+/** מה שהמשחק מקבל (opts.energy): מדווח דקות שימוש, בודק לפני שיעור חי, מבקש מההורה להטעין */
 export function energyHost(childId: string, cloud: boolean) {
+  const sid = Math.random().toString(36).slice(2, 9);
+  let n = 0;
   return {
     childId: cloud ? childId : '',
-    day() { if (cloud) post({ action: 'day', child: childId }).catch(() => {}); else demoSpend(childId, 'day', dayRef(childId, todayIL())); },
-    async check(kind: 'english'): Promise<Check> {
-      if (!cloud) {
-        const d = demoLoad(), today = todayIL();
-        const n = d.ledger.filter(r => r.child_id === childId && /english/.test(r.kind) && r.created_at.slice(0, 10) >= today).length;
-        if (n >= ENGLISH_PER_DAY) return { ok: false, reason: 'cap' };
-        if (demoEnforced() && balance(d.w) <= 0) return { ok: false, reason: 'empty' };
-        return { ok: true };
-      }
-      try { const j = await getJ('?child=' + encodeURIComponent(childId) + '&kind=' + kind); return { ok: j.ok !== false, reason: j.reason }; }
+    /** נקרא כשנגמר והגיע הזמן לעצור (המשחק כבר סיים את מה שהתחיל) */
+    onEmpty: () => {},
+    async use(tier: Tier, secs: number): Promise<Check> {
+      const ref = `u:${childId}:${sid}:${n++}`;
+      if (!cloud) return demoMeter(childId, tier, secs, ref);
+      try { const j = await post({ action: 'use', child: childId, tier, secs, ref }); return { ok: true, empty: !!j.empty, enforced: !!j.enforced }; }
       catch { return { ok: true }; }
     },
-    spend(kind: 'english', ref: string) { if (cloud) post({ action: kind, child: childId, ref }).catch(() => {}); else demoSpend(childId, kind, ref); },
+    async checkAI(): Promise<Check> {
+      if (!cloud) {
+        const d = demoLoad(), today = new Date().toDateString();
+        const secs = d.ledger.filter(r => r.child_id === childId && r.kind === 'use_ai' && new Date(r.created_at).toDateString() === today).reduce((s, r) => s + (r.secs || 0), 0);
+        if (secs >= AI_MIN_PER_DAY * 60) return { ok: false, reason: 'cap' };
+        if (demoEnforced() && balance(d.w) < RATES.ai.rate) return { ok: false, reason: 'empty' };
+        return { ok: true };
+      }
+      try { const j = await getJ('?child=' + encodeURIComponent(childId) + '&kind=ai'); return { ok: j.ok !== false, reason: j.reason }; }
+      catch { return { ok: true }; }
+    },
     async ask() { if (cloud) await post({ action: 'ask', child: childId }); else { const d = demoLoad(); d.ledger.push({ delta: 0, kind: 'ask', child_id: childId, ref: 'ask:' + Date.now(), note: 'ביקש להטעין', created_at: new Date().toISOString() }); demoSave(d); } },
   };
 }
@@ -96,20 +96,8 @@ export async function energySummary(cloud: boolean, kids: Row[] = []): Promise<E
   if (cloud) {
     try { const j = await getJ(''); return j && !j.off && typeof j.balance === 'number' ? j as EnergySummary : null; } catch { return null; }
   }
-  const d = demoLoad(), today = todayIL(), w = d.w;
-  const since = new Date(Date.now() - 14 * 864e5).toISOString();
-  const recent = d.ledger.filter(r => r.created_at >= since && r.delta < 0 && (r.kind === 'day' || r.kind === 'english'));
-  const spent = -recent.reduce((s, r) => s + r.delta, 0);
-  const first = recent.reduce((m, r) => Math.min(m, Date.parse(r.created_at)), Date.now());
-  const days = Math.max(1, Math.min(14, Math.ceil((Date.now() - first) / 864e5)));
-  const left = daysLeft(w, spent ? (spent / days) * 14 : null);
-  const inPeriod = d.ledger.filter(r => r.created_at.slice(0, 10) >= w.period);
-  return {
-    free: w.free, paid: w.paid, balance: balance(w), period: w.period, periodEnd: periodEnd(w.period), refillIn: daysToRefill(w, today),
-    daysLeft: left, low: left <= LOW_DAYS, empty: balance(w) <= 0, enforced: demoEnforced(), plan: w.plan || null, kids: w.kids,
-    usage: kids.map(k => ({ id: k.id, name: k.name, day: inPeriod.filter(r => r.child_id === k.id && (r.kind === 'day' || r.kind === 'free_use')).length, english: inPeriod.filter(r => r.child_id === k.id && /english/.test(r.kind)).length })),
-    history: [...inPeriod].reverse().slice(0, 30) as EnergySummary['history'], packs: PACKS, planOffer: PLAN, costs: COSTS, demo: true,
-  };
+  const d = demoLoad();
+  return { ...buildSummary(d.w, d.ledger, kids.map(k => ({ id: k.id, name: k.name })), todayIL(), demoEnforced()), demo: true } as EnergySummary;
 }
 
 /** טעינה. בענן – דף התשלום של חברת הסליקה (כשתחובר). בהדגמה – נטען מיד, כדי לראות איך זה מרגיש */

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { api, type Row } from '@/lib/admin';
 import { energySummary, buyPack, type EnergySummary } from '@/lib/energyClient';
-import { freeMonthly, FREE_BASE, FREE_PER_EXTRA_KID, BONUS, ENGLISH_PER_DAY } from '@/lib/energy.js';
+import { toMin, FREE_BASE, FREE_PER_EXTRA_KID, BONUS, AI_MIN_PER_DAY, GRACE_MIN, BASE_RATE } from '@/lib/energy.js';
 
 const fmt = (n: number) => Math.round(n).toLocaleString('he-IL');
 const dateHe = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
@@ -17,18 +17,18 @@ export function useEnergy(kids: Row[]) {
 }
 
 export function Battery({ s, big }: { s: EnergySummary; big?: boolean }) {
-  const cap = Math.max(freeMonthly(s.kids), s.balance, 1);
+  const cap = Math.max(s.monthly, s.balance, 1);
   const pct = Math.max(0, Math.min(1, s.balance / cap));
   const tone = s.empty ? 'empty' : s.low ? 'low' : 'ok';
-  return <div className={`en-bat ${tone} ${big ? 'big' : ''}`} role="img" aria-label={`${fmt(Math.max(0, s.balance))} אנרגיה`}>
-    <div className="en-bat-body"><i style={{ width: `${Math.max(pct * 100, s.empty ? 0 : 4)}%` }} /><b>⚡ {fmt(Math.max(0, s.balance))}</b></div><span className="en-bat-tip" />
+  return <div className={`en-bat ${tone} ${big ? 'big' : ''}`} role="img" aria-label={`${fmt(s.minutes)} דקות`}>
+    <div className="en-bat-body"><i style={{ width: `${Math.max(pct * 100, s.empty ? 0 : 4)}%` }} /><b>{fmt(s.minutes)} דקות <small>· ⚡{fmt(Math.max(0, s.balance))}</small></b></div><span className="en-bat-tip" />
   </div>;
 }
 
 function statusLine(s: EnergySummary) {
-  if (s.empty) return s.enforced ? 'האנרגיה נגמרה – יום משחק חדש לא ייפתח עד שתטעינו' : 'האנרגיה של החודש נגמרה (בינתיים לא חוסמים)';
-  const d = s.daysLeft >= 60 ? 'יותר מחודשיים' : `כ־${fmt(s.daysLeft)} ימי משחק`;
-  return `מספיק ל${d}`;
+  if (s.empty) return s.enforced ? 'הדקות נגמרו – אחרי הפעילות הנוכחית המשחק ייעצר עד שתטעינו' : 'הדקות של החודש נגמרו (בינתיים לא חוסמים)';
+  const pace = s.daysLeft >= 60 ? '' : ` · בקצב שלכם – לעוד כ־${fmt(s.daysLeft)} ימים`;
+  return `נשארו ${fmt(s.minutes)} דקות למידה${pace}`;
 }
 
 /** הכרטיס בלוח הבקרה */
@@ -36,14 +36,14 @@ export function EnergyCard({ kids }: { kids: Row[] }) {
   const [s] = useEnergy(kids);
   if (!s) return null;   // עוד לא הופעל (או נטען) – לא מציגים כלום
   return <a href="/admin/energy" className={`a-card en-card ${s.empty ? 'a-urgent' : ''}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
-    <div className="en-head"><h2>⚡ אנרגיה</h2><span className="en-more">{s.empty || s.low ? 'להטעין ←' : 'פרטים ←'}</span></div>
+    <div className="en-head"><h2>⚡ דקות משחק</h2><span className="en-more">{s.empty || s.low ? 'להטעין ←' : 'פרטים ←'}</span></div>
     <Battery s={s} />
     <div className="en-line"><b>{statusLine(s)}</b></div>
-    <div className="a-help">עוד {fmt(s.refillIn)} ימים מתמלא מחדש ב־{fmt(freeMonthly(s.kids))}⚡ חינם{s.paid > 0 ? ` · מתוכם ${fmt(s.paid)}⚡ שטענתם (לא פג)` : ''}</div>
+    <div className="a-help">עוד {fmt(s.refillIn)} ימים מתחדש ל־{fmt(toMin(s.monthly))} דקות חינם{s.paid > 0 ? ` · מתוכן ${fmt(toMin(s.paid))} דקות שטענתם (לא פגות)` : ''}</div>
   </a>;
 }
 
-const KIND_ICON: Record<string, string> = { grant: '🎁', expire: '⌛', day: '🎮', english: '🎙️', free_use: '🎮', free_use_english: '🎙️', buy: '⚡', bonus: '🏆', refund: '↩️', ask: '🙋' };
+const KIND_ICON: Record<string, string> = { grant: '🎁', expire: '⌛', use_learn: '📚', use_play: '🏝️', use_ai: '🎙️', buy: '⚡', bonus: '🏆', refund: '↩️', ask: '🙋' };
 
 /** העמוד המלא */
 export function EnergyPage({ kids }: { kids: Row[] }) {
@@ -61,16 +61,27 @@ export function EnergyPage({ kids }: { kids: Row[] }) {
     if (r.ok) { setMsg('✅ נטען! (בהדגמה זה מיידי ובלי תשלום)'); reload(); return; }
     setMsg(r.reason === 'payments-not-connected' ? '💳 התשלום עוד לא מחובר. בינתיים אין צורך לטעון – שום דבר לא נחסם.' : 'משהו השתבש. נסו שוב עוד רגע.');
   };
+  const R = s.rates;
   return <>
     <div className={`a-card ${s.empty ? 'a-urgent' : ''}`}>
-      <h2>⚡ האנרגיה של המשפחה</h2>
+      <h2>⚡ הדקות של המשפחה</h2>
       <Battery s={s} big />
       <div className="en-line big"><b>{statusLine(s)}</b></div>
       <div className="en-split">
-        <div><b>{fmt(Math.max(0, s.free))}⚡</b><span>חינם החודש (מתחדש ב־{dateHe(s.periodEnd)})</span></div>
-        <div><b>{fmt(s.paid)}⚡</b><span>שטענתם / בונוסים (לא פג)</span></div>
+        <div><b>{fmt(toMin(Math.max(0, s.free)))} דק׳</b><span>חינם החודש · מתחדש ב־{dateHe(s.periodEnd)} (מה שלא נוצל לא עובר)</span></div>
+        <div><b>{fmt(toMin(s.paid))} דק׳</b><span>שטענתם / בונוסים (לא פגות)</span></div>
       </div>
       {!s.enforced && <p className="en-note">🧪 תקופת הרצה: סופרים ומראים, אבל גם אם נגמר – הילדים ממשיכים לשחק. החסימה תופעל רק אחרי חיבור תשלום.</p>}
+    </div>
+
+    <div className="a-card">
+      <h2>💸 כמה עולה דקה</h2>
+      <div className="en-rates">{(Object.keys(R) as (keyof typeof R)[]).map(k => <div key={k} className={`en-rate ${k}`}>
+        <span className="en-rate-ic">{R[k].icon}</span>
+        <div><b>{R[k].label}</b><small>{R[k].per}</small></div>
+        <em>{R[k].rate}⚡<small>לדקה{R[k].rate !== BASE_RATE ? ` · פי ${R[k].rate / BASE_RATE}` : ''}</small></em>
+      </div>)}</div>
+      <p className="a-help" style={{ marginTop: 10 }}>&quot;דקה&quot; בכל המסכים = דקת למידה ({BASE_RATE}⚡). תפריטים, הגדרות ומסך שעומד בלי מגע – לא נספרים.</p>
     </div>
 
     <div className="a-card">
@@ -78,7 +89,7 @@ export function EnergyPage({ kids }: { kids: Row[] }) {
       <div className="en-packs">
         {s.packs.map(p => <button key={p.id} className={`en-pack ${p.best ? 'best' : ''}`} disabled={!!busy} onClick={() => buy(p.id)}>
           {p.best && <em>הכי משתלם</em>}
-          <b>⚡ {fmt(p.energy)}</b><span>{p.title}</span><small>≈ {fmt(p.energy / s.costs.day.cost)} ימי משחק</small><strong>₪{p.price}</strong>
+          <b>{fmt(toMin(p.energy))} דקות</b><span>{p.title}</span><small>⚡{fmt(p.energy)} · ₪{(p.price / toMin(p.energy) * 60).toFixed(1)} לשעה</small><strong>₪{p.price}</strong>
         </button>)}
       </div>
       <div className="en-plan"><b>⭐ {s.planOffer.title} – ₪{s.planOffer.price} לחודש</b><span>{s.planOffer.note}. אפשר לבטל מתי שרוצים.</span><small>(יופעל יחד עם התשלום)</small></div>
@@ -87,19 +98,20 @@ export function EnergyPage({ kids }: { kids: Row[] }) {
 
     <div className="a-card">
       <h2>👀 מי השתמש החודש</h2>
-      <div className="a-list">{s.usage.map(u => <div key={u.id} className="en-use"><b>{u.name}</b><span>🎮 {u.day} ימי משחק · 🎙️ {u.english} שיעורים</span><em>{fmt(u.day * s.costs.day.cost + u.english * s.costs.english.cost)}⚡</em></div>)}</div>
+      <div className="a-list">{s.usage.map(u => <div key={u.id} className="en-use"><b>{u.name}</b>
+        <span>📚 {u.learn} דק׳ · 🏝️ {u.play} דק׳{u.ai ? ` · 🎙️ ${u.ai} דק׳` : ''}</span><em>{fmt(toMin(u.energy))} דק׳ ⚡</em></div>)}</div>
     </div>
 
     <div className="a-card">
       <h2>💡 איך זה עובד</h2>
       <ul className="en-how">
-        <li><b>כל חודש מקבלים אנרגיה חינם:</b> {fmt(FREE_BASE)}⚡ למשפחה, ועוד {fmt(FREE_PER_EXTRA_KID)}⚡ לכל ילד נוסף. החינמית לא נצברת לחודש הבא.</li>
-        <li><b>{s.costs.day.icon} {s.costs.day.label} – {s.costs.day.cost}⚡</b> {s.costs.day.per}. נגבה פעם אחת ביום, רק כשבאמת פתרו משימה.</li>
-        <li><b>{s.costs.english.icon} {s.costs.english.label} – {s.costs.english.cost}⚡</b> {s.costs.english.per}. נגבה רק על שיעור שהתקיים (לא אם לא התחבר), ועד {ENGLISH_PER_DAY} שיעורים ביום לילד.</li>
-        <li><b>לעולם לא עוצרים באמצע:</b> אם נגמר באמצע היום – ממשיכים עד הסוף. רק למחרת יופיע לילד &quot;הסוללה ריקה&quot;, עם כפתור שמבקש מכם להטעין.</li>
-        <li><b>מתנה על התמדה:</b> עמדו ביעד השבועי שקבעתם יחד? +{BONUS.weekGoal}⚡ שלא פגים.</li>
-        <li><b>תדעו מראש:</b> כשנשארים כ־3 ימי משחק – תקבלו תזכורת לטלפון.</li>
-        <li>מה שטוענים לא פג, ומנוצל רק אחרי החינמית.</li>
+        <li><b>כל חודש {fmt(toMin(FREE_BASE))} דקות חינם</b>{FREE_PER_EXTRA_KID ? `, ועוד ${fmt(toMin(FREE_PER_EXTRA_KID))} לכל ילד נוסף` : ' למשפחה'}. מה שלא נוצל – לא עובר לחודש הבא.</li>
+        <li><b>משלמים רק על זמן פעיל:</b> כשהמסך פתוח והילד משחק, מקשיב או מדבר. מסך שעומד בצד – לא נספר.</li>
+        <li><b>יש דברים יקרים יותר ופחות:</b> למידה – הכי משתלם. משחק חופשי באי – פי {R.play.rate / BASE_RATE}. שיעור חי עם דיאנה (מורה AI) – פי {R.ai.rate / BASE_RATE}, ועד {AI_MIN_PER_DAY} דקות ביום לילד.</li>
+        <li><b>לא חותכים באמצע:</b> נגמר באמצע? מסיימים את מה שהתחילו (עד {GRACE_MIN} דקות), ורק אז מופיע לילד &quot;הסוללה ריקה&quot; – עם כפתור שמבקש מכם להטעין.</li>
+        <li><b>מתנה על התמדה:</b> עמדו ביעד השבועי שקבעתם יחד? +{fmt(toMin(BONUS.weekGoal))} דקות שלא פגות.</li>
+        <li><b>תדעו מראש:</b> כשנשארות כ־20 דקות – תקבלו תזכורת לטלפון.</li>
+        <li>מה שטוענים לא פג, ומנוצל רק אחרי החינמי.</li>
       </ul>
     </div>
 
