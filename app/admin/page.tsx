@@ -11,6 +11,7 @@ import { isGirl } from '@/lib/gender.js';
 import { api, type Row } from '@/lib/admin';
 import { DEFAULT_SETTINGS } from '@/lib/game/content.js';
 import { isOwed, prizeTitle } from '@/lib/game/rewards.js';
+import { todoItems, ago } from '@/lib/parentTodo.js';
 
 export default function AdminHome() {
   return <AdminShell title="אזור הורים">{kids => <Dashboard kids={kids} />}</AdminShell>;
@@ -20,7 +21,7 @@ function Dashboard({ kids }: { kids: Row[] }) {
   const ids = kids.map(k => k.id);
   const [lifelines, setLifelines] = useState<Row[]>([]);
   const [reds, setReds] = useState<Row[]>([]);
-  const [info, setInfo] = useState<Record<string, { state: Row; balance: number; owed: Row[] }>>({});
+  const [info, setInfo] = useState<Record<string, { state: Row; balance: number; owed: Row[]; ledger: Row[]; letters: Row[] }>>({});
   const nameOf = (id: string) => kids.find(k => k.id === id)?.name;
 
   const load = useCallback(async () => {
@@ -28,8 +29,8 @@ function Dashboard({ kids }: { kids: Row[] }) {
     const [ll, rr] = await Promise.all([a.lifelines(ids, true), a.redemptions(ids, true)]);
     setLifelines(ll); setReds(rr);
     const entries = await Promise.all(kids.map(async k => {
-      const [state, ledger] = await Promise.all([a.state(k.id), a.ledger(k.id)]);
-      return [k.id, { state, balance: ledger.reduce((s: number, r: Row) => s + r.delta, 0), owed: ledger.filter((r: Row) => isOwed(r.reason)) }] as const;
+      const [state, ledger, letters] = await Promise.all([a.state(k.id), a.ledger(k.id), a.letters(k.id).catch(() => [])]);
+      return [k.id, { state, ledger, letters, balance: ledger.reduce((s: number, r: Row) => s + r.delta, 0), owed: ledger.filter((r: Row) => isOwed(r.reason)) }] as const;
     }));
     setInfo(Object.fromEntries(entries));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -55,6 +56,7 @@ function Dashboard({ kids }: { kids: Row[] }) {
               <b>{k.name}:</b> {info[k.id].owed.map((r: Row) => prizeTitle(r.reason)).join(' · ')} <span className="a-help">←</span></a>))}
         </div>
       )}
+      <WaitingCard kids={kids} info={info} />
       <PhoneAsk />
       <PicturePrompt kids={kids} />
       <DeviceCard kids={kids} />
@@ -99,4 +101,27 @@ function PhoneAsk() {
   }, []);
   if (!show) return null;
   return <ParentPhone banner onLater={() => { try { localStorage.setItem('phoneLater', new Date().toDateString()); } catch {} setShow(false); }} />;
+}
+
+/** 📋 מחכה לך: כל מה שהילדים מחכים בו להורה (חוץ מבקשות עזרה, מימוש ופרסים – יש להם כרטיסים משלהם למעלה).
+ *  לכל דבר: למה זה חשוב לילד ובכמה זמן זה נגמר. התזכורות לטלפון יוצאות מאותה רשימה (lib/parentTodo.js). */
+function WaitingCard({ kids, info }: { kids: Row[]; info: Record<string, Row> }) {
+  const now = Date.now();
+  const items = kids.flatMap(k => info[k.id] ? todoItems({ child: k, state: info[k.id].state, ledger: (info[k.id].ledger || []).map((r: Row) => ({ ...r, child_id: k.id })), letters: (info[k.id].letters || []).map((r: Row) => ({ ...r, child_id: k.id })) }, now) : [])
+    .filter((x: Row) => !/^(ll|red|owe|pic)/.test(x.key))   // לאלה יש כרטיסים משלהם בעמוד
+    .sort((a: Row, b: Row) => (a.kind === 'setup' ? 1 : 0) - (b.kind === 'setup' ? 1 : 0));
+  if (!items.length) return null;
+  const waiting = items.filter((x: Row) => x.kind !== 'setup').length;
+  return (
+    <div className={'a-card wait-card' + (waiting ? ' a-urgent' : '')}>
+      <h2>{waiting ? `⏳ מחכה לך (${waiting})` : '💡 כדאי לעשות כשיש רגע'}</h2>
+      <div className="wait-list">{items.map((x: Row) => (
+        <a key={x.key} href={x.href} className={'wait-row' + (x.kind === 'setup' ? ' soft' : '')}>
+          <span className="wait-ic">{x.icon}</span>
+          <span className="wait-txt"><b>{kids.length > 1 && !x.title.includes(x.name) ? x.name + ': ' : ''}{x.title}</b>
+            <small>{x.why}{x.time ? ` · ⏱️ ${x.time}` : ''}{x.kind !== 'setup' && x.exact && x.at ? ` · ${ago(x.at, now)}` : ''}</small></span>
+          <span className="wait-go">←</span>
+        </a>))}</div>
+    </div>
+  );
 }

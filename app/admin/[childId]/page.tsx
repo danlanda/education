@@ -64,7 +64,7 @@ function ChildView({ child }: { child: Row }) {
     const [state, events, ledger, reds, letters, lifelines, riddles, drawings, papers] = await Promise.all([
       a.state(id), a.events(id, 40), a.ledger(id), a.redemptions([id]), a.letters(id), a.lifelines([id]), a.riddles(id), a.drawings(id).catch(() => []), a.papers(id).catch(() => []),
     ]);
-    setD({ state, events: events.filter((e: Row) => e.type !== 'drawing' && e.type !== 'paper' && e.type !== 'push_sub' && e.type !== 'push_remind' && e.type !== 'push_slot' && e.type !== 'push_week' && e.type !== 'plan_invite'), drawings, papers, ledger, reds, letters, lifelines, riddles, balance: ledger.reduce((s: number, r: Row) => s + r.delta, 0) });
+    setD({ state, events: events.filter((e: Row) => e.type !== 'drawing' && e.type !== 'paper' && e.type !== 'push_sub' && e.type !== 'push_remind' && e.type !== 'push_slot' && e.type !== 'push_week' && e.type !== 'parent_todo' && e.type !== 'plan_invite'), drawings, papers, ledger, reds, letters, lifelines, riddles, balance: ledger.reduce((s: number, r: Row) => s + r.delta, 0) });
   }, [child.id]);
   useEffect(() => { load(); return api().live(load); }, [load]);
 
@@ -627,6 +627,12 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
           <button className={'a-chip' + (s.remind === false ? ' on' : '')} onClick={() => setS({ ...s, remind: false })}>כבויה</button>
         </div>
         <p className="a-help">{G`כדי ש${child.name} יקבל תזכורות:`} פתחו את אזור ההורים מהמכשיר של {child.name}, ובכרטיס &quot;📱 המכשיר הזה&quot; בחרו &quot;של {child.name}&quot; והפעילו התראות.</p>
+        <label className="a-label">⏳ תזכורות אליי כש{child.name} מחכה לי</label>
+        <div className="a-chips">
+          <button className={'a-chip' + (s.parentRemind !== false ? ' on' : '')} onClick={() => setS({ ...s, parentRemind: true })}>פועלות</button>
+          <button className={'a-chip' + (s.parentRemind === false ? ' on' : '')} onClick={() => setS({ ...s, parentRemind: false })}>כבויות</button>
+        </div>
+        <p className="a-help">{G("כשמשהו מחכה לך (אישור ניסוי, צילום דף, תשובה למכתב, פרס שקנה) – תזכורת עדינה לטלפון שלך: בערב, או קצת לפני הזמן שקבעתם שהוא משחק. לכל היותר אחת ביום, ועד 3 פעמים על כל דבר. בקשת עזרה – תזכורת אחרי 20 דקות.")}</p>
         <label className="a-label">סדר הגיבורים במפה</label>
         <div className="a-chips">
           <button className={'a-chip' + (s.heroOrder !== 'ordered' ? ' on' : '')} onClick={() => setS({ ...s, heroOrder: 'free' })}>בחירה חופשית</button>
