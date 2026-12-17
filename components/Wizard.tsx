@@ -6,12 +6,16 @@ import { api, type Row, pendingPictureIO, flushPendingPicture } from '@/lib/admi
 import PictureCard from '@/components/admin/PictureCard';
 import { startPlaying } from '@/lib/install';
 import ParentPhone from '@/components/ParentPhone';
+import { authErrorHe } from '@/lib/authErrors';
+import { gAdult } from '@/lib/gender.js';
+import { nikudDefault } from '@/lib/game/diagnose.js';
 
-/* הרשמה בשלושה שלבים:
-   1. על הילד – ההורה לבד: פרטים בסיסיים + "התמונה של הילד" (שאלון לפי הגיל, אפשר "אמשיך אחר כך").
+/* הרשמה בארבעה שלבים (אותם ארבעה בדף הנחיתה ובפס ההתקדמות):
+   1. על הילד – ההורה לבד: פרטים בסיסיים (שם, בן/בת, כיתה, מי עוזר) + "התמונה של הילד" (שאלון לפי הגיל, אפשר "אמשיך אחר כך").
       עד שיש חשבון השאלון נשמר בדפדפן בלבד, ועובר למסד ברגע שהילד נוצר.
    2. חשבון הורה (מייל וסיסמה).
-   3. בונים יחד את המשחק – ההורה והילד, בכניסה הראשונה למשחק.
+   3. הטלפון שלך – התקנה + התראות (אפשר לדלג).
+   4. בונים יחד את המשחק – ההורה והילד, בכניסה הראשונה למשחק.
    withAccount=false כשההורה כבר מחובר (למשל מוסיף ילד נוסף) – בלי שלב 2.
    resume=<childId> – חוזרים מאישור המייל: הילד כבר נוצר, ממשיכים לשלב 3. */
 
@@ -27,15 +31,18 @@ const HELPERS: Record<string, string> = { 'אבא': 'אַבָּא', 'אמא': '�
 const GRADES = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
 export const PENDING_KEY = 'pendingIntake';
 
-type Data = { name: string; grade: number; interests: string[]; reading: string; challenges: string[]; ticketMinutes: number; helper: string; notes: string; kinderMinutes?: number };
+type Data = { name: string; gender?: 'm' | 'f'; grade: number; interests: string[]; reading: string; challenges: string[]; ticketMinutes: number; helper: string; notes: string; kinderMinutes?: number };
 
 export async function createFamilyFromIntake(d: Data): Promise<string> {
+  const g = d.gender === 'f' ? 'f' : 'm', reading = d.grade === 0 ? 'עוד לומד את האותיות' : d.reading || readingFor(d.grade);
+  // בן/בת + ניקוד לפי הגיל והקריאה – בהגדרות הילד (ההורה יכול לשנות באזור ההורים)
+  const base = { gender: g, nikud: nikudDefault(d.grade, reading) };
   const { data, error } = await sb().rpc('create_family_with_child', {
     p_family_name: '', p_child_name: d.name.trim(), p_grade: d.grade,
     p_intake: d.grade === 0 ? { stage: 'gan', reading: 'עוד לומד את האותיות', interests: d.interests, notes: d.notes, filled_at: new Date().toISOString() }
       : { reading: d.reading || readingFor(d.grade), interests: d.interests, challenges: d.challenges, notes: d.notes, filled_at: new Date().toISOString() },
-    p_settings: d.grade === 0 ? { mode: 'kinder', helperName: HELPERS[d.helper] || d.helper, ticketMinutes: d.ticketMinutes }
-      : { helperName: HELPERS[d.helper] || d.helper, ticketMinutes: d.ticketMinutes },
+    p_settings: d.grade === 0 ? { ...base, mode: 'kinder', helperName: HELPERS[d.helper] || d.helper, ticketMinutes: d.ticketMinutes }
+      : { ...base, helperName: HELPERS[d.helper] || d.helper, ticketMinutes: d.ticketMinutes },
   });
   if (error) throw error;
   return String(data);
@@ -46,21 +53,25 @@ const unNikud = (s: string) => String(s || '').replace(/[\u0591-\u05C7]/g, '');
 export default function Wizard({ withAccount, resume }: { withAccount: boolean; resume?: string }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [d, setD] = useState<Data>({ name: '', grade: 3, interests: [], reading: '', challenges: [], ticketMinutes: 5, helper: 'אבא', notes: '' });
+  const [d, setD] = useState<Data>({ name: '', gender: 'm', grade: 3, interests: [], reading: '', challenges: [], ticketMinutes: 5, helper: 'אבא', notes: '' });
   const [email, setEmail] = useState(''), [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false), [err, setErr] = useState(''), [waitEmail, setWaitEmail] = useState(false);
   const [childId, setChildId] = useState('');
+  const [sent, setSent] = useState(''), [resendAt, setResendAt] = useState(0);
   const [kid, setKid] = useState<Row | null>(null), [kidSet, setKidSet] = useState<Row>({});
   const [pic, setPic] = useState<'' | 'done' | 'later'>('');
   const set = (p: Partial<Data>) => setD({ ...d, ...p });
-  const he = d.name.trim() || 'הוא';
+  const girl = d.gender === 'f', G = gAdult(d.gender || 'm', d.name);   // 👧 בת – כל הטקסטים להורה בלשון נקבה
+  const he = d.name.trim() || (girl ? 'היא' : 'הוא');
 
   const gan = d.grade === 0;   // גן חובה: משחק אחר לגמרי (אותיות וחשבון בקול), בלי שאלון קריאה ופרסים
   // בלי כפילויות: רמת הקריאה והקשיים – בשאלון "התמונה של הילד"; מה מעניין אותו – הילד בוחר בעצמו בשלב המשותף
-  const stepsFor = (_g: number) => ['child', 'helper', 'picture', ...(withAccount && !DEMO ? ['account', 'phone'] : []), 'done'];
+  // חזרה מאישור המייל (resume): אותם ארבעה שלבים – שני הראשונים כבר מסומנים ✓, וממשיכים ל"הטלפון שלך"
+  const signup = (withAccount || !!resume) && !DEMO;
+  const stepsFor = (_g: number) => ['child', 'helper', 'picture', ...(signup ? ['account', 'phone'] : []), 'done'];
   const steps = stepsFor(d.grade);
   const cur = steps[step];
-  const PHASES = steps.includes('account') ? ['על הילד', 'חשבון הורה', 'הטלפון שלך', 'בונים יחד'] : ['על הילד', 'בונים יחד'];
+  const PHASES = (signup ? ['על הילד', 'חשבון הורה', 'הטלפון שלך', 'בונים יחד'] : ['על הילד', 'בונים יחד']).map(x => G(x));
   const phase = cur === 'done' ? PHASES.length - 1 : cur === 'phone' ? 2 : cur === 'account' ? 1 : 0;
   const next = () => { setErr(''); setStep(s => s + 1); window.scrollTo(0, 0); };
   const back = () => { setErr(''); setStep(s => Math.max(0, s - 1)); };
@@ -74,7 +85,7 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
     api().assessments(resume).then(r => setPic(r.some((x: Row) => x.status === 'done') ? 'done' : 'later')).catch(() => setPic('later'));
     api().child(resume).then(c => {
       const g = Number(c.grade ?? 3), it = c.intake || {}, st = c.settings || {};
-      setD(x => ({ ...x, name: c.name || '', grade: g, interests: it.interests || [], reading: it.reading || x.reading, challenges: it.challenges || [],
+      setD(x => ({ ...x, name: c.name || '', gender: st.gender === 'f' ? 'f' : 'm', grade: g, interests: it.interests || [], reading: it.reading || x.reading, challenges: it.challenges || [],
         ticketMinutes: st.ticketMinutes || x.ticketMinutes, helper: unNikud(st.helperName) || x.helper, notes: it.notes || '' }));
       setChildId(resume); const sf = stepsFor(g); setStep(sf.includes('phone') ? sf.indexOf('phone') : sf.indexOf('done'));
     }).catch(() => router.replace('/'));
@@ -99,9 +110,14 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
   async function finishWithoutAccount() {
     setBusy(true); setErr('');
     try {
-      await created(DEMO ? (d.grade === 0 ? 'gan' : 'demo') : await createFamilyFromIntake(d));
+      const id = DEMO ? (d.grade === 0 ? 'gan' : 'demo') : await createFamilyFromIntake(d);
+      if (DEMO) {   // בהדגמה: בן/בת וניקוד נשמרים בהגדרות של ילד ההדגמה
+        const c = await api().child(id).catch(() => null);
+        if (c) await api().saveSettings(id, { ...(c.settings || {}), gender: d.gender || 'm', nikud: nikudDefault(d.grade, d.reading) });
+      }
+      await created(id);
       setStep(steps.indexOf('done')); window.scrollTo(0, 0);
-    } catch (e) { setErr((e as Error).message); }
+    } catch (e) { setErr(authErrorHe(e)); }
     setBusy(false);
   }
   // אחרי השאלון (או "אמשיך אחר כך"): לחשבון, או – אם כבר מחוברים – יוצרים את הילד וממשיכים לשלב המשותף
@@ -118,13 +134,34 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
       if (error) throw error;
       if (!data.session) {
         // צריך לאשר מייל – שומרים את השאלון ונשלים אותו אחרי ההתחברות
-        localStorage.setItem(PENDING_KEY, JSON.stringify(d)); setWaitEmail(true); setBusy(false); return;
+        localStorage.setItem(PENDING_KEY, JSON.stringify(d)); setWaitEmail(true); setResendAt(Date.now() + 60000); setBusy(false); return;
       }
       await created(await createFamilyFromIntake(d));
       next();
-    } catch (e2) {
-      const m = (e2 as Error).message || '';
-      setErr(m.includes('already registered') ? 'האימייל הזה כבר רשום. אפשר להתחבר במקום זה.' : m.includes('least 6') ? 'הסיסמה צריכה להיות לפחות 6 תווים' : m);
+    } catch (e2) { setErr(authErrorHe(e2)); }
+    setBusy(false);
+  }
+  // 📬 לא הגיע מייל? שולחים שוב (אפשר פעם בדקה)
+  async function resend() {
+    if (Date.now() < resendAt) { setErr('אפשר לשלוח שוב בעוד רגע – המייל לפעמים מתעכב דקה-שתיים.'); return; }
+    setBusy(true); setErr(''); setSent('');
+    try {
+      const { error } = await sb().auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin + '/' } });
+      if (error) throw error;
+      setSent('שלחנו שוב ✔ בדקו גם בתיקיית הספאם / קידומי מכירות.'); setResendAt(Date.now() + 60000);
+    } catch (e) { setErr(authErrorHe(e)); }
+    setBusy(false);
+  }
+  // ✅ אישרו את המייל (גם בטלפון) – מתחברים כאן עם אותה סיסמה וממשיכים
+  async function confirmedHere() {
+    setBusy(true); setErr(''); setSent('');
+    try {
+      const { error } = await sb().auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      router.replace('/');
+    } catch (e) {
+      const m = String((e as Error).message || '').toLowerCase();
+      setErr(m.includes('not confirmed') ? 'עוד לא ראינו אישור. לחצו על הקישור שבמייל, ואז שוב על הכפתור הזה.' : authErrorHe(e));
     }
     setBusy(false);
   }
@@ -139,39 +176,52 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
 
         {cur === 'child' && <>
           <div className="w-emoji">👋</div>
-          <h1>מי הגיבור שלנו?</h1>
-          <div className="a-sub">נבנה לו הרפתקה משלו. זה ייקח שתי דקות.</div>
-          <label className="a-label">השם שלו</label>
-          <input className="a-input w-big" autoFocus value={d.name} onChange={e => set({ name: e.target.value })} placeholder="למשל: איתי" />
+          <h1>{girl ? 'מי הגיבורה שלנו?' : 'מי הגיבור שלנו?'}</h1>
+          <div className="a-sub">{G('נבנה לו הרפתקה משלו.')} זה ייקח שתי דקות.</div>
+          <label className="a-label">בן או בת?</label>
+          <div className="w-grades w-gender">{([['m', '👦 בן'], ['f', '👧 בת']] as const).map(([k, l]) => <button key={k} type="button" className={'w-grade wide' + (d.gender === k ? ' on' : '')} onClick={() => set({ gender: k })}>{l}</button>)}</div>
+          <label className="a-label">{G('השם שלו')}</label>
+          <input className="a-input w-big" autoFocus value={d.name} onChange={e => set({ name: e.target.value })} placeholder={girl ? 'למשל: נועה' : 'למשל: איתי'} />
           <label className="a-label">באיזו כיתה?</label>
-          <div className="w-grades"><button type="button" className={'w-grade wide' + (d.grade === 0 ? ' on' : '')} onClick={() => set({ grade: 0 })}>גן חובה</button>
+          <div className="w-grades w-gradegrid"><button type="button" className={'w-grade wide' + (d.grade === 0 ? ' on' : '')} onClick={() => set({ grade: 0 })}>גן חובה</button>
             {GRADES.map((g, i) => <button key={g} type="button" className={'w-grade' + (d.grade === i + 1 ? ' on' : '')} onClick={() => set({ grade: i + 1 })}>{g}׳</button>)}</div>
           {d.grade === 0 && <div className="a-help" style={{ textAlign: 'center' }}>🐣 לגן חובה יש משחק מיוחד: אותיות וחשבון ראשון, הכול בקול ובתמונות – בלי צורך לקרוא.<br />🔊 חשוב להגביר את הווליום (ובאייפון – לבדוק שהמתג בצד לא על שקט).</div>}
           <button className="a-btn block gold w-next" disabled={!d.name.trim()} onClick={next}>המשך ←</button>
+          <div className="a-help" style={{ textAlign: 'center' }}>אחר כך: {G('מי עוזר לו כשהוא נתקע')}, ושאלון היכרות קצר.</div>
         </>}
 
         {cur === 'helper' && <>
           <div className="w-emoji">📞</div>
-          <h1>כש{he} נתקע, למי הוא מתקשר?</h1>
-          <div className="a-sub">במשחק יש &quot;טלפון&quot;: הוא שולח שאלה, ואתם מקבלים התראה ושולחים לו רמז.</div>
+          <h1>כש{he} {G('נתקע, למי הוא מתקשר?')}</h1>
+          <div className="a-sub">במשחק יש &quot;טלפון&quot;: {G('הוא שולח שאלה, ואתם מקבלים התראה ושולחים לו רמז.')}</div>
           <div className="w-grades">{Object.keys(HELPERS).map(h => <button key={h} type="button" className={'w-grade wide' + (d.helper === h ? ' on' : '')} onClick={() => set({ helper: h })}>{h}</button>)}</div>
-          <div className="a-help" style={{ textAlign: 'center' }}>הרמז שתשלחו יופיע לו מנוקד.</div>
-          <div className="w-deal">🤝 <span><b>ומה עם הפרסים?</b> את זה לא קובעים לבד. בכניסה הראשונה למשחק תשבו יחד עם {he} ותסגרו את &quot;העסקה שלכם&quot;: על מה הוא מוציא את הכרטיסים – זמן מסך, קלפי כדורגל, ארוחה שאבא מכין, סרט – וכמה כל דבר עולה.</span></div>
-          <div className="w-nav"><button className="a-btn light" onClick={back}>→ חזרה</button><button className="a-btn gold" onClick={next}>המשך ←</button></div>
+          <div className="a-help" style={{ textAlign: 'center' }}>{nikudDefault(d.grade, d.grade === 0 ? '' : d.reading || readingFor(d.grade)) ? G('הרמז שתשלחו יופיע לו מנוקד.') : G('הרמז שתשלחו יופיע לו כמו שכתבתם – בלי ניקוד (אפשר להפעיל ניקוד באזור ההורים).')}</div>
+          <div className="w-deal">🤝 <span><b>ומה עם הפרסים?</b> את זה לא קובעים לבד. בכניסה הראשונה למשחק תשבו יחד עם {he} ותסגרו את &quot;העסקה שלכם&quot;: {G('על מה הוא מוציא את הכרטיסים')} – זמן מסך, {d.grade >= 5 ? 'יציאה עם חברים, בחירת ארוחת הערב' : 'קלפי כדורגל, ארוחה מיוחדת בבית'}, סרט – וכמה כל דבר עולה.</span></div>
+          <div className="w-nav"><button className="a-btn light" onClick={back}>→ חזרה</button><button className="a-btn gold" onClick={next}>{d.grade === 0 ? 'המשך ←' : 'המשך לשאלון ←'}</button></div>
         </>}
 
         {cur === 'account' && (waitEmail ? <>
           <div className="w-emoji">📬</div>
           <h1>כמעט סיימנו!</h1>
-          <div className="a-sub">שלחנו לך מייל לאישור ל-<b dir="ltr">{email}</b>.<br />לחץ על הקישור שבמייל <b>במכשיר הזה</b> – ונמשיך משם לשלב האחרון: בונים יחד עם {he} את המשחק.</div>
+          <div className="a-sub">שלחנו מייל לאישור לכתובת:</div>
+          <div className="w-mail" dir="ltr">{email}</div>
+          <div className="a-sub">פתחו את המייל ולחצו על הקישור שבו. אפשר גם בטלפון – ואז חזרו לכאן ולחצו על הכפתור למטה. כל מה שמילאתם שמור.</div>
+          {err && <div className="a-msg a-err">{err}</div>}
+          {sent && <div className="a-msg">{sent}</div>}
+          <button className="a-btn block gold" disabled={busy} onClick={confirmedHere}>{busy ? '...' : 'אישרתי את המייל – ממשיכים ←'}</button>
+          <div className="w-nav" style={{ marginTop: 10 }}>
+            <button className="a-btn light" disabled={busy} onClick={resend}>📨 לא הגיע? שלחו שוב</button>
+            <button className="a-btn light" disabled={busy} onClick={() => { setWaitEmail(false); setErr(''); setSent(''); }}>✏️ טעות בכתובת</button>
+          </div>
+          <div className="a-help" style={{ textAlign: 'center', marginTop: 10 }}>המייל מגיע בדרך כלל תוך דקה. כדאי לבדוק גם בספאם.</div>
         </> : <form onSubmit={signUp}>
           <div className="w-emoji">🔐</div>
           <h1>חשבון הורה</h1>
-          <div className="a-sub">כדי לשמור את ההתקדמות של {he}{pic === 'done' ? ' ואת התמונה שלו' : ''}, ולשלוח לך התראות.<br /><small>אחרי זה: השלב המשותף – בונים יחד עם {he} את המשחק.</small></div>
+          <div className="a-sub">כדי לשמור את ההתקדמות של {he}{pic === 'done' ? G(' ואת התמונה שלו') : ''}, ולשלוח לך התראות.<br /><small>אחרי זה: הטלפון שלך, ואז בונים יחד עם {he} את המשחק.</small></div>
           <label className="a-label">אימייל</label>
-          <input className="a-input" type="email" dir="ltr" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" />
+          <input className="a-input" type="email" dir="ltr" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="name@example.com" />
           <label className="a-label">סיסמה (לפחות 6 תווים)</label>
-          <input className="a-input" type="password" dir="ltr" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" />
+          <input className="a-input" type="password" dir="ltr" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" placeholder="לפחות 6 תווים" />
           {err && <div className="a-msg a-err">{err}</div>}
           <div className="w-nav"><button type="button" className="a-btn light" onClick={back}>→ חזרה</button><button className="a-btn gold" disabled={busy}>{busy ? '...' : 'יצירת חשבון ✨'}</button></div>
           <div className="a-help" style={{ textAlign: 'center', marginTop: 12 }}>כבר רשום? <a href="/login">כניסה</a></div>
@@ -182,36 +232,36 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
             embed={{ onLater: () => afterPicture('later'), onNext: () => afterPicture('done'), kicker: `התמונה של ${he}` }} />
         </div> : <div className="a-help">טוען…</div>) : <div className="w-picture">
           {err && <div className="a-msg a-err">{err}</div>}
-          <PictureCard key="pending" io={pendingPictureIO} child={{ id: 'pending', name: d.name.trim(), grade: d.grade, intake: { reading: d.reading || readingFor(d.grade), interests: d.interests, challenges: d.challenges } }}
+          <PictureCard key="pending" io={pendingPictureIO} child={{ id: 'pending', name: d.name.trim(), gender: d.gender, grade: d.grade, intake: { reading: d.reading || readingFor(d.grade), interests: d.interests, challenges: d.challenges } }}
             settings={kidSet} setSettings={setKidSet}
             embed={{ onLater: () => afterPicture('later'), onNext: () => afterPicture('done'), kicker: 'שלב 1 · ההורה לבד · מומלץ' }} />
           {busy && <div className="a-help" style={{ textAlign: 'center' }}>שומרים…</div>}
         </div>)}
 
-        {cur === 'phone' && <ParentPhone name={d.name.trim()} onDone={next} onLater={next} />}
+        {cur === 'phone' && <ParentPhone name={d.name.trim()} girl={girl} onDone={next} onLater={next} />}
 
         {cur === 'done' && <>
           <div className="w-emoji">🤝</div>
           <h1>עכשיו – ביחד עם {he}!</h1>
           <div className="a-sub">השלב האחרון: קוראים ל{he}, יושבים יחד מול המסך ובונים את המשחק שלו. בערך 5 דקות.</div>
           <div className="w-together">
-            <div><span>🧒</span><b>{he} בוחר</b> מה מעניין אותו ואיך הוא אוהב לשחק</div>
+            <div><span>{girl ? '👧' : '🧒'}</span><b>{he} {G('בוחר')}</b> {G('מה מעניין אותו ואיך הוא אוהב לשחק')}</div>
             <div><span>🎯</span><b>אתם בוחרים</b> מה לחזק{pic === 'done' ? ' – כבר מסומן לפי השאלון' : ''}</div>
-            <div><span>🎟️</span><b>וביחד סוגרים את העסקה:</b> על מה מוציאים את הכרטיסים – זמן מסך, קלפי כדורגל, סרט – וכמה כל דבר עולה</div>
-            <div><span>📅</span><b>וקובעים יחד מתי משחקים:</b> רגע קבוע ביום וכמה ימים בשבוע – ואתה מקבל תזכורת בטלפון רק אם {he} עוד לא שיחק</div>
+            <div><span>🎟️</span><b>וביחד סוגרים את העסקה:</b> על מה מוציאים את הכרטיסים – זמן מסך, {d.grade >= 5 ? 'יציאה עם חברים' : 'קלפי כדורגל'}, סרט – וכמה כל דבר עולה</div>
+            <div><span>📅</span><b>וקובעים יחד מתי משחקים:</b> רגע קבוע ביום וכמה ימים בשבוע – ואתה מקבל תזכורת בטלפון רק אם {he} {G('עוד לא שיחק')}</div>
           </div>
-          <button className="a-btn block gold w-next" onClick={goPlay}>🤝 {he === 'הוא' ? 'מתחילים יחד' : `${he} כאן – מתחילים יחד`} ←</button>
+          <button className="a-btn block gold w-next" onClick={goPlay}>🤝 {!d.name.trim() ? 'מתחילים יחד' : `${he} כאן – מתחילים יחד`} ←</button>
           {pic !== 'done' && <div className="w-pic">🧩 <span><b>{pic === 'later' ? 'השאלון מחכה לך' : 'מומלץ'}: התמונה של {he}.</b> 5–12 דק׳, ואפשר לעצור באמצע. גם אחר כך – באזור ההורים.</span>
             <button className="a-btn light" onClick={() => { setPic(''); setStep(steps.indexOf('picture')); window.scrollTo(0, 0); }}>לשאלון ←</button></div>}
           {gan ? <div className="w-tips">
             <div>🔊 <span>הקול הוא העיקר: הגבירו את הווליום (ובאייפון – לבדוק שהמתג בצד לא על שקט).</span></div>
             <div>🌙 <span>כל יום נפתחים דפים חדשים בסיפור. כשהם נגמרים – מחכים למחר.</span></div>
           </div> : <div className="w-tips">
-            <div>📖 <span>אחרי הבנייה המשותפת – תנו לו לשחק לבד. אם הוא נתקע, יש רמזים, וגם &quot;טלפון ל{d.helper}&quot;.</span></div>
-            <div>🌙 <span>כל יום נפתחים 2 דפים חדשים. כשהם נגמרים, הוא יחכה למחר. זה בכוונה.</span></div>
+            <div>📖 <span>{G('אחרי הבנייה המשותפת – תנו לו לשחק לבד. אם הוא נתקע, יש רמזים, וגם')} &quot;טלפון ל{d.helper}&quot;.</span></div>
+            <div>🌙 <span>{G('כל יום נפתחים 2 דפים חדשים. כשהם נגמרים, הוא יחכה למחר. זה בכוונה.')}</span></div>
           </div>}
           <button className="a-btn block light" onClick={goAdmin}>📱 {he} לא לידי עכשיו – לאזור ההורים</button>
-          <div className="a-help" style={{ textAlign: 'center', marginTop: 10 }}>הבנייה המשותפת תיפתח בפעם הראשונה ש{he} נכנס למשחק, בכל מכשיר.</div>
+          <div className="a-help" style={{ textAlign: 'center', marginTop: 10 }}>הבנייה המשותפת תיפתח בפעם הראשונה ש{he} {G('נכנס')} למשחק, בכל מכשיר.</div>
         </>}
       </div>
     </div>

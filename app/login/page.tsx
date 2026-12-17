@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { DEMO, sb } from '@/lib/supabase/client';
 import { Logo } from '@/components/Art';
+import { authErrorHe } from '@/lib/authErrors';
 
 export default function Login() {
   const router = useRouter();
@@ -44,8 +45,7 @@ export default function Login() {
         else setMsg({ t: 'נשלח אליך מייל לאישור. אחרי שתאשר – חזור לכאן והתחבר.' });
       }
     } catch (err: unknown) {
-      const m = (err as Error).message || '';
-      setMsg({ err: true, t: m.includes('Invalid login') ? 'האימייל או הסיסמה לא נכונים' : m.includes('least 6') ? 'הסיסמה צריכה להיות לפחות 6 תווים' : m });
+      setMsg({ err: true, t: authErrorHe(err) });
     }
     setBusy(false);
   }
@@ -57,9 +57,9 @@ export default function Login() {
         <h1>שומרי הזמן</h1>
         <div className="a-sub">{mode === 'in' ? 'כניסת הורים' : mode === 'up' ? 'הרשמה – הורה חדש' : mode === 'forgot' ? 'שכחתי סיסמה – נשלח לך קישור למייל' : 'בחר סיסמה חדשה'}</div>
         {mode !== 'reset' && <><label className="a-label">אימייל</label>
-        <input className="a-input" type="email" dir="ltr" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></>}
+        <input className="a-input" type="email" dir="ltr" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="name@example.com" /></>}
         {mode !== 'forgot' && <><label className="a-label">{mode === 'reset' ? 'סיסמה חדשה' : 'סיסמה'}</label>
-        <input className="a-input" type="password" dir="ltr" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} /></>}
+        <input className="a-input" type="password" dir="ltr" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} placeholder={mode === 'in' ? 'הסיסמה שלך' : 'לפחות 6 תווים'} /></>}
         {msg && <div className={'a-msg' + (msg.err ? ' a-err' : '')}>{msg.t}</div>}
         <div style={{ height: 14 }} />
         <button className="a-btn block" disabled={busy}>{busy ? '...' : mode === 'in' ? 'כניסה' : mode === 'up' ? 'הרשמה' : mode === 'forgot' ? 'שלחו לי קישור' : 'שמירת הסיסמה'}</button>

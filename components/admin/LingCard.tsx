@@ -1,4 +1,5 @@
 'use client';
+import { pageG as G } from '@/lib/gender.js';
 import type { Row } from '@/lib/admin';
 
 /* 🔤 ידע לשוני והבנת הנקרא – לפי תוכנית הלימודים של משרד החינוך לכיתה ג.
@@ -27,7 +28,7 @@ export default function LingCard({ s }: { s: Row }) {
   return (
     <div className="a-card"><h2>🔤 ידע לשוני והבנת הנקרא (כיתה ג)</h2>
       <p className="a-help">לפי תוכנית הלימודים של משרד החינוך: הלשון נלמדת מתוך הטקסט שקוראים. בכל פרק יש 2 שאלות של ידע לשוני על משפטים מהסיפור – פעלים, שמות תואר, מילות זמן, כינויי גוף ועוד. האחוז = תשובה נכונה בניסיון הראשון.</p>
-      {(s.soloWords || 0) > 0 && <div className="a-msg" style={{ background: '#eef7ff' }}>📖 קרא לבד {s.soloPages || 0} עמודים · {(s.soloWords || 0).toLocaleString()} מילים (בלי הקראה; קריאה בתורות נספרת כחצי)</div>}
+      {(s.soloWords || 0) > 0 && <div className="a-msg" style={{ background: '#eef7ff' }}>{G("📖 קרא לבד")} {s.soloPages || 0} עמודים · {(s.soloWords || 0).toLocaleString()} מילים (בלי הקראה; קריאה בתורות נספרת כחצי)</div>}
       {weak.length > 0 && <div className="a-msg" style={{ background: '#fff3c4' }}>💡 כדאי לחזק: {weak.join(', ')}</div>}
       <h3 style={{ fontSize: 15, margin: '12px 0 4px' }}>ידע לשוני</h3>
       {TOPICS.filter(([k], i) => i < 4 || ling[k]).map(([k, t]) => <Bar key={k} label={t} r={ling[k]} />)}
@@ -46,14 +47,14 @@ export function TimesCard({ s }: { s: Row }) {
   let known = 0; for (let a = 1; a <= 10; a++) for (let b = 1; b <= 10; b++) if ((facts[fk(a, b)]?.streak || 0) >= 2) known++;
   return (
     <div className="a-card"><h2>✖️ לוח הכפל</h2>
-      <p className="a-help">מתאמן עכשיו על לוח ה־{cur}. יודע {known} מתוך 100 תרגילים. לוח חדש נפתח כש־8 מתוך 10 התרגילים של הלוח יושבים (סדר: 1, 10, 2, 5, 3, 4, 9, 6, 7, 8). {T.rounds || 0} סבבים עד עכשיו.</p>
+      <p className="a-help">{G("מתאמן עכשיו על לוח ה־")}{cur}. {G('יודע')} {known} מתוך 100 תרגילים. לוח חדש נפתח כש־8 מתוך 10 התרגילים של הלוח יושבים (סדר: 1, 10, 2, 5, 3, 4, 9, 6, 7, 8). {T.rounds || 0} סבבים עד עכשיו.</p>
       <div dir="ltr" style={{ display: 'grid', gridTemplateColumns: 'repeat(10,1fr)', gap: 3, maxWidth: 360 }}>
         {[...Array(100)].map((_, i) => { const a = Math.floor(i / 10) + 1, b = (i % 10) + 1, f = facts[fk(a, b)], k = (f?.streak || 0) >= 2;
           const fast = k && f?.ms && f.ms <= 4000;
           return <span key={i} title={f ? `${a}×${b}: ${f.ok}/${f.n} נכון${f.ms ? ` · ${(f.ms / 1000).toFixed(1)} שנ׳` : ''}` : `${a}×${b}`} style={{ fontSize: 11, fontWeight: 700, textAlign: 'center', padding: '5px 0', borderRadius: 6,
             background: fast ? '#5fd38d' : k ? '#bff0cf' : f?.n ? '#fff1c2' : '#f2f0f7', color: fast ? '#06381c' : k ? '#11663a' : f?.n ? '#7a5a00' : '#bbb', outline: a === cur || b === cur ? '2px solid #7a4cff' : 'none', outlineOffset: -2 }}>{a * b}</span>; })}
       </div>
-      <div className="a-help" style={{ marginTop: 6 }}>🟢 יודע ומהר (עד 4 שניות) · 🟩 יודע · 🟨 מתאמן · ⬜ עוד לא</div>
+      <div className="a-help" style={{ marginTop: 6 }}>{G("🟢 יודע ומהר (עד 4 שניות) · 🟩 יודע · 🟨 מתאמן · ⬜ עוד לא")}</div>
     </div>
   );
 }

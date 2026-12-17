@@ -1,4 +1,5 @@
 'use client';
+import { pageG as G } from '@/lib/gender.js';
 import { useCallback, useEffect, useState } from 'react';
 import { api, type Row } from '@/lib/admin';
 import { KLETTERS, STICKERS } from '@/lib/game/kinder-data.js';
@@ -18,10 +19,10 @@ function ReadingInfo({ k }: { k: Row }) {
   return (
     <div style={{ marginTop: 10 }}>
       <div className="a-stats">
-        <div className="a-stat"><b>📖 {readW.length}</b><span>מילים שקרא לבד{readW.length ? <><br /><span dir="rtl">{readW.join(' · ')}</span></> : ''}</span></div>
-        <div className="a-stat"><b>✍️ {alone.length}</b><span>אותיות שהוא כבר כותב לבד, לפי סדר הקווים{alone.length ? <><br />{alone.join(' ')}</> : ''}</span></div>
+        <div className="a-stat"><b>📖 {readW.length}</b><span>{G("מילים שקרא לבד")}{readW.length ? <><br /><span dir="rtl">{readW.join(' · ')}</span></> : ''}</span></div>
+        <div className="a-stat"><b>✍️ {alone.length}</b><span>{G("אותיות שהוא כבר כותב לבד, לפי סדר הקווים")}{alone.length ? <><br />{alone.join(' ')}</> : ''}</span></div>
       </div>
-      <div className="a-help" style={{ marginTop: 8 }}><b>🔀 מה מתבלבל לו:</b> {conf.length ? conf.map(([p, n]) => `${p[0]} ↔ ${p[1]} (${n})`).join(' · ') : 'עוד אין בלבולים חוזרים 👍'}</div>
+      <div className="a-help" style={{ marginTop: 8 }}><b>{G("🔀 מה מתבלבל לו:")}</b> {conf.length ? conf.map(([p, n]) => `${p[0]} ↔ ${p[1]} (${n})`).join(' · ') : 'עוד אין בלבולים חוזרים 👍'}</div>
       <div className="a-help">בלבול בין אותיות דומות (ב/כ, ד/ר, ה/ח/ת) הוא רגיל בהתחלה. המשחק מלמד אותן בהפרש, וקודם את הצליל: "מֵם עוֹשָׂה מָה".</div>
     </div>
   );
@@ -58,13 +59,13 @@ export default function KinderView({ child }: { child: Row }) {
       </div>
 
       <div className="a-card"><h2>🔤 אותיות</h2>
-        <p className="a-help">הוא לומד אות-אות: מתחילים מהאות הראשונה של השם שלו, ואות חדשה נפתחת רק כשהקודמות כבר יושבות טוב. {knownN} אותיות כבר יושבות, {letters.length} נפתחו.</p>
+        <p className="a-help">{G("הוא לומד אות-אות: מתחילים מהאות הראשונה של השם שלו, ואות חדשה נפתחת רק כשהקודמות כבר יושבות טוב.")} {knownN} אותיות כבר יושבות, {letters.length} נפתחו.</p>
         <div className="a-row" style={{ flexWrap: 'wrap', gap: 6 }}>{(KLETTERS as Row[]).map(L => {
           const open = letters.includes(L.l), ok = known(stat[L.l]), st = stat[L.l];
           return <span key={L.l} title={st ? `${st.ok} נכון · ${st.bad} טעויות` : ''} style={{ width: 44, height: 44, borderRadius: 12, display: 'grid', placeItems: 'center', fontSize: 24, fontWeight: 900,
             background: ok ? '#d7ffe2' : open ? '#fff3c4' : '#f2f0f7', border: `2px solid ${ok ? '#2fcf6f' : open ? '#ffc928' : '#e4e0ef'}`, color: open ? '#2b1d55' : '#bbb' }}>{L.l}</span>;
         })}</div>
-        <div className="a-help" style={{ marginTop: 6 }}>🟩 יודע · 🟨 לומד עכשיו · ⬜ עוד לא נפתחה</div>
+        <div className="a-help" style={{ marginTop: 6 }}>{G("🟩 יודע · 🟨 לומד עכשיו · ⬜ עוד לא נפתחה")}</div>
         <ReadingInfo k={k} />
       </div>
 
@@ -72,16 +73,16 @@ export default function KinderView({ child }: { child: Row }) {
         <div className="a-stats"><div className="a-stat"><b>רמה {k.math || 1}/6</b><span>{MATH_TEXT[k.math || 1]}<br />עולה אחרי שני משחקונים מוצלחים, יורדת כשקשה</span></div></div>
       </div>
 
-      <div className="a-card"><h2>🕹️ מה הוא שיחק לאחרונה</h2>
+      <div className="a-card"><h2>{G("🕹️ מה הוא שיחק לאחרונה")}</h2>
         {acts.length ? <div className="a-ledger">{acts.map((e, i) => <div key={i}><span>{ACT_TEXT[e.data?.kind] || e.data?.kind} · {e.data?.first}/{e.data?.of} בניסיון ראשון</span>
           <span className="a-help">{new Date(e.created_at).toLocaleString('he-IL', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span></div>)}</div>
-          : <p className="a-help">עוד לא שיחק.</p>}
+          : <p className="a-help">{G("עוד לא שיחק.")}</p>}
       </div>
 
       <div className="a-card"><h2>⚙️ הגדרות</h2>
         <label className="a-label">כמה זמן ביום?</label>
         <div className="a-row" style={{ flexWrap: 'wrap', gap: 6 }}>{[10, 15, 20, 30, 45].map(m => <button key={m} className={'a-chip' + ((settings.kinderMinutes || 20) === m ? ' on' : '')} onClick={() => save({ ...settings, kinderMinutes: m })}>{m} דק׳</button>)}</div>
-        <label className="a-label"><input type="checkbox" checked={settings.kVoice !== false} onChange={e => save({ ...settings, kVoice: e.target.checked })} /> הינשוף מדבר (מומלץ מאוד – הוא עוד לא קורא)</label>
+        <label className="a-label"><input type="checkbox" checked={settings.kVoice !== false} onChange={e => save({ ...settings, kVoice: e.target.checked })} /> {G("הינשוף מדבר (מומלץ מאוד – הוא עוד לא קורא)")}</label>
         <div className="a-help">הקול: אם חובר קול מספר סיפורים – הוא ישמש גם כאן. אחרת – הקול העברי של המכשיר (בטלפונים ובטאבלטים יש כזה; ודאו שהווליום פתוח).</div>
         {msg && <div className="a-msg">{msg}</div>}
       </div>
@@ -94,14 +95,14 @@ export function KinderLearn({ s }: { s: Row }) {
   const k: Row = s.kd || {}, letters: string[] = k.letters || [], stat: Row = k.stat || {};
   const knownN = letters.filter(l => known(stat[l])).length;
   return (
-    <div className="a-card"><h2>🐣 מה הוא לומד (גן חובה)</h2>
-      <p className="a-help">הסיפורים מוקראים לו, ובמקום שאלות קריאה הוא משחק באותיות ובחשבון. כל פרק מלמד אות חדשה (מתחילים מהאות הראשונה של השם שלו), קודם הצליל ואחר כך השם, ומשם להברות (מָ, לָ) ולמילים ראשונות. יש גם משחקי הקשבה בלי אותיות: חרוזים, מחיאות כף להברות ו"רובוט שמדבר לאט". {letters.length} אותיות נפתחו, {knownN} כבר יושבות טוב.</p>
+    <div className="a-card"><h2>{G("🐣 מה הוא לומד (גן חובה)")}</h2>
+      <p className="a-help">{G("הסיפורים מוקראים לו, ובמקום שאלות קריאה הוא משחק באותיות ובחשבון. כל פרק מלמד אות חדשה (מתחילים מהאות הראשונה של השם שלו), קודם הצליל ואחר כך השם, ומשם להברות (מָ, לָ) ולמילים ראשונות. יש גם משחקי הקשבה בלי אותיות: חרוזים, מחיאות כף להברות ו\"רובוט שמדבר לאט\".")} {letters.length} אותיות נפתחו, {knownN} כבר יושבות טוב.</p>
       <div className="a-row" style={{ flexWrap: 'wrap', gap: 6 }}>{(KLETTERS as Row[]).map(L => {
         const open = letters.includes(L.l), ok = known(stat[L.l]), st = stat[L.l];
         return <span key={L.l} title={st ? `${st.ok} נכון · ${st.bad} טעויות` : ''} style={{ width: 40, height: 40, borderRadius: 12, display: 'grid', placeItems: 'center', fontSize: 22, fontWeight: 900,
           background: ok ? '#d7ffe2' : open ? '#fff3c4' : '#f2f0f7', border: `2px solid ${ok ? '#2fcf6f' : open ? '#ffc928' : '#e4e0ef'}`, color: open ? '#2b1d55' : '#bbb' }}>{L.l}</span>;
       })}</div>
-      <div className="a-help" style={{ marginTop: 6 }}>🟩 יודע · 🟨 לומד עכשיו · ⬜ עוד לא</div>
+      <div className="a-help" style={{ marginTop: 6 }}>{G("🟩 יודע · 🟨 לומד עכשיו · ⬜ עוד לא")}</div>
       <ReadingInfo k={k} />
       <div className="a-stats" style={{ marginTop: 10 }}><div className="a-stat"><b>🔢 עד {Math.max(1, ...(k.nums || [1]))}</b><span>{MATH_TEXT[k.math || 1]}</span></div></div>
     </div>

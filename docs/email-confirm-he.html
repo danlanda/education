@@ -1,0 +1,34 @@
+<!-- 📧 מייל אישור הרשמה בעברית – להדביק ב-Supabase: Authentication → Emails → Templates → "Confirm signup" (לשונית Source).
+     נושא המייל (Subject): ✨ עוד צעד אחד – מאשרים את המייל ומתחילים לשחק
+     {{ .ConfirmationURL }} = הקישור שסופבייס ממלא לבד. לא לשנות. -->
+<!doctype html>
+<html lang="he" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>אישור המייל – שומרי הזמן</title></head>
+<body style="margin:0;padding:0;background:#f4efff;direction:rtl;text-align:right;font-family:Arial,'Segoe UI',Helvetica,sans-serif;color:#2b2140">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4efff;padding:24px 12px">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 6px 24px rgba(60,30,120,.12)">
+        <tr><td style="background:#2a1d5c;padding:26px 24px;text-align:center">
+          <div style="font-size:40px;line-height:1">⏳</div>
+          <div style="color:#ffe7a6;font-size:26px;font-weight:bold;margin-top:6px">שׁוֹמְרֵי הַזְּמַן</div>
+          <div style="color:#d9cfff;font-size:14px;margin-top:4px">משחק הרפתקאות שלומד להכיר את הילד שלך</div>
+        </td></tr>
+        <tr><td dir="rtl" style="padding:28px 26px 8px;text-align:right">
+          <h1 style="margin:0 0 12px;font-size:22px;color:#2b2140">עוד צעד אחד ומתחילים 🎉</h1>
+          <p style="margin:0 0 14px;font-size:16px;line-height:1.7">תודה שנרשמתם! כדי לשמור את ההתקדמות ולקבל עדכונים מהמשחק, צריך רק לאשר שהמייל הזה שלכם.</p>
+          <p style="margin:0 0 22px;font-size:16px;line-height:1.7">לחצו על הכפתור – וחוזרים ישר לשלב הבא בהרשמה (כל מה שמילאתם כבר שמור).</p>
+          <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto 22px"><tr><td style="border-radius:14px;background:#f0b93a">
+            <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 34px;font-size:18px;font-weight:bold;color:#2a1a00;text-decoration:none;border-radius:14px">✨ אישור המייל וממשיכים</a>
+          </td></tr></table>
+          <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#5b4f73">💡 פתחתם את המייל בטלפון, אבל נרשמתם במחשב? זה בסדר. אחרי האישור אפשר לחזור למחשב וללחוץ שם על "אישרתי את המייל – ממשיכים".</p>
+          <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#5b4f73">הכפתור לא עובד? העתיקו את הקישור הזה לדפדפן:</p>
+          <p dir="ltr" style="margin:0 0 18px;font-size:12px;line-height:1.5;word-break:break-all;text-align:left"><a href="{{ .ConfirmationURL }}" style="color:#5b3fb0">{{ .ConfirmationURL }}</a></p>
+        </td></tr>
+        <tr><td style="padding:14px 26px 22px;border-top:1px solid #eee7fb;text-align:right">
+          <p style="margin:0;font-size:12px;line-height:1.6;color:#8a7fa3">לא נרשמתם לשומרי הזמן? אפשר פשוט להתעלם מהמייל הזה – בלי אישור לא נפתח שום חשבון.</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

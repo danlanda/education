@@ -55,6 +55,9 @@ function allowedLines() {
     for (const l of Object.values(content.LEVELS).flat()) collect(set, l.steps);
     for (const f of seasons.SEASON_FILES) for (const ep of (await f.load())[f.exp] || []) collect(set, ep.steps);
     for (const b of bonus.BONUS_STORIES) collect(set, b.steps);
+    // 👧 לבנות המשחק אומר את אותן שורות בלשון נקבה – גם הן מותרות
+    const gen = (await import('@/lib/gender.js')) as unknown as { femKid: (s: string) => string };
+    for (const l of [...set]) set.add(gen.femKid(l));
     return set;
   })();
   return allowed;

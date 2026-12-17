@@ -1,4 +1,5 @@
 'use client';
+import { pageG as G } from '@/lib/gender.js';
 import { useState } from 'react';
 import type { Row } from '@/lib/admin';
 import { VIDEOS, TOPICS as TOPICS0, WORLDS as WORLDS0, videoKey, ytThumb, videoStatus } from '@/lib/game/videos.js';
@@ -22,7 +23,7 @@ export default function VideosCard({ settings, save }: { settings: Row; save: (s
   const approveMany = (vs: Row[]) => { const ks = vs.map(videoKey); save({ ...settings, videosOk: [...ok.filter(x => !ks.includes(x)), ...ks], videosNo: no.filter(x => !ks.includes(x)) }); };
   return (
     <div className="a-card"><h2>🎬 סרטונים בתוך הסיפור</h2>
-      <p className="a-help">בכל פרק מופיע סרטון קצר על הנושא של הפרק, בתוך חלון במשחק. כל הסרטונים נבחרו מערוצים חינוכיים מוכרים, אבל <b>הילד רואה רק סרטון שאישרת</b> – תסתכל ותאשר. רוב הסרטונים באנגלית – וזה מעולה: חשיפה טבעית לאנגלית דרך נושא שהוא כבר מכיר מהסיפור. הנגן נעול: בלי סרטונים מומלצים, בלי כפתורים של יוטיוב, ואי אפשר לצאת ממנו ליוטיוב.</p>
+      <p className="a-help">בכל פרק מופיע סרטון קצר על הנושא של הפרק, בתוך חלון במשחק. כל הסרטונים נבחרו מערוצים חינוכיים מוכרים, אבל <b>{G("הילד רואה רק סרטון שאישרת")}</b> {G("– תסתכל ותאשר. רוב הסרטונים באנגלית – וזה מעולה: חשיפה טבעית לאנגלית דרך נושא שהוא כבר מכיר מהסיפור. הנגן נעול: בלי סרטונים מומלצים, בלי כפתורים של יוטיוב, ואי אפשר לצאת ממנו ליוטיוב.")}</p>
       <label className="a-label"><input type="checkbox" checked={settings.videos !== false} onChange={e => save({ ...settings, videos: e.target.checked })} /> להראות סרטונים (רק מאושרים)</label>
       {pending > 0 && <div className="a-msg" style={{ background: '#fff3c4', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>⏳ {pending} סרטונים מחכים לאישור שלך
         <button className="a-chip" onClick={() => { if (confirm(`לאשר את כל ${pending} הסרטונים שמחכים? (אפשר לבטל כל אחד בנפרד אחר כך)`)) approveMany(list.filter(v => videoStatus(v, settings) === 'wait')); }}>✔ לאשר את כולם</button></div>}

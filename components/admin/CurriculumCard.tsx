@@ -1,4 +1,5 @@
 'use client';
+import { pageG as G } from '@/lib/gender.js';
 import { useState } from 'react';
 import { api, type Row } from '@/lib/admin';
 import { GRADES, SUBJ, KNOW, goalsOf, goalStatus, gradeSummary, yearPos, yearLabel } from '@/lib/game/curriculum.js';
@@ -6,7 +7,7 @@ import { SEASON_META } from '@/lib/game/seasons/manifest.js';
 
 /* 📚 תוכנית הלימודים לפי משרד החינוך: מה הילד צריך לדעת בסוף הכיתה, איפה מתרגלים את זה במשחק, ומה המצב שלו בכל יעד */
 const ST: Record<string, [string, string, string]> = {
-  good: ['✔ שולט', '#d7ffe2', '#11663a'], practice: ['מתאמן', '#fff3c4', '#7a5a00'], new: ['עוד לא', '#f2f0f7', '#777'], out: ['מחוץ למשחק', '#e7f1ff', '#2456a6'], later: ['בהמשך השנה', '#f6f4fb', '#9a93b3'],
+  good: [G('✔ שולט'), '#d7ffe2', '#11663a'], practice: [G('מתאמן'), '#fff3c4', '#7a5a00'], new: ['עוד לא', '#f2f0f7', '#777'], out: ['מחוץ למשחק', '#e7f1ff', '#2456a6'], later: ['בהמשך השנה', '#f6f4fb', '#9a93b3'],
 };
 const Pill = ({ st }: { st: string }) => { const [t, bg, c] = ST[st] || ST.new; return <span className="cu-pill" style={{ background: bg, color: c }}>{t}</span>; };
 

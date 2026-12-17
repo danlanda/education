@@ -4,6 +4,7 @@ import type { Row } from '@/lib/admin';
 import { Logo, KeeperHead } from '@/components/Art';
 import { startPlaying } from '@/lib/install';
 import PicturePrompt from '@/components/admin/PicturePrompt';
+import { lookFor } from '@/lib/game/avatar.js';
 
 /* 🎮 מסך ההורים "מי משחק עכשיו?" – בכל כניסה חדשה לאתר/לאפליקציה, לפני המשחק */
 const isGan = (k: Row) => k.grade === 0 || k.settings?.mode === 'kinder';
@@ -23,7 +24,7 @@ export default function WhoPlays({ kids }: { kids: Row[] }) {
         <div className="a-sub">כל אחד ממשיך בדיוק מאיפה שהפסיק.</div>
         <div className="wp-kids">{kids.map(k => (
           <button key={k.id} type="button" className={'wp-kid' + (k.id === last ? ' last' : '')} onClick={() => play(k.id)}>
-            <span className="wp-av">{isGan(k) ? <span className="wp-owl">🦉</span> : <KeeperHead />}</span>
+            <span className="wp-av">{isGan(k) ? <span className="wp-owl">🦉</span> : <KeeperHead look={lookFor(k.settings?.gender)} />}</span>
             <b>{k.name}</b><small>{gradeName(k)}</small>
             <span className="wp-go">▶ לשחק</span>
           </button>))}

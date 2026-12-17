@@ -1,4 +1,5 @@
 'use client';
+import { pageG as G } from '@/lib/gender.js';
 import { useState } from 'react';
 import { api, vowelize, fmtTime, type Row } from '@/lib/admin';
 import { PAPER, PAPER_REWARD, paperWrites, parseFixWords, photoFromFile } from '@/lib/game/paper.js';
@@ -13,7 +14,7 @@ export default function PaperCard({ s, child, settings, setSettings, papers, rel
   const [shot, setShot] = useState<{ img: string; thumb: string } | null>(null);
   const [words, setWords] = useState(''), [note, setNote] = useState('');
   const [busy, setBusy] = useState(false), [err, setErr] = useState(''), [big, setBig] = useState<Row | null>(null);
-  const name = child.name || 'הילד';
+  const name = child.name || G('הילד');
   const p = s.paper, task: Row | undefined = p && (PAPER as Row[]).find(x => x.id === p.id);
   const ok = settings.paperOk;
   const sent = !!(p && ok && ok.id === p.id && (ok.at || '') >= (p.atIso || ''));
@@ -51,7 +52,7 @@ export default function PaperCard({ s, child, settings, setSettings, papers, rel
           <div className="a-grow"><b>{plain(task.title)}</b>
             <div>{plain(String(task.text).replace(/\{helper\}/g, helperPlain))}</div>
             {task.parent && <div className="a-help" style={{ marginTop: 4 }}>💡 {task.parent}</div>}
-            <div style={{ marginTop: 6 }}>{p.status === 'asked' ? <b style={{ color: '#b25d00' }}>⏳ {name} סיים ומחכה שתצלמו ותעלו</b> : <span className="a-help">עוד לא סיים (אפשר להעלות כבר עכשיו אם הדף מוכן)</span>}</div>
+            <div style={{ marginTop: 6 }}>{p.status === 'asked' ? <b style={{ color: '#b25d00' }}>{G`⏳ ${name} סיים ומחכה שתצלמו ותעלו`}</b> : <span className="a-help">{G("עוד לא סיים (אפשר להעלות כבר עכשיו אם הדף מוכן)")}</span>}</div>
           </div></div>
         <div className="a-row" style={{ marginTop: 12 }}>
           <label className="a-btn gold" style={{ display: 'inline-block' }}>📸 {shot ? 'צלמו שוב' : 'צלמו את הדף'}
@@ -65,13 +66,13 @@ export default function PaperCard({ s, child, settings, setSettings, papers, rel
             <textarea className="a-textarea" rows={3} value={words} onChange={e => setWords(e.target.value)} placeholder={'למשל:\nשלום\nהגיבור'} />
             <p className="a-help">{name} יראה כל מילה, היא תתכסה, והוא יכתוב אותה בעצמו. רק אחרי שיתקן את כולן יקבל את הפרס. אם הכול נכון – השאירו ריק.</p>
           </>}
-          <label className="a-label">פתק אישי שיופיע לו עם הפרס (לא חובה)</label>
+          <label className="a-label">{G("פתק אישי שיופיע לו עם הפרס (לא חובה)")}</label>
           <input className="a-input" value={note} onChange={e => setNote(e.target.value)} placeholder="למשל: איזה ציור מדהים!" />
           <div className="a-row" style={{ marginTop: 10 }}><button className="a-btn gold" disabled={busy} onClick={send}>
             {busy ? 'מעלה…' : `✔ העלה ותן פרס (🎟️ ${PAPER_REWARD.tickets} + ${PAPER_REWARD.coins} מטבעות)`}</button></div>
         </>}
         {err && <p className="a-help" style={{ color: '#c0392b' }}>{err}</p>}
-      </> : <p className="a-help">{sent && p?.status !== 'done' ? `✔ הועלה – ${name} יקבל את הפרס${(ok.fix || []).length ? ' אחרי שיתקן את המילים' : ''} בכניסה הבאה למשחק.`
+      </> : <p className="a-help">{sent && p?.status !== 'done' ? G`✔ הועלה – ${name} יקבל את הפרס${(ok.fix || []).length ? ' אחרי שיתקן את המילים' : ''} בכניסה הבאה למשחק.`
         : p?.status === 'fix' ? `✍️ ${name} באמצע תיקון המילים – אחרי זה יקבל את הפרס.` : 'אין משימה פתוחה כרגע – המשימה הבאה תגיע מחר.'}</p>}
 
       {papers.length > 0 && <>
@@ -79,7 +80,7 @@ export default function PaperCard({ s, child, settings, setSettings, papers, rel
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(140px,1fr))', gap: 10 }}>{papers.map((e, i) => <figure key={i} style={{ margin: 0, cursor: 'pointer' }} onClick={() => setBig(e)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={e.data?.thumb || e.data?.img} alt="" style={{ width: '100%', aspectRatio: '4/3', objectFit: 'cover', borderRadius: 10, border: '2px solid #eee', background: '#fff' }} />
-          <figcaption className="a-help">{e.data?.title} · {fmtTime(e.created_at)}{(e.data?.fix || []).length ? <><br />✍️ תיקן: {(e.data.fix as string[]).join(', ')}</> : null}</figcaption></figure>)}</div>
+          <figcaption className="a-help">{e.data?.title} · {fmtTime(e.created_at)}{(e.data?.fix || []).length ? <><br />{G("✍️ תיקן:")} {(e.data.fix as string[]).join(', ')}</> : null}</figcaption></figure>)}</div>
       </>}
       {big && <div onClick={() => setBig(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.8)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, cursor: 'zoom-out' }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}

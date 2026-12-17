@@ -2537,3 +2537,15 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
   .pl-g,.pl-m{min-width:52px;height:52px;font-size:22px}.pl-h{width:130px}.pl-sum>div{font-size:17px}
 }
 @media (max-height:720px) and (min-width:700px){.pl-a .pf-tile{min-height:112px;padding:8px}.pl-a .pf-tile .pe{font-size:32px}.pf-card.plan h1{font-size:30px}}
+/* 📖 "בונים יחד" לילד שקשה לו לקרוא: אותיות גדולות + כפתור הקראה */
+.pf.rh .pf-card h1{font-size:clamp(30px,4.4vw,42px)}
+.pf.rh .pf-sub,.pf.rh .story{font-size:clamp(20px,2.6vw,25px);line-height:1.6}
+.pf.rh .pf-tile b{font-size:21px}
+.pf-card{position:relative}
+.pf-say{position:absolute;top:10px;inset-inline-end:10px;width:46px;height:46px;border-radius:50%;border:0;background:#fff3c4;box-shadow:0 3px 0 #e2b93b;font-size:22px;cursor:pointer;z-index:2}
+/* 🚪 יציאה ברורה ממסך הבית: כפתור עם תווית + חלון בחירה */
+.iconbtn.exitbtn{width:auto;padding:0 12px 0 10px;gap:6px;font-family:inherit;font-weight:800;font-size:15px;color:#fff}
+.iconbtn.exitbtn .lbl{white-space:nowrap}
+@media (max-width:560px){.iconbtn.exitbtn{width:40px;padding:0}.iconbtn.exitbtn .lbl{display:none}}
+.exit-opts{display:flex;flex-direction:column;gap:10px;align-items:stretch;max-width:320px;margin:14px auto 0}
+.exit-opts .btn{width:100%;justify-content:center}

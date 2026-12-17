@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { pushStatus, enablePush, pushOwner, testPush, type PushStatus } from '@/lib/push-client';
+import { gAdult } from '@/lib/gender.js';
 import { isStandalone, platform, canPrompt, promptInstall, setDeviceRole } from '@/lib/install';
 
 /* 📱 הטלפון של ההורה: מתקינים את אזור ההורים במסך הבית ומאשרים התראות.
@@ -12,8 +13,9 @@ export async function familyPhones(): Promise<number> {
   try { const r = await fetch('/api/push/subscribe', { cache: 'no-store' }); if (!r.ok) return -1; return (await r.json()).count ?? -1; } catch { return -1; }
 }
 
-export default function ParentPhone({ name, onDone, onLater, banner }: { name?: string; onDone?: () => void; onLater?: () => void; banner?: boolean }) {
+export default function ParentPhone({ name, girl, onDone, onLater, banner }: { name?: string; girl?: boolean; onDone?: () => void; onLater?: () => void; banner?: boolean }) {
   const he = name || 'הילד';
+  const G = gAdult(girl ? 'f' : 'm', he);   // 👧 בת – בלשון נקבה
   const [os, setOs] = useState<'ios' | 'android' | 'other'>('other');
   const [installed, setInstalled] = useState(false);
   const [bip, setBip] = useState(false);
@@ -54,9 +56,9 @@ export default function ParentPhone({ name, onDone, onLater, banner }: { name?: 
 
   const why = (
     <div className="w-together pp-why">
-      <div><span>📞</span><b>{he} מבקש עזרה</b> באמצע משימה – עונים מהטלפון</div>
-      <div><span>🎁</span><b>פרסים ואישורים:</b> קנה פרס, סיים ניסוי או דף – מאשרים בלחיצה</div>
-      <div><span>⏰</span><b>תזכורת בזמן שתקבעו יחד</b> – רק אם {he} עוד לא שיחק</div>
+      <div><span>📞</span><b>{G(`${he} מבקש עזרה`)}</b> באמצע משימה – עונים מהטלפון</div>
+      <div><span>🎁</span><b>פרסים ואישורים:</b> {G('קנה פרס, סיים ניסוי או דף')} – מאשרים בלחיצה</div>
+      <div><span>⏰</span><b>תזכורת בזמן שתקבעו יחד</b> – {G(`רק אם ${he} עוד לא שיחק`)}</div>
     </div>
   );
 

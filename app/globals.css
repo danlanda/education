@@ -123,7 +123,7 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 .lp-feat{background:rgba(255,255,255,.06);border:1px solid rgba(240,195,90,.25);border-radius:18px;padding:18px}
 .lp-how{margin-top:40px;text-align:center}
 .lp-how h2{font-family:var(--display);font-size:30px;color:#ffe7a6;margin:0 0 16px}
-.lp-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:right;margin-bottom:22px}
+.lp-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:right;margin-bottom:22px}
 .lp-steps>div{background:rgba(255,255,255,.06);border:1px solid rgba(240,195,90,.25);border-radius:18px;padding:18px;position:relative}
 .lp-steps i{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#f6d27a,#d89f2c);color:#2a1a00;font-style:normal;font-weight:900;font-size:18px;margin-bottom:6px}
 .lp-steps b{display:block;font-size:19px;margin:4px 0 6px;color:#ffe7a6}.lp-steps span{color:#d9cfff;font-size:15px;line-height:1.55}
@@ -204,7 +204,8 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 .wp-kid:hover,.wp-kid:focus-visible{transform:translateY(-2px);border-color:#d89f2c;box-shadow:0 8px 20px rgba(120,80,10,.15)}
 .wp-kid.last{border-color:#f0c35a;background:#fffaf0}
 .wp-av{width:84px;height:84px;display:grid;place-items:center;border-radius:50%;background:#efe8ff;overflow:hidden}
-.wp-av svg{width:84px;height:84px}
+.wp-av .a-avatar{width:84px;height:84px;border:0;background:linear-gradient(#ffd56b,#f39c43)}
+.wp-av svg{width:84px;height:84px;display:block}
 .wp-owl{font-size:56px;line-height:1}
 .wp-kid b{font-size:24px;font-family:var(--display)}
 .wp-kid small{color:var(--a-muted);font-size:14px}
@@ -235,7 +236,7 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 @media (max-width:420px){.w-phases span{font-size:12px;padding:3px 8px}}
 
 .lp-lead{font-size:20px;font-weight:700;color:#f0c35a;margin-bottom:6px}
-@media (max-width:1100px) and (min-width:761px){.lp-feats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:1100px) and (min-width:761px){.lp-feats,.lp-steps{grid-template-columns:repeat(2,1fr)}}
 
 /* 📱 הטלפון של ההורה (סוף ההרשמה + באנר באזור ההורים) */
 .pp-why{margin:12px 0}
@@ -255,3 +256,10 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 .pl-adm-wk span{display:flex;flex-direction:column;align-items:center;padding:6px 0;border-radius:10px;background:#f2edf7;border:2px solid transparent;font-size:13px}
 .pl-adm-wk i{font-style:normal;font-weight:800;min-height:20px}
 .pl-adm-wk .ok{background:#dff7e8;border-color:#3dbb6b}.pl-adm-wk .busy{background:#fff3e6}.pl-adm-wk .today{border-color:#7b5cd6}
+/* הרשמה: בן/בת, כיתות בגריד מאוזן, כתובת המייל בשורה משלה */
+.w-gender{display:grid;grid-template-columns:1fr 1fr}
+.w-gender .w-grade{width:auto;font-size:20px}
+.w-gradegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.w-gradegrid .w-grade{width:auto;margin:0}
+.w-gradegrid .w-grade.wide{grid-column:1/-1}
+.w-mail{font-weight:800;font-size:18px;text-align:center;margin:6px 0 10px;word-break:break-all;color:#3a2a8a}

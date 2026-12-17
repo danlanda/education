@@ -1,4 +1,5 @@
 'use client';
+import { gAdult, genderOf } from '@/lib/gender.js';
 import { useEffect, useState } from 'react';
 import { pushStatus, enablePush, enableKidPush, pushOwner, testPush, testKidPush, type PushStatus } from '@/lib/push-client';
 import { isStandalone, platform, canPrompt, promptInstall, deviceRole, setDeviceRole } from '@/lib/install';
@@ -79,8 +80,8 @@ export function DeviceCard({ kids }: { kids: Row[] }) {
         {kids.map(k => <button key={k.id} className={'a-chip' + (who === k.id ? ' on' : '')} onClick={() => choose(k.id)}>של {k.name}</button>)}
       </div>
       <div className="a-help" style={{ marginBottom: 12 }}>
-        {kid ? `האייקון ייפתח ישר למשחק של ${name}. ${name} יקבל תזכורת יומית אחר הצהריים (אם עוד לא שיחק), והודעה כשאתה עונה לו, שולח חידה או נותן כרטיסים.`
-          : 'האייקון ייפתח לאזור ההורים. תקבל הודעה כשהילד מבקש עזרה, קונה פרס, כותב מכתב ועוד.'}
+        {kid ? gAdult(genderOf(kid), name)`האייקון ייפתח ישר למשחק של ${name}. ${name} יקבל תזכורת יומית אחר הצהריים (אם עוד לא שיחק), והודעה כשאתה עונה לו, שולח חידה או נותן כרטיסים.`
+          : 'האייקון ייפתח לאזור ההורים. תקבלו הודעה כשהילדים מבקשים עזרה, קונים פרס, כותבים מכתב ועוד.'}
       </div>
 
       <div className="a-label">1. קיצור דרך במסך הבית</div>

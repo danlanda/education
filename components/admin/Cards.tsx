@@ -1,4 +1,5 @@
 'use client';
+import { gAdult, pageG } from '@/lib/gender.js';
 import { useEffect, useState } from 'react';
 import { api, vowelize, fmtTime, type Row } from '@/lib/admin';
 import { pushStatus, enablePush, testPush, type PushStatus } from '@/lib/push-client';
@@ -24,7 +25,7 @@ export function ReplyBox({ quick = [], placeholder, button, onSend }: {
       {preview && <div className="a-nikud">{preview}</div>}
       <div className="a-row" style={{ marginTop: 8 }}>
         <button className="a-btn" disabled={busy || !text.trim()} onClick={() => send()}>{busy ? 'שולח...' : button}</button>
-        <button className="a-btn light" disabled={busy || !text.trim()} onClick={async () => setPreview(await vowelize(text))}>👁️ איך זה ייראה לו</button>
+        <button className="a-btn light" disabled={busy || !text.trim()} onClick={async () => setPreview(await vowelize(text))}>👁️ איך זה ייראה (עם ניקוד)</button>
       </div>
     </div>
   );
@@ -32,7 +33,8 @@ export function ReplyBox({ quick = [], placeholder, button, onSend }: {
 
 /* ---------- גלגל הצלה: בקשת עזרה פתוחה ---------- */
 const QUICK_HELP = ['תקרא שוב את הסיפור, לאט 😊', 'התשובה נמצאת בשורה האחרונה', 'תקרא את השאלה עוד פעם, מילה אחרי מילה', 'אתה כמעט שם! תחשוב עוד רגע'];
-export function LifelineCard({ row, childName, onDone }: { row: Row; childName?: string; onDone: () => void }) {
+export function LifelineCard({ row, childName, girl, onDone }: { row: Row; childName?: string; girl?: boolean; onDone: () => void }) {
+  const G = girl === undefined ? pageG : gAdult(girl ? 'f' : 'm', childName);   // בעמוד של ילד – לפי הילד; בלוח המשפחתי – לפי girl
   const p = row.payload || {};
   const [open, setOpen] = useState(false);
   return (
@@ -42,11 +44,11 @@ export function LifelineCard({ row, childName, onDone }: { row: Row; childName?:
       {p.text && <div className="a-opt">הטקסט: {p.text}</div>}
       {(p.options || []).map((o: string) => <div key={o} className={'a-opt' + (o === p.correct ? ' ok' : '')}>{o === p.correct ? '✔ ' : '• '}{o}</div>)}
       {p.correct && !(p.options || []).length && <div className="a-opt ok">✔ התשובה הנכונה: {p.correct}</div>}
-      {p.story?.length > 0 && <div style={{ margin: '6px 0' }}><button className="a-chip" onClick={() => setOpen(!open)}>📖 מה הוא קרא לפני השאלה</button>
+      {p.story?.length > 0 && <div style={{ margin: '6px 0' }}><button className="a-chip" onClick={() => setOpen(!open)}>{G('📖 מה הוא קרא לפני השאלה')}</button>
         {open && <div className="a-kid">{p.story.join('\n')}</div>}</div>}
       {p.hint && <div className="a-help">רמז מובנה: {p.hint}</div>}
       <div style={{ marginTop: 8 }}>
-        <ReplyBox quick={QUICK_HELP} button="שלח לו 📞" placeholder="תן לו רמז – עדיף לא את התשובה עצמה 😉"
+        <ReplyBox quick={QUICK_HELP} button={G("שלח לו 📞")} placeholder={G("תן לו רמז – עדיף לא את התשובה עצמה 😉")}
           onSend={async (t, n) => { await api().answerLifeline(row.id, t, n); onDone(); }} />
       </div>
     </div>
@@ -85,7 +87,7 @@ export function PushCard() {
       {st === 'unsupported' && <div className="a-help">הדפדפן הזה לא תומך בהתראות. נסה מכרום באנדרואיד, או מאייפון אחרי &quot;הוסף למסך הבית&quot;.</div>}
       {st === 'denied' && <div className="a-help">ההתראות חסומות. צריך לאפשר אותן בהגדרות הדפדפן לאתר הזה.</div>}
       {st === 'off' && <>
-        <div className="a-help" style={{ marginBottom: 10 }}>תקבל הודעה כשהוא מבקש עזרה, כשהוא רוצה לממש כרטיסים, כשהוא כותב מכתב ועוד.</div>
+        <div className="a-help" style={{ marginBottom: 10 }}>תקבלו הודעה כשהילדים מבקשים עזרה, רוצים לממש כרטיסים, כותבים מכתב ועוד.</div>
         <button className="a-btn gold" onClick={async () => { try { setSt(await enablePush()); } catch (e) { setErr((e as Error).message); } }}>הפעל התראות במכשיר הזה</button>
       </>}
       {err && <div className="a-msg a-err">{err}</div>}

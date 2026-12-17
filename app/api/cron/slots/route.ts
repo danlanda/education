@@ -57,12 +57,12 @@ export async function GET(req: Request) {
       return r.sent;
     };
     if (due.length) {
-      const items = due.map(x => ({ name: x.k.name, due: x.due, streak: streakAlive(x.k.state) }));
+      const items = due.map(x => ({ name: x.k.name, due: x.due, streak: streakAlive(x.k.state), f: x.k.settings?.gender === 'f' }));
       const p = parent.length ? await toParent(parentSlotMsg(items), 'slot', due.length === 1 ? due[0].k.id : undefined) : 0;
       const ks = await kidSubs(admin, due.map(x => x.k.id));
       for (const x of due) {
         const mine = ks.filter(s => s.child_id === x.k.id);
-        const r = mine.length ? await sendAll(mine, { ...kidSlotMsg(x.due), url: `/play/${x.k.id}`, tag: 'slot' }) : { sent: 0, dead: [] as string[] };
+        const r = mine.length ? await sendAll(mine, { ...kidSlotMsg(x.due, x.k.settings?.gender === 'f'), url: `/play/${x.k.id}`, tag: 'slot' }) : { sent: 0, dead: [] as string[] };
         const dead = mine.filter(s => r.dead.includes(s.endpoint)).map(s => s.id);
         if (dead.length) await admin.from('events').delete().in('id', dead);
         // נרשם גם כשאין מכשיר – כדי שלא ננסה שוב כל 10 דקות

@@ -1,7 +1,8 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, type Row, type PictureIO } from '@/lib/admin';
-import { bandOf, BAND_NAME, domainsFor, openDeep, buildPicture, BACKGROUND, SCALES, LEVEL_UI, DISCLAIMER, DIAG_V, cleanAnswers, resultOf, gameView } from '@/lib/game/diagnose.js';
+import { gAdult, genderOf } from '@/lib/gender.js';
+import { nikudDefault, bandOf, BAND_NAME, domainsFor, openDeep, buildPicture, BACKGROUND, SCALES, LEVEL_UI, DISCLAIMER, DIAG_V, cleanAnswers, resultOf, gameView } from '@/lib/game/diagnose.js';
 
 /* 🧩 חלק 1 של האונבורדינג – להורה: שאלון קשיי למידה לפי הגיל, שבונה "תמונה" של הילד.
    שמירה: טבלה נפרדת child_assessments (רק להורים, כל שאלון שהושלם נשמר להיסטוריה, טיוטה אחת לכל ילד).
@@ -26,6 +27,7 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
   const [page, setPage] = useState(0);
   const [busy, setBusy] = useState(false);
   const name = child.name || 'הילד', band = bandOf(child.grade ?? 3);
+  const G = gAdult(genderOf({ ...child, settings: { ...(child.settings || {}), ...(settings || {}) } }), child.name);   // 👧 בת – הכול בלשון נקבה
   const doms = useMemo(() => domainsFor(band) as Row[], [band]);
   const pages = [...doms.map(d => d.id), 'bg'];
   const done: Row | null = rows ? rows.find(r => r.status === 'done') || null : null;
@@ -65,7 +67,8 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
       const a = cleanAnswers(ans), p: Row = buildPicture(a, child.grade, name);
       await db().saveAssessment(child.id, { id: draftId, version: DIAG_V, grade: child.grade, status: 'done', answers: a, result: resultOf(p) });
       const profile = { ...(child.intake || {}), ...(settings.profile || {}), challenges: p.challenges, ...(p.reading ? { reading: p.reading } : {}) };
-      const next: Row = { ...settings, profile, diagFocus: gameView(p), ...(p.sessionMin ? { sessionMin: p.sessionMin } : {}) }; delete next.diag;
+      const next: Row = { ...settings, profile, diagFocus: gameView(p), ...(p.sessionMin ? { sessionMin: p.sessionMin } : {}),
+        ...(settings.nikudBy === 'parent' ? {} : { nikud: nikudDefault(child.grade, p.reading) }) }; delete next.diag;
       await db().saveSettings(child.id, next); setSettings(next);
       setDraftId(null); await load(); window.scrollTo(0, 0);
     } catch (e) { setErr(noTable(e) ? 'table' : 'לא הצלחנו לשמור – נסו שוב.'); }
@@ -101,7 +104,7 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
       <div className="dg-big">🧩</div>
       {embed && <div className="dg-kicker">{embed.kicker || 'שלב אחרון בהרשמה · מומלץ'}</div>}
       <h2>התמונה של {name}</h2>
-      <p>כמה שאלות על הלמידה של {name} – כדי להבין איפה הוא חזק, איפה קשה לו ולמה. השאלות מותאמות לגיל ({BAND_NAME[band as keyof typeof BAND_NAME]}).
+      <p>כמה שאלות על הלמידה של {name} – {G('כדי להבין איפה הוא חזק, איפה קשה לו ולמה.')} השאלות מותאמות לגיל ({BAND_NAME[band as keyof typeof BAND_NAME]}).
         בכל תחום יש שאלה אחת קצרה, ואם מסמנים שיש קושי – נפתחות עוד כמה שאלות שיורדות לפרטים.</p>
       <div className="dg-steps">{doms.map(d => <span key={d.id}>{d.e} {d.name}</span>)}<span>🗂️ הרגלים</span></div>
       <p className="a-help">⏱️ בערך 5–10 דקות. אפשר לעצור באמצע – התשובות נשמרות.</p>
@@ -118,7 +121,7 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
   if (mode === 'ask') {
     const pid = pages[page], d = doms.find(x => x.id === pid);
     const Opts = ({ k, opts, cols }: { k: string; opts: (Row | string)[]; cols?: boolean }) => (
-      <div className={'dg-opts' + (cols ? ' cols' : '')}>{opts.map((o, i) => { const t = typeof o === 'string' ? o : o.t;
+      <div className={'dg-opts' + (cols ? ' cols' : '')}>{opts.map((o, i) => { const t = G(typeof o === 'string' ? o : o.t);
         return <button key={i} type="button" className={'dg-opt' + (ans[k] === i ? ' on' : '')} onClick={() => set(k, i)}>{t}</button>; })}</div>);
     const Multi = ({ k, opts }: { k: string; opts: string[] }) => { const cur = (Array.isArray(ans[k]) ? ans[k] : []) as string[];
       return <div className="dg-opts">{opts.map(o => <button key={o} type="button" className={'dg-opt' + (cur.includes(o) ? ' on' : '')} onClick={() => set(k, cur.includes(o) ? cur.filter(x => x !== o) : [...cur, o])}>{o}</button>)}</div>; };
@@ -130,16 +133,16 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
         <div className="dg-prog">{pages.map((p, i) => <i key={p} className={i < page ? 'ok' : i === page ? 'on' : ''} />)}</div>
         {d ? <>
           <h2>{d.e} {d.name}</h2>
-          {d.level && <div className="dg-q"><b>{d.level.q}</b><Opts k={d.level.id} opts={d.level.opts} cols /></div>}
-          <div className="dg-q"><b>{d.screen.q}</b><Opts k={d.id} opts={d.screen.opts} cols /></div>
+          {d.level && <div className="dg-q"><b>{G(d.level.q)}</b><Opts k={d.level.id} opts={d.level.opts} cols /></div>}
+          <div className="dg-q"><b>{G(d.screen.q)}</b><Opts k={d.id} opts={d.screen.opts} cols /></div>
           {deepOn && <div className="dg-deep">
             <div className="dg-deep-h">🔎 בואו נבין יותר לעומק:</div>
-            {d.deep.map((it: Row) => <div key={it.id} className={'dg-q' + (ans[it.id] != null ? ' done' : '')}><b>{it.q}</b><Opts k={it.id} opts={optsOf(it)} /></div>)}
+            {d.deep.map((it: Row) => <div key={it.id} className={'dg-q' + (ans[it.id] != null ? ' done' : '')}><b>{G(it.q)}</b><Opts k={it.id} opts={optsOf(it)} /></div>)}
           </div>}
         </> : <>
           <h2>🗂️ הרגלי למידה</h2>
           <p className="a-help">אפשר לדלג. זה עוזר להתאים את אורך המשחק ואת הדרך שבה הוא מסביר.</p>
-          {BACKGROUND.map((b: Row) => <div key={b.id} className="dg-q"><b>{b.q}</b>{b.multi ? <Multi k={b.id} opts={b.multi} /> : <Opts k={b.id} opts={b.opts} />}</div>)}
+          {BACKGROUND.map((b: Row) => <div key={b.id} className="dg-q"><b>{G(b.q)}</b>{b.multi ? <Multi k={b.id} opts={b.multi} /> : <Opts k={b.id} opts={b.opts} />}</div>)}
         </>}
         <div className="a-row dg-nav">
           <button className="a-btn light" onClick={() => (page ? go(page - 1) : setMode(done ? 'view' : 'intro'))}>→ חזרה</button>
@@ -166,25 +169,25 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
           <div><h2>🧩 התמונה של {name}</h2><div className="a-help">{BAND_NAME[pic.band as keyof typeof BAND_NAME]} · עודכן {new Date(done.completed_at || done.updated_at || done.created_at).toLocaleDateString('he-IL')}</div></div>
           <button className="a-btn light" onClick={() => { setAns(cleanAnswers(done.answers || {})); setMode('ask'); setPage(0); }}>✏️ עדכון התשובות</button>
         </div>
-        <p className="dg-sum">{pic.summary}</p>
+        <p className="dg-sum">{G(pic.summary)}</p>
         <div className="dg-map">{pic.domains.map((x: Row) => { const u = LEVEL_UI[x.level as keyof typeof LEVEL_UI];
           return <span key={x.id} className={'dg-pill ' + x.level} style={{ borderColor: u.c }}>{x.e} {x.name} <b style={{ color: u.c }}>{u.e} {u.t}</b></span>; })}</div>
       </div>
-      {pic.strengths.length > 0 && <div className="a-card a-good"><h2>💪 החוזקות של {name}</h2><ul className="dg-list">{pic.strengths.map((s: string) => <li key={s}>{s}</li>)}</ul>
-        <div className="a-help">על החוזקות האלה בונים: המשחק נותן לו להצליח בהן, ומשתמש בהן כדי להכניס את מה שקשה.</div></div>}
+      {pic.strengths.length > 0 && <div className="a-card a-good"><h2>💪 החוזקות של {name}</h2><ul className="dg-list">{pic.strengths.map((s: string) => <li key={s}>{G(s)}</li>)}</ul>
+        <div className="a-help">{G('על החוזקות האלה בונים: המשחק נותן לו להצליח בהן, ומשתמש בהן כדי להכניס את מה שקשה.')}</div></div>}
       {[...byLevel('hard'), ...byLevel('watch')].map((x: Row) => { const u = LEVEL_UI[x.level as keyof typeof LEVEL_UI];
         return <div key={x.id} className="a-card dg-dom" style={{ borderInlineStart: `5px solid ${u.c}` }}>
           <h2>{x.e} {x.name} <span className="dg-tag" style={{ background: u.c }}>{u.e} {u.t}</span></h2>
-          {x.signs.length > 0 && <><h3>מה עלה מהתשובות</h3><ul className="dg-list">{x.signs.map((s: string) => <li key={s}>{s}</li>)}</ul></>}
-          {x.game && <div className="dg-game">🎮 <b>מה המשחק עושה:</b> {x.game}</div>}
+          {x.signs.length > 0 && <><h3>מה עלה מהתשובות</h3><ul className="dg-list">{x.signs.map((s: string) => <li key={s}>{G(s)}</li>)}</ul></>}
+          {x.game && <div className="dg-game">🎮 <b>מה המשחק עושה:</b> {G(x.game)}</div>}
           {x.consult && <div className="dg-consult">🩺 <b>כדאי לבדוק:</b> {x.consultText}</div>}
         </div>; })}
       {byLevel('ok').length > 0 && <div className="a-card"><h2>✅ מתאים לגיל</h2><div className="a-help">{byLevel('ok').map((x: Row) => `${x.e} ${x.name}`).join(' · ')}</div></div>}
-      {pic.helps.length > 0 && <div className="a-card"><h2>🗝️ מה עוזר לו ללמוד</h2><div className="a-help">{pic.helps.join(' · ')}</div></div>}
+      {pic.helps.length > 0 && <div className="a-card"><h2>🗝️ {G('מה עוזר לו ללמוד')}</h2><div className="a-help">{pic.helps.join(' · ')}</div></div>}
       {pic.recs.length > 0 && <div className="a-card dg-recs"><h2>🩺 מה כדאי לבדוק עם איש מקצוע</h2><ul className="dg-list">{pic.recs.map((r: string) => <li key={r}>{r}</li>)}</ul>
         <div className="a-help">אלה המלצות להתייעצות, לא אבחנה. הכי טוב להתחיל בשיחה עם המורה / הגננת – לשמוע אם גם הם רואים את זה.</div></div>}
       {!embed && <div className="a-card dg-next"><h2>🎨 השלב הבא: לבנות את המשחק יחד עם {name}</h2>
-        <p>עכשיו החלק המשותף: שבו יחד מול המשחק ולחצו על <b>״🎨 המשחק שלי״</b> בתחתית מסך הבית. {name} יבחר מה מעניין אותו ועל מה הוא רוצה לזכות,
+        <p>עכשיו החלק המשותף: שבו יחד מול המשחק ולחצו על <b>״🎨 המשחק שלי״</b> בתחתית מסך הבית. {name} {G('יבחר מה מעניין אותו ועל מה הוא רוצה לזכות,')}
           ואתם תראו שם את מה שכדאי לחזק{pic.focus.length || pic.focusKid.length ? ' – כבר מסומן לפי התמונה' : ''}.</p>
         {pic.sessionMin && <div className="a-help">⏱️ לפי מה שסיפרתם, המשחק יציע הפסקה אחרי {pic.sessionMin} דקות.</div>}
       </div>}

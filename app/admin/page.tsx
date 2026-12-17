@@ -7,6 +7,7 @@ import { KeeperHead } from '@/components/Art';
 import PicturePrompt from '@/components/admin/PicturePrompt';
 import ParentPhone, { familyPhones } from '@/components/ParentPhone';
 import { deviceRole } from '@/lib/install';
+import { isGirl } from '@/lib/gender.js';
 import { api, type Row } from '@/lib/admin';
 import { DEFAULT_SETTINGS } from '@/lib/game/content.js';
 import { isOwed, prizeTitle } from '@/lib/game/rewards.js';
@@ -41,7 +42,7 @@ function Dashboard({ kids }: { kids: Row[] }) {
     <>
       {lifelines.length > 0 && (
         <div className="a-card a-urgent"><h2>📞 מבקש עזרה עכשיו!</h2>
-          <div className="a-list">{lifelines.map(r => <LifelineCard key={r.id} row={r} childName={nameOf(r.child_id)} onDone={load} />)}</div></div>
+          <div className="a-list">{lifelines.map(r => <LifelineCard key={r.id} row={r} childName={nameOf(r.child_id)} girl={isGirl(kids.find(k => k.id === r.child_id))} onDone={load} />)}</div></div>
       )}
       {reds.length > 0 && (
         <div className="a-card a-urgent"><h2>🎟️ בקשות לממש פרס</h2>

@@ -1,4 +1,5 @@
 'use client';
+import { pageG as G } from '@/lib/gender.js';
 import type { Row } from '@/lib/admin';
 
 /* 📊 איפה הוא עומד מול כיתה ג / סוף גן חובה.
@@ -33,18 +34,18 @@ export default function Grade3Card({ s, settings }: { s: Row; settings: Row }) {
   const pairs = Object.entries(sp.g || {}).map(([g, r]) => `${g.split('').join('/')} ${pct(r as Row)}`).join(' · ');
   const k = mx.k || {};
   return (
-    <div className="a-card"><h2>📊 איפה הוא עומד מול כיתה ג</h2>
-      <p className="a-help">לכל תחום: עוד לא / בדרך / יציב – לפי מה שהוא עושה במשחק (תשובה נכונה בניסיון ראשון). זה לא ציון ולא השוואה לילדים אחרים. הספים הם הערכה שלנו, לא תקן רשמי של משרד החינוך.</p>
+    <div className="a-card"><h2>{G("📊 איפה הוא עומד מול כיתה ג")}</h2>
+      <p className="a-help">{G("לכל תחום: עוד לא / בדרך / יציב – לפי מה שהוא עושה במשחק (תשובה נכונה בניסיון ראשון). זה לא ציון ולא השוואה לילדים אחרים. הספים הם הערכה שלנו, לא תקן רשמי של משרד החינוך.")}</p>
       <Line name="🏃 שטף קריאה" lv={tests.length || runs.length ? null : 0} when="נמדד בתחילת השנה ובסופה (מבחן 45 שניות)"
-        what={tests.length ? `מבחן 45 שניות: ${lastT.n} מילים נכונות${tests.length > 1 ? ` (בהתחלה: ${firstT.n})` : ''}` : runs.length ? `ריצת קריאה: ${lastR.wcpm} מילים בדקה · שיא ${run.best}` : 'עוד לא קרא בריצת השומר'}
+        what={tests.length ? `מבחן 45 שניות: ${lastT.n} מילים נכונות${tests.length > 1 ? ` (בהתחלה: ${firstT.n})` : ''}` : runs.length ? `ריצת קריאה: ${lastR.wcpm} מילים בדקה · שיא ${run.best}` : G('עוד לא קרא בריצת השומר')}
         note="אין עדיין נורמה ארצית רשמית לכיתה ג – מסתכלים על מגמה, לא על מספר אחד." />
       <Line name="🔤 מעבר מניקוד" lv={null} when="בהדרגה, סוף כיתה ג עד כיתה ד" what={`הגדרה עכשיו: ${nik}`} note="מומלץ להשאיר ניקוד מלא כברירת מחדל, ולהוריד רק כשההבנה נשארת גבוהה." />
       <Line name="📖 הבנה – איתור" lv={lvOf(dim.explicit)} when="לאורך השנה" what={pct(dim.explicit) || 'עוד אין מספיק שאלות'} />
       <Line name="🧠 הבנה – הסקה" lv={lvOf(sum([dim.implicit, dim.interpret]))} when="לאורך השנה" what={pct(sum([dim.implicit, dim.interpret])) || 'עוד אין מספיק שאלות'} />
       <Line name="⚖️ הבנה – הערכה" lv={lvOf(dim.evaluate, 4)} when="לאורך השנה (מתחזק בכיתה ד)" what={pct(dim.evaluate) || 'עוד אין מספיק שאלות'} />
-      <Line name="🕵️ כתיב: אותיות דומות" lv={lvOf(spellAll, 12, 0.85)} when="כיתות ג–ד" what={pairs || 'עוד לא שיחק בבלש האותיות'} note="ט/ת, כ/ח, ס/שׂ, א/ה/ע, ק/כּ, ב/ו – לפי השורש." />
-      <Line name="✖️ לוח הכפל" lv={known >= 90 ? 2 : known >= 20 ? 1 : 0} when="המחצית הראשונה, ובוודאות עד סוף השנה" what={`יודע ${known}/100 · מהר (עד 4 שניות): ${fast}`} />
-      <Line name="🔢 מספרים עד 10,000" lv={lvOf(tm)} when="השליש הראשון של השנה" what={pct(tm) || 'עוד לא שיחק בקו הזמן'} />
+      <Line name="🕵️ כתיב: אותיות דומות" lv={lvOf(spellAll, 12, 0.85)} when="כיתות ג–ד" what={pairs || G('עוד לא שיחק בבלש האותיות')} note="ט/ת, כ/ח, ס/שׂ, א/ה/ע, ק/כּ, ב/ו – לפי השורש." />
+      <Line name="✖️ לוח הכפל" lv={known >= 90 ? 2 : known >= 20 ? 1 : 0} when="המחצית הראשונה, ובוודאות עד סוף השנה" what={G`יודע ${known}/100 · מהר (עד 4 שניות): ${fast}`} />
+      <Line name="🔢 מספרים עד 10,000" lv={lvOf(tm)} when="השליש הראשון של השנה" what={pct(tm) || G('עוד לא שיחק בקו הזמן')} />
       <Line name="📦 חילוק עם שארית" lv={lvOf(k.rem, 4)} when="במהלך השנה" what={pct(k.rem) || 'עוד לא'} />
       <Line name="⏰ שעון ומשך זמן" lv={lvOf(k.clock, 4)} when="במהלך השנה" what={pct(k.clock) || 'עוד לא'} />
       <Line name="🏰 היקף ושטח" lv={lvOf(k.fence, 4)} when="במהלך השנה" what={pct(k.fence) || 'עוד לא'} />
@@ -66,14 +67,14 @@ export function GanReadyCard({ s }: { s: Row }) {
   const knownL = letters.filter(l => { const w: number[] = (stat[l] || {}).win || []; return w.length >= 3 && w.reduce((a, b) => a + b, 0) / w.length >= 0.7; });
   return (
     <div className="a-card"><h2>🐣 לקראת כיתה א׳</h2>
-      <p className="a-help">מה מצופה בסוף גן חובה, לפי משרד החינוך: שמיעת צלילים והברות, הכרת אותיות (בלי מספר יעד), ספירה וכמויות. לא מלמדים קריאה פורמלית בגן – ולכן אין כאן "נכשל".</p>
+      <p className="a-help">{G("מה מצופה בסוף גן חובה, לפי משרד החינוך: שמיעת צלילים והברות, הכרת אותיות (בלי מספר יעד), ספירה וכמויות. לא מלמדים קריאה פורמלית בגן – ולכן אין כאן \"נכשל\".")}</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(210px,1fr))', gap: 8 }}>
         {GAN.map(([n, g, sub]) => { const v = yes(g); return (
           <div key={n} style={{ border: '1px solid #eee', borderRadius: 12, padding: '8px 10px', background: v ? '#e9fbef' : '#faf9fc' }}>
             <b style={{ fontSize: 14 }}>{n}</b> <span style={{ float: 'left', fontWeight: 700, color: v ? '#11663a' : '#8a8299' }}>{v ? '✔ כבר כן' : v === null ? 'עוד לא ניסה' : 'עוד לא'}</span>
             <div className="a-help" style={{ fontSize: 12 }}>{sub}</div></div>); })}
       </div>
-      <div className="a-msg" style={{ background: '#eef7ff', marginTop: 10 }}>🔠 אותיות שהוא כבר מכיר: {knownL.length ? knownL.join(' ') : 'עוד לא'}{letters.length > knownL.length ? ` · בתרגול: ${letters.filter(l => !knownL.includes(l)).join(' ')}` : ''}</div>
+      <div className="a-msg" style={{ background: '#eef7ff', marginTop: 10 }}>{G("🔠 אותיות שהוא כבר מכיר:")} {knownL.length ? knownL.join(' ') : 'עוד לא'}{letters.length > knownL.length ? ` · בתרגול: ${letters.filter(l => !knownL.includes(l)).join(' ')}` : ''}</div>
     </div>
   );
 }

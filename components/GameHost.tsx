@@ -11,7 +11,7 @@ import '@/app/islandui.css';
 import { createGame } from '@/lib/game/engine.js';
 import { supabaseStore, demoStore, setDemoKey } from '@/lib/game/store.js';
 import { DEMO, sb } from '@/lib/supabase/client';
-import { playingNow } from '@/lib/install';
+import { playingNow, PLAYING_KEY } from '@/lib/install';
 
 export default function GameHost({ childId }: { childId: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -33,6 +33,7 @@ export default function GameHost({ childId }: { childId: string }) {
     const store = cloud ? supabaseStore(sb(), childId) : demoStore();
     const opts = {
       onExit: () => { try { sessionStorage.setItem('adminUnlocked', '1'); } catch {} router.push('/admin'); },   // אחרי קוד נכון
+      onSwitch: () => { try { sessionStorage.removeItem(PLAYING_KEY); } catch {} router.push('/'); },   // 🔄 החלפת שחקן → "מי משחק עכשיו?"
       onLocked: () => { try { sessionStorage.removeItem('adminUnlocked'); } catch {} router.push('/admin'); },   // לאזור ההורים דרך מסך הקוד (וגם "שכחתי את הקוד")
     };
     // ילד בגן חובה (grade 0) – אותו משחק במצב גן: הסיפור מוקרא, והמשימות הן אותיות וחשבון ראשון
