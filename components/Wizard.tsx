@@ -53,7 +53,7 @@ const unNikud = (s: string) => String(s || '').replace(/[\u0591-\u05C7]/g, '');
 export default function Wizard({ withAccount, resume }: { withAccount: boolean; resume?: string }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [d, setD] = useState<Data>({ name: '', gender: 'm', grade: 3, interests: [], reading: '', challenges: [], ticketMinutes: 5, helper: 'אבא', notes: '' });
+  const [d, setD] = useState<Data>({ name: '', gender: undefined, grade: 3, interests: [], reading: '', challenges: [], ticketMinutes: 5, helper: 'אבא', notes: '' });
   const [email, setEmail] = useState(''), [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false), [err, setErr] = useState(''), [waitEmail, setWaitEmail] = useState(false);
   const [childId, setChildId] = useState('');
@@ -176,17 +176,18 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
 
         {cur === 'child' && <>
           <div className="w-emoji">👋</div>
-          <h1>{girl ? 'מי הגיבורה שלנו?' : 'מי הגיבור שלנו?'}</h1>
-          <div className="a-sub">{G('נבנה לו הרפתקה משלו.')} זה ייקח שתי דקות.</div>
-          <label className="a-label">בן או בת?</label>
-          <div className="w-grades w-gender">{([['m', '👦 בן'], ['f', '👧 בת']] as const).map(([k, l]) => <button key={k} type="button" className={'w-grade wide' + (d.gender === k ? ' on' : '')} onClick={() => set({ gender: k })}>{l}</button>)}</div>
+          <h1>{!d.gender ? 'למי נבנה את ההרפתקה?' : girl ? 'מי הגיבורה שלנו?' : 'מי הגיבור שלנו?'}</h1>
+          <div className="a-sub">{d.gender ? G('נבנה לו הרפתקה משלו.') : 'הרפתקה אישית, בהתאמה מלאה.'} זה ייקח שתי דקות.</div>
+          <label className="a-label">ילד או ילדה?</label>
+          <div className="w-grades w-gender">{([['m', '👦 ילד'], ['f', '👧 ילדה']] as const).map(([k, l]) => <button key={k} type="button" className={'w-grade wide' + (d.gender === k ? ' on' : '')} onClick={() => set({ gender: k })}>{l}</button>)}</div>
           <label className="a-label">{G('השם שלו')}</label>
           <input className="a-input w-big" autoFocus value={d.name} onChange={e => set({ name: e.target.value })} placeholder={girl ? 'למשל: נועה' : 'למשל: איתי'} />
           <label className="a-label">באיזו כיתה?</label>
           <div className="w-grades w-gradegrid"><button type="button" className={'w-grade wide' + (d.grade === 0 ? ' on' : '')} onClick={() => set({ grade: 0 })}>גן חובה</button>
             {GRADES.map((g, i) => <button key={g} type="button" className={'w-grade' + (d.grade === i + 1 ? ' on' : '')} onClick={() => set({ grade: i + 1 })}>{g}׳</button>)}</div>
           {d.grade === 0 && <div className="a-help" style={{ textAlign: 'center' }}>🐣 לגן חובה יש משחק מיוחד: אותיות וחשבון ראשון, הכול בקול ובתמונות – בלי צורך לקרוא.<br />🔊 חשוב להגביר את הווליום (ובאייפון – לבדוק שהמתג בצד לא על שקט).</div>}
-          <button className="a-btn block gold w-next" disabled={!d.name.trim()} onClick={next}>המשך ←</button>
+          {d.name.trim() && !d.gender && <div className="a-help" style={{ textAlign: 'center' }}>👆 רק לבחור למעלה: ילד או ילדה</div>}
+          <button className="a-btn block gold w-next" disabled={!d.name.trim() || !d.gender} onClick={next}>המשך ←</button>
           <div className="a-help" style={{ textAlign: 'center' }}>אחר כך: {G('מי עוזר לו כשהוא נתקע')}, ושאלון היכרות קצר.</div>
         </>}
 

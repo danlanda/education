@@ -599,8 +599,8 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
     <>
       <VideosCard settings={s} save={saveNow} />
       <div className="a-card"><h2>👦👧 {child.name}</h2>
-        <label className="a-label">בן או בת? (כל הטקסטים במשחק ובאזור ההורים יתאימו)</label>
-        <div className="a-chips">{([['m', '👦 בן'], ['f', '👧 בת']] as const).map(([g, l]) => <button key={g} data-raw className={'a-chip' + ((s.gender === 'f' ? 'f' : 'm') === g ? ' on' : '')} onClick={() => setS({ ...s, gender: g })}>{l}</button>)}</div>
+        <label className="a-label">ילד או ילדה? (כל הטקסטים במשחק ובאזור ההורים יתאימו)</label>
+        <div className="a-chips">{([['m', '👦 ילד'], ['f', '👧 ילדה']] as const).map(([g, l]) => <button key={g} data-raw className={'a-chip' + ((s.gender === 'f' ? 'f' : 'm') === g ? ' on' : '')} onClick={() => setS({ ...s, gender: g })}>{l}</button>)}</div>
       </div>
       <div className="a-card"><h2>🎟️ פרסים בעולם האמיתי</h2>
         {num('dailyGoal', 'משימת היום: כמה דפים', 'השלמת המשימה = כרטיס בונוס', 1, 10)}
