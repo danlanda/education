@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import '@/app/game.css';
 import '@/app/kinder.css';
@@ -12,10 +12,13 @@ import { createGame } from '@/lib/game/engine.js';
 import { supabaseStore, demoStore, setDemoKey } from '@/lib/game/store.js';
 import { DEMO, sb } from '@/lib/supabase/client';
 import { playingNow, PLAYING_KEY } from '@/lib/install';
+import { canPlayToday, energyHost } from '@/lib/energyClient';
 
 export default function GameHost({ childId }: { childId: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const [empty, setEmpty] = useState(false);   // 🔋 האנרגיה של המשפחה נגמרה (רק אחרי חיבור סליקה)
+  const [run, setRun] = useState(0);
   useEffect(() => {
     if (!ref.current) return;
     const el = ref.current;
@@ -35,6 +38,7 @@ export default function GameHost({ childId }: { childId: string }) {
       onExit: () => { try { sessionStorage.setItem('adminUnlocked', '1'); } catch {} router.push('/admin'); },   // אחרי קוד נכון
       onSwitch: () => { try { sessionStorage.removeItem(PLAYING_KEY); } catch {} router.push('/'); },   // 🔄 החלפת שחקן → "מי משחק עכשיו?"
       onLocked: () => { try { sessionStorage.removeItem('adminUnlocked'); } catch {} router.push('/admin'); },   // לאזור ההורים דרך מסך הקוד (וגם "שכחתי את הקוד")
+      energy: energyHost(childId, cloud),   // ⚡ יום משחק / שיעור עם המורה
     };
     // ילד בגן חובה (grade 0) – אותו משחק במצב גן: הסיפור מוקרא, והמשימות הן אותיות וחשבון ראשון
     let dead = false;
@@ -44,9 +48,36 @@ export default function GameHost({ childId }: { childId: string }) {
         const { data } = await sb().auth.getSession();
         if (!data.session) { router.replace('/login?next=' + encodeURIComponent('/play/' + childId)); return; }
       }
-      if (!dead) game = createGame(el, store, opts);
+      // 🔋 יום חדש כשהאנרגיה נגמרה → מסך "הסוללה ריקה" (באמצע יום משחק לעולם לא עוצרים)
+      const e = await canPlayToday(childId, cloud);
+      if (dead) return;
+      if (e.canPlay === false) { setEmpty(true); return; }
+      setEmpty(false);
+      game = createGame(el, store, opts);
     })();
     return () => { dead = true; if (game) game.destroy(); };
-  }, [childId, router]);
-  return <div ref={ref} />;
+  }, [childId, router, run]);
+  return <>
+    {empty && <EmptyBattery childId={childId} onRetry={() => setRun(n => n + 1)} onSwitch={() => { try { sessionStorage.removeItem(PLAYING_KEY); } catch {} router.push('/'); }} />}
+    <div ref={ref} />
+  </>;
+}
+
+function EmptyBattery({ childId, onRetry, onSwitch }: { childId: string; onRetry: () => void; onSwitch: () => void }) {
+  const [asked, setAsked] = useState(false);
+  const cloud = !(DEMO || childId === 'demo' || childId === 'gan');
+  return <div className="bat-wrap" dir="rtl">
+    <div className="bat-card">
+      <div className="bat-icon" aria-hidden><i /></div>
+      <h1>הַסּוֹלְלָה שֶׁל הַמִּשְׂחָק רֵיקָה</h1>
+      <p>הָאֵנֶרְגִּיָּה שֶׁל הַחֹדֶשׁ נִגְמְרָה. מְבַקְּשִׁים מֵהַהוֹרִים לְהַטְעִין – וּמִיָּד מַמְשִׁיכִים מֵאוֹתוֹ מָקוֹם. שׁוּם דָּבָר לֹא הוֹלֵךְ לְאִבּוּד!</p>
+      {asked
+        ? <p className="bat-sent">✅ שָׁלַחְנוּ לַהוֹרִים הוֹדָעָה</p>
+        : <button className="bat-btn go" onClick={() => { setAsked(true); energyHost(childId, cloud).ask().catch(() => {}); }}>⚡ לְבַקֵּשׁ מֵהַהוֹרִים לְהַטְעִין</button>}
+      <div className="bat-row">
+        <button className="bat-btn ghost" onClick={onRetry}>🔄 הִטְעִינוּ? לִבְדֹּק שׁוּב</button>
+        <button className="bat-btn ghost" onClick={onSwitch}>👥 הַחְלָפַת שַׂחְקָן</button>
+      </div>
+    </div>
+  </div>;
 }

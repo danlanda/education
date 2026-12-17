@@ -61,6 +61,27 @@ Vercel עובד גם עם מאגר פרטי, בחינם.
 
 **4. כתובת החזרה:** Authentication ← URL Configuration ← Site URL = כתובת האתר, ובתוך Redirect URLs להוסיף `https://הכתובת-שלכם/**`. כך הקישור מהמייל מחזיר לשלב הבא בהרשמה – גם אם פותחים אותו בטלפון ונרשמו במחשב (במחשב לוחצים "אישרתי את המייל – ממשיכים").
 
+## 🔑 התחברות עם Google (כ־10 דקות, פעם אחת)
+הכפתור "כניסה עם Google" כבר באתר – הוא מופיע לבד ברגע שמפעילים את זה ב־Supabase. עד אז הוא מוסתר.
+
+1. **Google Cloud Console** (console.cloud.google.com) → יוצרים פרויקט (למשל "שומרי הזמן").
+2. **APIs & Services → OAuth consent screen**: סוג External, שם האפליקציה "שומרי הזמן", המייל שלך, ושומרים. בסוף לוחצים **Publish app** (אחרת רק משתמשי בדיקה יוכלו להיכנס).
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID**:
+   - Application type: **Web application**
+   - Authorized JavaScript origins: `https://education-eight-topaz.vercel.app`
+   - Authorized redirect URIs: `https://hixlqqcykgazzdygqaxj.supabase.co/auth/v1/callback`
+   - לוחצים Create ומעתיקים את **Client ID** ואת **Client Secret**.
+4. **Supabase → Authentication → Sign In / Providers → Google** → Enable, מדביקים את שני הערכים → Save.
+5. **Supabase → Authentication → URL Configuration → Redirect URLs** → מוסיפים: `https://education-eight-topaz.vercel.app/auth/callback`
+
+זהו. הורה שנכנס עם Google לא צריך סיסמה; אם שכח את קוד ההורים – מאמת שוב עם Google והקוד מופיע.
+
+## ⚡ אנרגיה (מודל התשלום)
+1. **Supabase → SQL Editor** → מדביקים את כל התוכן של `supabase/migrations/0003_energy.sql` → Run. מהרגע הזה סופרים אנרגיה ומציגים להורים (כרטיס ⚡ בלוח הבקרה ועמוד `/admin/energy`).
+2. **עד שמחברים חברת סליקה – שום דבר לא נחסם.** הילדים ממשיכים לשחק גם אם נגמר, וההורה רואה "תקופת הרצה".
+3. כשמחליטים על חברת סליקה – מחברים אותה ב־`app/api/energy/route.ts` (הפעולה buy) ומוסיפים ב־Vercel משתנה `PAY_PROVIDER`. רק אז מתחילה החסימה ("הסוללה ריקה") ותזכורת "האנרגיה עומדת להיגמר".
+4. מחירים, עלויות והחינם החודשי – הכול במקום אחד: `lib/energy.js`.
+
 ## משתנים (לידיעה בלבד)
 ראו `.env.example`. המפתח הסודי של Supabase ומפתח ההתראות הפרטי נשמרים רק ב-Vercel, אף פעם לא בקוד.
 

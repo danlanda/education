@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { sbServer, serverConfigured } from '@/lib/supabase/server';
+import { sbServer, sbAdmin, serverConfigured } from '@/lib/supabase/server';
+import { canStart, familyFor } from '@/lib/energyServer';
 
 /* 🎙️ מורה לאנגלית (ElevenLabs Agents)
    הדפדפן מבקש כאן "כתובת חתומה" חד־פעמית לשיחה עם המורה.
@@ -29,7 +30,18 @@ export async function GET(req: Request) {
 
   let who = '';
   if (serverConfigured) {
-    try { const db = await sbServer(); const { data } = await db.auth.getUser(); if (data.user) who = 'u:' + data.user.id; } catch { /* לא מחובר */ }
+    try {
+      const db = await sbServer(); const { data } = await db.auth.getUser(); if (data.user) who = 'u:' + data.user.id;
+      // ⚡ אנרגיה: תקרה יומית לילד, ויתרה (רק אחרי חיבור סליקה). תקלה כאן לא עוצרת שיעור.
+      const c = new URL(req.url).searchParams.get('c');
+      if (who && c && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+        const fam = await familyFor(db, c);
+        if (fam) {
+          const g = await canStart(sbAdmin(), fam.familyId, c, 'english').catch(() => ({ ok: true, reason: undefined }));
+          if (!g.ok) return NextResponse.json({ error: g.reason }, { status: g.reason === 'cap' ? 429 : 402 });
+        }
+      }
+    } catch { /* לא מחובר */ }
   }
   const ip = (req.headers.get('x-forwarded-for') || 'x').split(',')[0].trim();
   if (!who && !allow('ip:' + ip, PER_DAY_ANON)) return NextResponse.json({ error: 'daily limit' }, { status: 429 });

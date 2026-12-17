@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import * as webpush from 'web-push';
 import { sbServer, sbAdmin, serverConfigured } from '@/lib/supabase/server';
 import { sendToKid } from '@/lib/push-server';
+import { grant, todayIL } from '@/lib/energyServer';
+import { BONUS } from '@/lib/energy.js';
 import { gAdult, femKid, genderOf } from '@/lib/gender.js';
 
 /* שולח התראה לטלפונים של ההורים במשפחה */
@@ -81,6 +83,11 @@ export async function POST(req: Request) {
     if (!child) return NextResponse.json({ error: 'not allowed' }, { status: 403 });
     familyId = child.family_id;
     msg = message(String(kind), child.name, childId, data, genderOf(child) as 'm' | 'f');
+    // ⚡ עמדו ביעד השבועי → אנרגיה במתנה (פעם אחת בשבוע לילד)
+    if (kind === 'plan_goal' && process.env.SUPABASE_SERVICE_ROLE_KEY && BONUS.weekGoal > 0) {
+      const t = new Date(todayIL() + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - t.getUTCDay());
+      await grant(sbAdmin(), child.family_id, BONUS.weekGoal, 'bonus', `wk:${childId}:${t.toISOString().slice(0, 10)}`, `בונוס: ${child.name} עמד ביעד השבועי`, childId).catch(() => null);
+    }
   }
   if (!msg) return NextResponse.json({ error: 'unknown kind' }, { status: 400 });
 

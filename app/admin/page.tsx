@@ -12,6 +12,7 @@ import { api, type Row } from '@/lib/admin';
 import { DEFAULT_SETTINGS } from '@/lib/game/content.js';
 import { isOwed, prizeTitle } from '@/lib/game/rewards.js';
 import { todoItems, ago } from '@/lib/parentTodo.js';
+import { EnergyCard } from '@/components/admin/Energy';
 
 export default function AdminHome() {
   return <AdminShell title="אזור הורים">{kids => <Dashboard kids={kids} />}</AdminShell>;
@@ -57,6 +58,7 @@ function Dashboard({ kids }: { kids: Row[] }) {
         </div>
       )}
       <WaitingCard kids={kids} info={info} />
+      <EnergyCard kids={kids} />
       <PhoneAsk />
       <PicturePrompt kids={kids} />
       <DeviceCard kids={kids} />

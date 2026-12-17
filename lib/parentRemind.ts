@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendAll, type Sub } from '@/lib/push-server';
-import { todoItems, pickReminder } from '@/lib/parentTodo.js';
+import { todoItems, pickReminder, goodTime } from '@/lib/parentTodo.js';
+import { ENFORCE, loadWallet } from '@/lib/energyServer';
+import { balance, daysLeft, freeMonthly, LOW_DAYS } from '@/lib/energy.js';
 import { weekState, timeOf, toMin } from '@/lib/game/plan.js';
 import { CHALLENGE_REASON } from '@/lib/game/times.js';
 import { genderOf } from '@/lib/gender.js';
@@ -57,6 +59,25 @@ export async function remindParents(admin: SupabaseClient, np: NP, now = Date.no
       sent = r.sent;
       if (sent) for (const k of pick.keys) next[k] = { ...next[k], n: (next[k].n || 0) + 1, last: now };
       out[fam] = { sent, title: pick.msg.title, keys: pick.keys };
+    }
+    // ⚡ האנרגיה עומדת להיגמר / נגמרה – פעם אחת לכל מצב בכל חודש, בשעה טובה (רק כשכבר גובים)
+    if (ENFORCE() && !pick && goodTime(np, slots).ok) {
+      try {
+        const w = await loadWallet(admin, fam);
+        const empty = !!w && balance(w) <= 0, low = !!w && !empty && daysLeft(w) <= LOW_DAYS;
+        if (w && (empty || low)) {
+          const ref = `remind:${empty ? 'empty' : 'low'}:${w.period}`;
+          const { error } = await admin.from('energy_ledger').insert({ family_id: fam, delta: 0, kind: 'remind', ref, note: empty ? 'תזכורת: האנרגיה נגמרה' : 'תזכורת: האנרגיה עומדת להיגמר' });
+          if (!error) {
+            const names = fk.map(k => k.name).join(' ו');
+            const parent = (subsAll || []).filter(s => s.family_id === fam) as Sub[];
+            const r = await sendAll(parent, empty
+              ? { title: '🔋 האנרגיה של המשחק נגמרה', body: `מחר ${names} יראו "הסוללה ריקה". טעינה לוקחת חצי דקה – או לחכות לחינם של החודש הבא (${freeMonthly(w.kids)}⚡).`, url: '/admin/energy', tag: 'energy' }
+              : { title: '⚡ האנרגיה עומדת להיגמר', body: `נשארו בערך ${Math.max(1, daysLeft(w))} ימי משחק. כדאי להטעין עכשיו, שלא ייתקעו באמצע השבוע.`, url: '/admin/energy', tag: 'energy' });
+            out[fam] = { ...(out[fam] as Row || {}), energy: ref, energySent: r.sent };
+          }
+        }
+      } catch { /* לא עוצרים את שאר התזכורות */ }
     }
     // שומרים יומן לכל ילד (רק אם השתנה)
     for (const k of fk) {

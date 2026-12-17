@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { DEMO, sb } from '@/lib/supabase/client';
 import { Logo } from '@/components/Art';
 import { authErrorHe } from '@/lib/authErrors';
+import GoogleButton from '@/components/GoogleButton';
 
 export default function Login() {
   const router = useRouter();
@@ -15,6 +16,7 @@ export default function Login() {
   // חזרה מהקישור במייל "שכחתי סיסמה": Supabase מחבר אותך זמנית, ואז בוחרים סיסמה חדשה
   useEffect(() => {
     if (DEMO) return;
+    if (new URLSearchParams(window.location.search).get('err') === 'google') setMsg({ err: true, t: 'ההתחברות עם Google לא הושלמה. נסו שוב, או היכנסו עם מייל וסיסמה.' });
     if (window.location.hash.includes('type=recovery') || new URLSearchParams(window.location.search).get('reset')) setMode('reset');
     const { data } = sb().auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') setMode('reset'); });
     return () => data.subscription.unsubscribe();
@@ -56,6 +58,7 @@ export default function Login() {
         <Logo />
         <h1>שומרי הזמן</h1>
         <div className="a-sub">{mode === 'in' ? 'כניסת הורים' : mode === 'up' ? 'הרשמה – הורה חדש' : mode === 'forgot' ? 'שכחתי סיסמה – נשלח לך קישור למייל' : 'בחר סיסמה חדשה'}</div>
+        {(mode === 'in' || mode === 'up') && <GoogleButton next={(() => { if (typeof window === 'undefined') return '/'; const n = new URLSearchParams(window.location.search).get('next') || ''; return /^\/(play|admin)(\/[\w-]*)?$/.test(n) ? n : '/'; })()} label={mode === 'up' ? 'הרשמה עם Google' : 'כניסה עם Google'} onError={t => setMsg({ err: true, t })} />}
         {mode !== 'reset' && <><label className="a-label">אימייל</label>
         <input className="a-input" type="email" dir="ltr" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="name@example.com" /></>}
         {mode !== 'forgot' && <><label className="a-label">{mode === 'reset' ? 'סיסמה חדשה' : 'סיסמה'}</label>

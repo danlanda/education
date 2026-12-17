@@ -8,6 +8,7 @@ import { startPlaying } from '@/lib/install';
 import ParentPhone from '@/components/ParentPhone';
 import { authErrorHe } from '@/lib/authErrors';
 import { gAdult } from '@/lib/gender.js';
+import GoogleButton from '@/components/GoogleButton';
 import { nikudDefault } from '@/lib/game/diagnose.js';
 
 /* הרשמה בארבעה שלבים (אותם ארבעה בדף הנחיתה ובפס ההתקדמות):
@@ -219,6 +220,7 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
           <div className="w-emoji">🔐</div>
           <h1>חשבון הורה</h1>
           <div className="a-sub">כדי לשמור את ההתקדמות של {he}{pic === 'done' ? G(' ואת התמונה שלו') : ''}, ולשלוח לך התראות.<br /><small>אחרי זה: הטלפון שלך, ואז בונים יחד עם {he} את המשחק.</small></div>
+          <GoogleButton next="/" label="יצירת חשבון עם Google" before={() => { try { localStorage.setItem(PENDING_KEY, JSON.stringify(d)); } catch {} }} onError={setErr} />
           <label className="a-label">אימייל</label>
           <input className="a-input" type="email" dir="ltr" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="name@example.com" />
           <label className="a-label">סיסמה (לפחות 6 תווים)</label>

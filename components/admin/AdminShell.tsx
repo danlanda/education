@@ -12,14 +12,21 @@ export default function AdminShell({ title, back, children }: { title: string; b
   const [pin, setPin] = useState('');
   const [bad, setBad] = useState(false);
   const [forgot, setForgot] = useState(false), [pw, setPw] = useState(''), [busy, setBusy] = useState(false), [shown, setShown] = useState('');
+  const [viaGoogle, setViaGoogle] = useState(false);   // נרשם עם Google – אין סיסמה, מאמתים שוב עם Google
 
   useEffect(() => {
     (async () => {
+      let fresh = false;
       if (!DEMO) {
         const { data } = await sb().auth.getUser();
         if (!data.user) { router.replace('/login'); return; }
+        const provs: string[] = data.user.app_metadata?.providers || [data.user.app_metadata?.provider || ''];
+        setViaGoogle(provs.includes('google') && !provs.includes('email'));
+        // חזרו עכשיו מאימות Google ("שכחתי את הקוד") – מראים את הקוד
+        fresh = new URLSearchParams(window.location.search).get('pin') === 'show' && Date.now() - +new Date(data.user.last_sign_in_at || 0) < 3 * 6e4;
       }
       const k = await api().children();
+      if (fresh) setShown([...new Set(k.map(x => String(x.settings?.pin || '1234')))].join(' / '));
       if (!k.length && !DEMO) { router.replace('/onboarding'); return; }
       let isKidDevice = false, unlocked = false;
       try { isKidDevice = localStorage.getItem('deviceRole') === 'kid'; unlocked = sessionStorage.getItem('adminUnlocked') === '1'; } catch {}
@@ -56,14 +63,15 @@ export default function AdminShell({ title, back, children }: { title: string; b
     );
     if (forgot) return (
       <div className="a-auth"><div className="a-auth-card">
-        <h1>🔑 שכחתי את הקוד</h1><div className="a-sub">{DEMO ? 'במצב הדגמה הקוד מוצג מיד.' : 'הכנס את הסיסמה של חשבון ההורה (זו שאיתה נרשמת), ונציג לך את הקוד.'}</div>
-        {!DEMO && <input className="a-input" type="password" autoComplete="current-password" value={pw} onChange={e => { setPw(e.target.value); setBad(false); }} onKeyDown={e => e.key === 'Enter' && tryPassword()} placeholder="סיסמת החשבון" />}
+        <h1>🔑 שכחתי את הקוד</h1><div className="a-sub">{DEMO ? 'במצב הדגמה הקוד מוצג מיד.' : viaGoogle ? 'נרשמת עם Google – אמת את עצמך שוב עם Google, ונציג לך את הקוד.' : 'הכנס את הסיסמה של חשבון ההורה (זו שאיתה נרשמת), ונציג לך את הקוד.'}</div>
+        {!DEMO && viaGoogle && <button className="a-btn block" disabled={busy} onClick={async () => { setBusy(true); await sb().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(window.location.pathname + '?pin=show')}`, queryParams: { prompt: 'select_account' } } }); }}>אימות עם Google</button>}
+        {!DEMO && !viaGoogle && <input className="a-input" type="password" autoComplete="current-password" value={pw} onChange={e => { setPw(e.target.value); setBad(false); }} onKeyDown={e => e.key === 'Enter' && tryPassword()} placeholder="סיסמת החשבון" />}
         {bad && <div className="a-msg a-err">הסיסמה לא נכונה</div>}
         <div style={{ height: 12 }} />
-        <button className="a-btn block" disabled={busy} onClick={tryPassword}>{busy ? '...' : 'הצג את הקוד'}</button>
+        {!viaGoogle && <button className="a-btn block" disabled={busy} onClick={tryPassword}>{busy ? '...' : 'הצג את הקוד'}</button>}
         <div style={{ height: 8 }} />
         <button className="a-btn light block" onClick={() => { setForgot(false); setBad(false); }}>חזרה</button>
-        {!DEMO && <div className="a-help" style={{ textAlign: 'center', marginTop: 10 }}>שכחת גם את הסיסמה? במסך הכניסה יש &quot;שכחתי סיסמה&quot; – נשלח לך מייל.</div>}
+        {!DEMO && !viaGoogle && <div className="a-help" style={{ textAlign: 'center', marginTop: 10 }}>שכחת גם את הסיסמה? במסך הכניסה יש &quot;שכחתי סיסמה&quot; – נשלח לך מייל.</div>}
       </div></div>
     );
     return (
