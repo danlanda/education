@@ -7,6 +7,7 @@ import { BONUS } from '@/lib/energy.js';
 import { gAdult, femKid, genderOf } from '@/lib/gender.js';
 
 /* שולח התראה לטלפונים של ההורים במשפחה */
+const INSTANT = new Set(['lifeline', 'test']);
 type Msg = { title: string; body: string; url: string; urgent?: boolean };
 
 function message(kind: string, name: string, childId: string, d: Record<string, unknown>, g: 'm' | 'f' = 'm'): Msg | null {
@@ -90,6 +91,10 @@ export async function POST(req: Request) {
     }
   }
   if (!msg) return NextResponse.json({ error: 'unknown kind' }, { status: 400 });
+  /* 🤫 פחות רעש להורים: התראה מיידית רק כשהילד תקוע עכשיו ("טלפון לאבא") או בבדיקה.
+     כל השאר (אישורים, מכתבים, פרסים, "לידיעה") מחכה בכרטיס "היום" באזור ההורים,
+     ותזכורת אחת לכל היותר ביום יוצאת בערב (lib/parentTodo.js · /api/cron/slots) */
+  if (!INSTANT.has(String(kind))) return NextResponse.json({ ok: true, sent: 0, quiet: true });
 
   webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'https://shomrei-hazman.vercel.app', process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
   const admin = sbAdmin();

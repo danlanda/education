@@ -42,10 +42,18 @@ export default function PaperCard({ s, child, settings, setSettings, papers, rel
     setBusy(false);
   };
 
+  /** ✔ בקליק אחד, בלי צילום ובלי בדיקת כתיבה */
+  const quick = async () => {
+    if (!task) return;
+    setBusy(true); setErr('');
+    try { const next = { ...settings, paperOk: { id: task.id, at: new Date().toISOString(), fix: [], nophoto: true } }; await api().saveSettings(child.id, next); setSettings(next); reload(); }
+    catch { setErr('השמירה נכשלה – נסו שוב.'); }
+    setBusy(false);
+  };
   return (
-    <div className="a-card"><h2>📄 משימת דף (מצלמים ומעלים)</h2>
+    <div className="a-card"><h2>📄 משימת דף</h2>
       {settings.paperTasks === false ? <p className="a-help">משימות הדף כבויות בהגדרות.</p>
-      : !s.tutorialDone ? <p className="a-help">ייפתח אחרי ההדרכה במשחק. כל יום {name} יקבל משימה לצייר או לכתוב על דף אמיתי – ואתם מצלמים ומעלים כדי שיקבל פרס.</p>
+      : !s.tutorialDone ? <p className="a-help">ייפתח אחרי ההדרכה במשחק. פעם בכמה ימים {name} יקבל משימה לצייר או לכתוב על דף אמיתי – אתם מסתכלים ומאשרים בקליק (צילום לתערוכה – רק אם בא לכם).</p>
       : open ? <>
         <div className="a-row" style={{ alignItems: 'flex-start', gap: 12 }}>
           <span style={{ fontSize: 40, lineHeight: 1 }}>{task.e}</span>
@@ -54,8 +62,9 @@ export default function PaperCard({ s, child, settings, setSettings, papers, rel
             {task.parent && <div className="a-help" style={{ marginTop: 4 }}>💡 {task.parent}</div>}
             <div style={{ marginTop: 6 }}>{p.status === 'asked' ? <b style={{ color: '#b25d00' }}>{G`⏳ ${name} סיים ומחכה שתצלמו ותעלו`}</b> : <span className="a-help">{G("עוד לא סיים (אפשר להעלות כבר עכשיו אם הדף מוכן)")}</span>}</div>
           </div></div>
-        <div className="a-row" style={{ marginTop: 12 }}>
-          <label className="a-btn gold" style={{ display: 'inline-block' }}>📸 {shot ? 'צלמו שוב' : 'צלמו את הדף'}
+        <div className="a-row" style={{ marginTop: 12, flexWrap: 'wrap' }}>
+          {!shot && <button className="a-btn gold" disabled={busy} onClick={quick}>✔ ראיתי – אשר ותן פרס</button>}
+          <label className="a-btn light" style={{ display: 'inline-block' }}>📸 {shot ? 'צלמו שוב' : 'לצלם לתערוכה (לא חובה)'}
             <input type="file" accept="image/*" capture="environment" hidden onChange={e => pickFile(e.target.files?.[0])} /></label>
           <span className="a-help">בטלפון – נפתחת המצלמה. במחשב – בוחרים תמונה.</span></div>
         {shot && <>
@@ -73,7 +82,7 @@ export default function PaperCard({ s, child, settings, setSettings, papers, rel
         </>}
         {err && <p className="a-help" style={{ color: '#c0392b' }}>{err}</p>}
       </> : <p className="a-help">{sent && p?.status !== 'done' ? G`✔ הועלה – ${name} יקבל את הפרס${(ok.fix || []).length ? ' אחרי שיתקן את המילים' : ''} בכניסה הבאה למשחק.`
-        : p?.status === 'fix' ? `✍️ ${name} באמצע תיקון המילים – אחרי זה יקבל את הפרס.` : 'אין משימה פתוחה כרגע – המשימה הבאה תגיע מחר.'}</p>}
+        : p?.status === 'fix' ? `✍️ ${name} באמצע תיקון המילים – אחרי זה יקבל את הפרס.` : 'אין משימה פתוחה כרגע – הבאה תגיע בעוד כמה ימים.'}</p>}
 
       {papers.length > 0 && <>
         <h3 style={{ marginTop: 16 }}>🖼️ התערוכה של {name}</h3>

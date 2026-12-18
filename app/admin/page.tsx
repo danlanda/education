@@ -8,9 +8,9 @@ import PicturePrompt from '@/components/admin/PicturePrompt';
 import ParentPhone, { familyPhones } from '@/components/ParentPhone';
 import { deviceRole } from '@/lib/install';
 import { isGirl } from '@/lib/gender.js';
-import { api, type Row } from '@/lib/admin';
+import { api, vowelize, type Row } from '@/lib/admin';
 import { DEFAULT_SETTINGS } from '@/lib/game/content.js';
-import { isOwed, prizeTitle } from '@/lib/game/rewards.js';
+import { isOwed } from '@/lib/game/rewards.js';
 import { todoItems, ago } from '@/lib/parentTodo.js';
 import { EnergyCard } from '@/components/admin/Energy';
 
@@ -50,14 +50,7 @@ function Dashboard({ kids }: { kids: Row[] }) {
         <div className="a-card a-urgent"><h2>🎟️ בקשות לממש פרס</h2>
           <div className="a-list">{reds.map(r => <RedemptionCard key={r.id} row={r} childName={nameOf(r.child_id)} onDone={load} />)}</div></div>
       )}
-      {kids.some(k => info[k.id]?.owed?.length) && (
-        <div className="a-card a-urgent"><h2>🧾 מה אני חייב</h2>
-          {kids.filter(k => info[k.id]?.owed?.length).map(k => (
-            <a key={k.id} href={`/admin/${k.id}?tab=rewards`} style={{ textDecoration: 'none', color: 'inherit', display: 'block', padding: '6px 0' }}>
-              <b>{k.name}:</b> {info[k.id].owed.map((r: Row) => prizeTitle(r.reason)).join(' · ')} <span className="a-help">←</span></a>))}
-        </div>
-      )}
-      <WaitingCard kids={kids} info={info} />
+      <TodayCard kids={kids} info={info} reload={load} />
       <EnergyCard kids={kids} />
       <PhoneAsk />
       <PicturePrompt kids={kids} />
@@ -91,39 +84,62 @@ function Dashboard({ kids }: { kids: Row[] }) {
   );
 }
 
-/** 📱 אין עדיין טלפון של הורה שמקבל התראות → מבקשים לחבר (פעם ביום אפשר לדחות). ?setup=phone – הגיעו מסריקת הקוד */
+/** 📱 אין עדיין טלפון של הורה שמקבל התראות → מבקשים לחבר (אפשר לדחות לשבוע). ?setup=phone – הגיעו מסריקת הקוד */
 function PhoneAsk() {
   const [show, setShow] = useState(false);
   useEffect(() => {
     const setup = new URLSearchParams(location.search).has('setup');
     let later = '';
     try { later = localStorage.getItem('phoneLater') || ''; } catch {}
-    if (!setup && (deviceRole().role === 'kid' || later === new Date().toDateString())) return;
+    const daysAgo = later ? (Date.parse(new Date().toDateString()) - Date.parse(later)) / 864e5 : 99;
+    if (!setup && (deviceRole().role === 'kid' || daysAgo < 7)) return;   // "אחר כך" – חוזר רק אחרי שבוע
     familyPhones().then(n => setShow(setup || n === 0));
   }, []);
   if (!show) return null;
   return <ParentPhone banner onLater={() => { try { localStorage.setItem('phoneLater', new Date().toDateString()); } catch {} setShow(false); }} />;
 }
 
-/** 📋 מחכה לך: כל מה שהילדים מחכים בו להורה (חוץ מבקשות עזרה, מימוש ופרסים – יש להם כרטיסים משלהם למעלה).
- *  לכל דבר: למה זה חשוב לילד ובכמה זמן זה נגמר. התזכורות לטלפון יוצאות מאותה רשימה (lib/parentTodo.js). */
-function WaitingCard({ kids, info }: { kids: Row[]; info: Record<string, Row> }) {
+/** 📋 היום: כל מה שהילדים מחכים בו להורה – ולכל דבר כפתור אחד שסוגר אותו כאן, בלי לחפש בעמודים.
+ *  (בקשות עזרה ומימוש – בכרטיסים הדחופים למעלה; השאלון – בכרטיס משלו.) אותה רשימה מזינה את התזכורת היומית (lib/parentTodo.js). */
+const LETTER_QUICK = ['❤️ איזה מכתב יפה! אני גאה בך', 'וואו, כתבת ממש יפה!', '😊 נדבר על זה בערב'];
+function TodayCard({ kids, info, reload }: { kids: Row[]; info: Record<string, Row>; reload: () => void }) {
+  const [sets, setSets] = useState<Record<string, Row>>({});   // ההגדרות האחרונות ששמרנו (כמה אישורים ברצף לאותו ילד)
+  const [done, setDone] = useState<Record<string, string>>({}), [busy, setBusy] = useState('');
   const now = Date.now();
-  const items = kids.flatMap(k => info[k.id] ? todoItems({ child: k, state: info[k.id].state, ledger: (info[k.id].ledger || []).map((r: Row) => ({ ...r, child_id: k.id })), letters: (info[k.id].letters || []).map((r: Row) => ({ ...r, child_id: k.id })) }, now) : [])
-    .filter((x: Row) => !/^(ll|red|owe|pic)/.test(x.key))   // לאלה יש כרטיסים משלהם בעמוד
-    .sort((a: Row, b: Row) => (a.kind === 'setup' ? 1 : 0) - (b.kind === 'setup' ? 1 : 0));
-  if (!items.length) return null;
-  const waiting = items.filter((x: Row) => x.kind !== 'setup').length;
+  const kidOf = (id: string) => { const k = kids.find(x => x.id === id)!; return { ...k, settings: sets[id] || k.settings || {} }; };
+  const items = kids.flatMap(k => info[k.id] ? todoItems({ child: kidOf(k.id), state: info[k.id].state, ledger: (info[k.id].ledger || []).map((r: Row) => ({ ...r, child_id: k.id })), letters: (info[k.id].letters || []).map((r: Row) => ({ ...r, child_id: k.id })) }, now) : [])
+    .filter((x: Row) => !/^(ll|red|pic)/.test(x.key) || done[x.key])
+    .sort((a: Row, b: Row) => (a.kind === 'setup' ? 1 : 0) - (b.kind === 'setup' ? 1 : 0) || (a.optional ? 1 : 0) - (b.optional ? 1 : 0));
+  const shown = [...items, ...Object.keys(done).filter(k => !items.some((x: Row) => x.key === k)).map(k => ({ key: k, gone: true }))];
+  if (!shown.length) return null;
+  const run = async (x: Row, f: () => Promise<unknown>, msg: string) => { setBusy(x.key); try { await f(); setDone(d => ({ ...d, [x.key]: msg })); } catch { alert('לא הצלחתי לשמור – נסו שוב'); } setBusy(''); };
+  const saveSet = async (id: string, patch: (s: Row) => Row) => { const cur = kidOf(id).settings, next = patch(cur); await api().saveSettings(id, next); setSets(m => ({ ...m, [id]: next })); };
+  const at = () => new Date().toISOString();
+  const day = () => new Date().toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit' });
+  const actions = (x: Row) => {
+    const a = x.act || {};
+    if (a.lab) return <button className="a-btn gold" disabled={busy === x.key} onClick={() => run(x, () => saveSet(x.childId, s => ({ ...s, labOk: { ...(s.labOk || {}), [a.lab]: { at: at() } } })), 'אושר – הפרס מחכה לו במשחק')}>✔ עשינו – אשר</button>;
+    if (a.joint) return <button className="a-btn gold" disabled={busy === x.key} onClick={() => run(x, () => saveSet(x.childId, s => ({ ...s, jointOk: { id: a.joint, at: at() } })), 'אושר – הפרס מחכה לו במשחק')}>✔ עשינו – אשר</button>;
+    if (a.paper) return <><button className="a-btn gold" disabled={busy === x.key} onClick={() => run(x, () => saveSet(x.childId, s => ({ ...s, paperOk: { id: a.paper, at: at(), fix: [], nophoto: true } })), 'אושר – הפרס מחכה לו במשחק')}>✔ ראיתי – אשר</button>
+      <a className="a-btn light" href={x.href} style={{ textDecoration: 'none' }}>📸 לצלם</a></>;
+    if (x.row) return <button className="a-btn green" disabled={busy === x.key} onClick={() => run(x, async () => { await api().markLedger(x.row.id, `${x.row.reason} · ✅ ניתן ${day()}`); reload(); }, 'סומן ✓')}>✅ נתתי</button>;
+    if (x.letter) return <span className="a-chips">{LETTER_QUICK.map(q => <button key={q} className="a-chip" disabled={busy === x.key} onClick={() => run(x, async () => { const n = await vowelize(q).catch(() => ''); await api().reply(x.letter.id, q, n || q); }, 'נשלחה תשובה ✉️')}>{q}</button>)}</span>;
+    return <a className="a-btn light" href={x.href} style={{ textDecoration: 'none' }}>פתח ←</a>;
+  };
+  const open = items.filter((x: Row) => !done[x.key] && x.kind !== 'setup' && !x.optional).length;
   return (
-    <div className={'a-card wait-card' + (waiting ? ' a-urgent' : '')}>
-      <h2>{waiting ? `⏳ מחכה לך (${waiting})` : '💡 כדאי לעשות כשיש רגע'}</h2>
-      <div className="wait-list">{items.map((x: Row) => (
-        <a key={x.key} href={x.href} className={'wait-row' + (x.kind === 'setup' ? ' soft' : '')}>
+    <div className={'a-card wait-card' + (open ? ' a-urgent' : '')}>
+      <h2>{open ? `☀️ היום (${open})` : '☀️ היום – הכול סגור 🙂'}</h2>
+      {open > 0 && <p className="a-help" style={{ marginTop: -4 }}>כל דבר – קליק אחד. אין צורך לחפש בעמודים.</p>}
+      <div className="wait-list">{shown.map((x: Row) => x.gone || done[x.key] ? (
+        <div key={x.key} className="wait-row soft"><span className="wait-ic">✅</span><span className="wait-txt"><b>{done[x.key]}</b></span></div>
+      ) : (
+        <div key={x.key} className={'wait-row today-row' + (x.kind === 'setup' || x.optional ? ' soft' : '')}>
           <span className="wait-ic">{x.icon}</span>
           <span className="wait-txt"><b>{kids.length > 1 && !x.title.includes(x.name) ? x.name + ': ' : ''}{x.title}</b>
-            <small>{x.why}{x.time ? ` · ⏱️ ${x.time}` : ''}{x.kind !== 'setup' && x.exact && x.at ? ` · ${ago(x.at, now)}` : ''}</small></span>
-          <span className="wait-go">←</span>
-        </a>))}</div>
+            <small>{x.why}{x.time && !x.optional ? ` · ⏱️ ${x.time}` : ''}{x.kind !== 'setup' && x.exact && x.at ? ` · ${ago(x.at, now)}` : ''}</small>
+            <span className="today-act">{actions(x)}</span></span>
+        </div>))}</div>
     </div>
   );
 }

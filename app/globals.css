@@ -353,3 +353,8 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 .en-rate small { color: #6b6480; font-size: 13px; line-height: 1.35; }
 .en-rate em { font-style: normal; font-weight: 800; font-size: 19px; text-align: center; flex: none; display: flex; flex-direction: column; }
 .en-rate em small { font-weight: 600; font-size: 12px; }
+/* ☀️ כרטיס "היום" – כפתור אחד ליד כל דבר */
+.today-row { align-items: flex-start; }
+.today-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+.today-act .a-btn { padding: 8px 14px; font-size: 15px; min-height: 40px; }
+.today-act .a-chips { display: flex; flex-wrap: wrap; gap: 6px; }

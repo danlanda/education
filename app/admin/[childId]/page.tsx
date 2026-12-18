@@ -370,7 +370,7 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
     <>
       {(() => { const pend = (VIDEOS as Row[]).filter(v => !v.own && !v.pre && !(settings.videosOk || []).includes(v.id) && !(settings.videosNo || []).includes(v.id)).length;
         return pend && settings.videos !== false ? <a className="a-card" href="?tab=settings" style={{ display: 'block', textDecoration: 'none', color: 'inherit', background: '#fff8e1' }}>🎬 <b>{pend} סרטונים מחכים לאישור שלך</b><div className="a-help">{G("הילד רואה סרטון רק אחרי שאישרת. לחץ כדי לראות ולאשר (בהגדרות).")}</div></a> : null; })()}
-      {!settings.diagFocus?.at && <a className="a-card dg-nudge" href="?tab=picture">🧩 <b>בנו את התמונה של {child.name}</b><div className="a-help">{G("שאלון היכרות קצר לפי הגיל – איפה הוא חזק, איפה קשה לו (קריאה, כתיבה, חשבון, אנגלית) ומה כדאי לבדוק. המשחק מתאים את עצמו לפי התשובות. 5–12 דקות.")}</div></a>}
+      {/* 🧩 השאלון – תזכורת אחת בלבד, בעמוד הראשי (PicturePrompt). כאן הוא בלשונית "התמונה" */}
       {!(child.grade === 0 || child.settings?.mode === 'kinder') && <ChallengeCard s={s} child={child} ledger={d.ledger} reload={reload} />}
       <PlanCard s={s} child={child} settings={settings} setSettings={setSettings} />
       <PaperCard s={s} child={child} settings={settings} setSettings={setSettings} papers={d.papers || []} reload={reload} />
