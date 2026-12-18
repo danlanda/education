@@ -5,10 +5,11 @@
 
 create table if not exists public.family_wallets (
   family_id uuid primary key references public.families(id) on delete cascade,
-  free int not null default 0,          -- האנרגיה החינמית של החודש (מתאפסת בתחילת כל תקופה)
+  free int not null default 0,          -- האנרגיה החינמית של השבוע (מתחלפת כל יום ראשון)
   paid int not null default 0,          -- אנרגיה שנקנתה / בונוסים (מתאפסת בסוף התקופה; יכולה לרדת קצת מתחת ל־0 – "מסיימים את היום")
   period date not null,                 -- תחילת התקופה החודשית הנוכחית
-  anchor smallint not null default 1,   -- היום בחודש שבו מתחדש החינם (יום ההצטרפות, עד 28)
+  anchor smallint not null default 1,   -- היום בחודש שבו פג מה שנקנה (יום ההצטרפות, עד 28)
+  week date,                            -- תחילת השבוע הנוכחי (יום ראשון) – החינם מתחדש כל שבוע
   kids smallint not null default 1,
   plan text,                            -- מנוי פעיל (למשל 'plus'), או null
   version int not null default 0,       -- לעדכון בטוח כשכמה מכשירים משחקים יחד
@@ -28,6 +29,7 @@ create table if not exists public.energy_ledger (
 );
 -- למי שכבר הריץ את הגרסה הקודמת של הקובץ
 alter table public.energy_ledger add column if not exists secs int;
+alter table public.family_wallets add column if not exists week date;
 
 create unique index if not exists energy_ledger_ref on public.energy_ledger(family_id, ref) where ref is not null;
 create index if not exists energy_ledger_family_idx on public.energy_ledger(family_id, created_at desc);

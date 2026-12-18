@@ -17,7 +17,7 @@ export function useEnergy(kids: Row[]) {
 }
 
 export function Battery({ s, big }: { s: EnergySummary; big?: boolean }) {
-  const cap = Math.max(s.monthly, s.balance, 1);
+  const cap = Math.max(s.weekly, s.balance, 1);
   const pct = Math.max(0, Math.min(1, s.balance / cap));
   const tone = s.empty ? 'empty' : s.low ? 'low' : 'ok';
   return <div className={`en-bat ${tone} ${big ? 'big' : ''}`} role="img" aria-label={`${fmt(s.minutes)} דקות`}>
@@ -39,7 +39,7 @@ export function EnergyCard({ kids }: { kids: Row[] }) {
     <div className="en-head"><h2>⚡ דקות משחק</h2><span className="en-more">{s.empty || s.low ? 'להטעין ←' : 'פרטים ←'}</span></div>
     <Battery s={s} />
     <div className="en-line"><b>{statusLine(s)}</b></div>
-    <div className="a-help">עוד {fmt(s.refillIn)} ימים מתחדש ל־{fmt(toMin(s.monthly))} דקות חינם{s.paid > 0 ? ` · מתוכן ${fmt(toMin(s.paid))} דקות שטענתם` : ''}</div>
+    <div className="a-help">בעוד {fmt(s.refillIn)} ימים (ביום ראשון) – עוד {fmt(toMin(s.weekly))} דקות חינם{s.paid > 0 ? ` · מתוכן ${fmt(toMin(s.paid))} דקות שטענתם` : ''}</div>
   </a>;
 }
 
@@ -68,10 +68,10 @@ export function EnergyPage({ kids }: { kids: Row[] }) {
       <Battery s={s} big />
       <div className="en-line big"><b>{statusLine(s)}</b></div>
       <div className="en-split">
-        <div><b>{fmt(toMin(Math.max(0, s.free)))} דק׳</b><span>חינם החודש</span></div>
+        <div><b>{fmt(toMin(Math.max(0, s.free)))} דק׳</b><span>חינם השבוע</span></div>
         <div><b>{fmt(toMin(s.paid))} דק׳</b><span>שטענתם / בונוסים</span></div>
       </div>
-      <p className="a-help">🔄 ב־{dateHe(s.periodEnd)} הכול מתאפס ומקבלים {fmt(toMin(s.monthly))} דקות חינם חדשות. מה שלא נוצל – לא עובר.</p>
+      <p className="a-help">🔄 כל יום ראשון מתחדשות {fmt(toMin(s.weekly))} דקות חינם (מה שלא נוצל – לא עובר). מה שטענתם תקף עד {dateHe(s.periodEnd)}.</p>
       {!s.enforced && <p className="en-note">🧪 תקופת הרצה: סופרים ומראים, אבל גם אם נגמר – הילדים ממשיכים לשחק. החסימה תופעל רק אחרי חיבור תשלום.</p>}
     </div>
 
@@ -93,7 +93,7 @@ export function EnergyPage({ kids }: { kids: Row[] }) {
           <b>{fmt(toMin(p.energy))} דקות</b><span>{p.title}</span><small>⚡{fmt(p.energy)} · ₪{(p.price / toMin(p.energy) * 60).toFixed(1)} לשעה</small><strong>₪{p.price}</strong>
         </button>)}
       </div>
-      <p className="a-help" style={{ marginTop: 8 }}>⏳ טעינה תקפה עד {dateHe(s.periodEnd)} – אז הכול מתאפס.</p>
+      <p className="a-help" style={{ marginTop: 8 }}>⏳ טעינה תקפה עד {dateHe(s.periodEnd)}.</p>
       <div className="en-plan"><b>⭐ {s.planOffer.title} – ₪{s.planOffer.price} לחודש</b><span>{s.planOffer.note}. אפשר לבטל מתי שרוצים.</span><small>(יופעל יחד עם התשלום)</small></div>
       {msg && <p className="en-msg">{msg}</p>}
     </div>
@@ -107,8 +107,8 @@ export function EnergyPage({ kids }: { kids: Row[] }) {
     <div className="a-card">
       <h2>💡 איך זה עובד</h2>
       <ul className="en-how">
-        <li><b>כל חודש {fmt(toMin(FREE_BASE))} דקות חינם</b>{FREE_PER_EXTRA_KID ? `, ועוד ${fmt(toMin(FREE_PER_EXTRA_KID))} לכל ילד נוסף` : ' למשפחה'}.</li>
-        <li><b>בסוף כל חודש הכול מתאפס</b> – גם החינם, גם מה שטענתם וגם בונוסים. מה שלא נוצל לא עובר לחודש הבא.</li>
+        <li><b>כל שבוע {fmt(toMin(FREE_BASE))} דקות חינם</b>{FREE_PER_EXTRA_KID ? `, ועוד ${fmt(toMin(FREE_PER_EXTRA_KID))} לכל ילד נוסף` : ' למשפחה'}.</li>
+        <li><b>שום דבר לא נצבר:</b> החינם מתחדש כל יום ראשון, ומה שלא נוצל לא עובר. מה שטענתם ובונוסים – תקפים עד סוף החודש שלכם.</li>
         <li><b>משלמים רק על זמן פעיל:</b> כשהמסך פתוח והילד משחק, מקשיב או מדבר. מסך שעומד בצד – לא נספר.</li>
         <li><b>יש דברים יקרים יותר ופחות:</b> למידה – הכי משתלם. משחק חופשי באי – פי {R.play.rate / BASE_RATE}. שיעור חי עם דיאנה (מורה AI) – פי {R.ai.rate / BASE_RATE}, ועד {AI_MIN_PER_DAY} דקות ביום לילד.</li>
         <li><b>לא חותכים באמצע:</b> נגמר באמצע? מסיימים את מה שהתחילו (עד {GRACE_MIN} דקות), ורק אז מופיע לילד &quot;הסוללה ריקה&quot; – עם כפתור שמבקש מכם להטעין.</li>

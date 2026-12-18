@@ -4,7 +4,7 @@ import { newWallet, refresh, charge, balance, costOf, buildSummary, RATES, AI_MI
 /* ⚡ הארנק בשרת (מפתח השירות). כל שינוי ביתרה עובר כאן – הדפדפן לא יכול לשנות אותה.
    אם טבלאות האנרגיה עוד לא נוצרו (0003_energy.sql) – הכול מחזיר null והמשחק ממשיך כרגיל. */
 type Row = Record<string, any>;
-export type Wallet = { free: number; paid: number; period: string; anchor: number; kids: number; plan: string | null; version?: number };
+export type Wallet = { free: number; paid: number; period: string; anchor: number; week?: string | null; kids: number; plan: string | null; version?: number };
 
 /** חוסמים רק אחרי שחיברו חברת סליקה (PAY_PROVIDER). עד אז – סופרים ומציגים, לא עוצרים. */
 export const ENFORCE = () => !!process.env.PAY_PROVIDER;
@@ -24,17 +24,17 @@ export async function loadWallet(admin: SupabaseClient, familyId: string, today 
     const w = newWallet(today, kids);
     const { error: e2 } = await admin.from('family_wallets').insert({ family_id: familyId, ...w });
     if (e2 && e2.code !== '23505') throw e2;   // נוצר במקביל במכשיר אחר – בסדר
-    if (!e2) await admin.from('energy_ledger').insert({ family_id: familyId, delta: w.free, kind: 'grant', ref: 'grant:' + w.period, note: 'אנרגיה חינם לחודש' });
+    if (!e2) await admin.from('energy_ledger').insert({ family_id: familyId, delta: w.free, kind: 'grant', ref: 'grant:' + w.period + '|' + w.week, note: 'אנרגיה חינם לשבוע' });
     return e2 ? loadWallet(admin, familyId, today) : { ...w, version: 0 };
   }
-  const w: Wallet = { free: data.free, paid: data.paid, period: data.period, anchor: data.anchor, kids: data.kids, plan: data.plan, version: data.version };
+  const w: Wallet = { free: data.free, paid: data.paid, period: data.period, anchor: data.anchor, week: data.week, kids: data.kids, plan: data.plan, version: data.version };
   const r = refresh(w, today, kids);
-  if (r.grant || r.w.kids !== w.kids) {
+  if (r.key || r.w.kids !== w.kids) {
     const ok = await save(admin, familyId, w, r.w);
     if (!ok) return loadWallet(admin, familyId, today);
-    if (r.grant) await admin.from('energy_ledger').insert([
-      ...(r.reset ? [{ family_id: familyId, delta: -r.reset, kind: 'expire', ref: 'expire:' + w.period, note: 'מה שלא נוצל בחודש הקודם' }] : []),
-      { family_id: familyId, delta: r.grant, kind: 'grant', ref: 'grant:' + r.w.period, note: r.w.plan ? 'אנרגיה מהמנוי' : 'אנרגיה חינם לחודש' },
+    if (r.key && (r.reset || r.grant)) await admin.from('energy_ledger').insert([
+      ...(r.reset ? [{ family_id: familyId, delta: -r.reset, kind: 'expire', ref: 'expire:' + r.key, note: 'מה שלא נוצל' }] : []),
+      ...(r.grant ? [{ family_id: familyId, delta: r.grant, kind: 'grant', ref: 'grant:' + r.key, note: r.w.plan ? 'אנרגיה חינם לשבוע + מנוי' : 'אנרגיה חינם לשבוע' }] : []),
     ]);
     return { ...r.w, version: (w.version || 0) + 1 };
   }
@@ -44,7 +44,7 @@ export async function loadWallet(admin: SupabaseClient, familyId: string, today 
 /** שמירה בטוחה: רק אם אף מכשיר אחר לא שינה בינתיים (version) */
 async function save(admin: SupabaseClient, familyId: string, old: Wallet, next: Wallet) {
   const { data } = await admin.from('family_wallets')
-    .update({ free: next.free, paid: next.paid, period: next.period, anchor: next.anchor, kids: next.kids, plan: next.plan, version: (old.version || 0) + 1, updated_at: new Date().toISOString() })
+    .update({ free: next.free, paid: next.paid, period: next.period, anchor: next.anchor, week: next.week, kids: next.kids, plan: next.plan, version: (old.version || 0) + 1, updated_at: new Date().toISOString() })
     .eq('family_id', familyId).eq('version', old.version || 0).select('family_id');
   return !!(data && data.length);
 }

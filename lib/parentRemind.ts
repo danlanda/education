@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendAll, type Sub } from '@/lib/push-server';
 import { todoItems, pickReminder, goodTime } from '@/lib/parentTodo.js';
 import { ENFORCE, loadWallet } from '@/lib/energyServer';
-import { balance, daysLeft, freeMonthly, toMin as eMin, LOW_DAYS, LOW_MIN } from '@/lib/energy.js';
+import { balance, daysLeft, freeWeekly, toMin as eMin, LOW_DAYS, LOW_MIN } from '@/lib/energy.js';
 import { weekState, timeOf, toMin } from '@/lib/game/plan.js';
 import { CHALLENGE_REASON } from '@/lib/game/times.js';
 import { genderOf } from '@/lib/gender.js';
@@ -66,13 +66,13 @@ export async function remindParents(admin: SupabaseClient, np: NP, now = Date.no
         const w = await loadWallet(admin, fam);
         const empty = !!w && balance(w) <= 0, low = !!w && !empty && (eMin(balance(w)) <= LOW_MIN || daysLeft(w) <= LOW_DAYS);
         if (w && (empty || low)) {
-          const ref = `remind:${empty ? 'empty' : 'low'}:${w.period}`;
+          const ref = `remind:${empty ? 'empty' : 'low'}:${empty ? w.week || w.period : w.period}`;   // נגמר – פעם בשבוע; עומד להיגמר – פעם בחודש
           const { error } = await admin.from('energy_ledger').insert({ family_id: fam, delta: 0, kind: 'remind', ref, note: empty ? 'תזכורת: האנרגיה נגמרה' : 'תזכורת: האנרגיה עומדת להיגמר' });
           if (!error) {
             const parent = (subsAll || []).filter(s => s.family_id === fam) as Sub[];
             const r = await sendAll(parent, empty
-              ? { title: '🔋 האנרגיה של המשחק נגמרה', body: `בסוף הפעילות הנוכחית יופיע במשחק "הסוללה ריקה". טעינה לוקחת חצי דקה, או מחכים לחודש הבא (${eMin(freeMonthly(w.kids))} דקות חינם).`, url: '/admin/energy', tag: 'energy' }
-              : { title: '⚡ האנרגיה עומדת להיגמר', body: `נשארו בערך ${Math.max(1, eMin(balance(w)))} דקות למידה החודש. כדאי להטעין עכשיו, שלא ייתקעו באמצע השבוע.`, url: '/admin/energy', tag: 'energy' });
+              ? { title: '🔋 האנרגיה של המשחק נגמרה', body: `בסוף הפעילות הנוכחית יופיע במשחק "הסוללה ריקה". טעינה לוקחת חצי דקה, או מחכים ליום ראשון (${eMin(freeWeekly(w.kids))} דקות חינם חדשות).`, url: '/admin/energy', tag: 'energy' }
+              : { title: '⚡ האנרגיה עומדת להיגמר', body: `נשארו בערך ${Math.max(1, eMin(balance(w)))} דקות למידה. כדאי להטעין עכשיו, שלא ייתקעו באמצע השבוע.`, url: '/admin/energy', tag: 'energy' });
             out[fam] = { ...(out[fam] as Row || {}), energy: ref, energySent: r.sent };
           }
         }

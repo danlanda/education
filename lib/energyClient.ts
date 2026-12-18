@@ -8,7 +8,7 @@ import { newWallet, refresh, charge, balance, costOf, buildSummary, PACKS, PLAN,
 type Row = Record<string, any>;
 export type Tier = keyof typeof RATES;
 export type EnergySummary = {
-  free: number; paid: number; balance: number; minutes: number; monthly: number; period: string; periodEnd: string; refillIn: number; daysLeft: number;
+  free: number; paid: number; balance: number; minutes: number; weekly: number; period: string; periodEnd: string; weekEnd: string; refillIn: number; daysLeft: number;
   low: boolean; empty: boolean; enforced: boolean; plan: string | null; kids: number;
   usage: { id: string; name: string; learn: number; play: number; ai: number; energy: number }[];
   history: { delta: number; kind: string; child_id?: string | null; note: string; created_at: string; secs?: number }[];
@@ -28,12 +28,12 @@ function demoLoad(): Demo {
   try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
   if (!d || !d.w) {
     const w = newWallet(today, kids);
-    d = { w, ledger: [{ delta: w.free, kind: 'grant', ref: 'grant:' + w.period, note: 'אנרגיה חינם לחודש', created_at: new Date().toISOString() }] };
+    d = { w, ledger: [{ delta: w.free, kind: 'grant', ref: 'grant:' + w.period + '|' + w.week, note: 'אנרגיה חינם לשבוע', created_at: new Date().toISOString() }] };
   } else {
     const r = refresh(d.w, today, kids);
-    if (r.grant) {
-      if (r.reset) d.ledger.push({ delta: -r.reset, kind: 'expire', ref: 'expire:' + d.w.period, note: 'מה שלא נוצל בחודש הקודם', created_at: new Date().toISOString() });
-      d.ledger.push({ delta: r.grant, kind: 'grant', ref: 'grant:' + r.w.period, note: 'אנרגיה חינם לחודש', created_at: new Date().toISOString() });
+    if (r.key) {
+      if (r.reset) d.ledger.push({ delta: -r.reset, kind: 'expire', ref: 'expire:' + r.key, note: 'מה שלא נוצל', created_at: new Date().toISOString() });
+      if (r.grant) d.ledger.push({ delta: r.grant, kind: 'grant', ref: 'grant:' + r.key, note: 'אנרגיה חינם לשבוע', created_at: new Date().toISOString() });
     }
     d.w = r.w;
   }
