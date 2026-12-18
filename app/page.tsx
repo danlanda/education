@@ -8,6 +8,7 @@ import { Logo } from '@/components/Art';
 import { PENDING_KEY, createFamilyFromIntake } from '@/components/Wizard';
 import { flushPendingPicture } from '@/lib/admin';
 import { scene } from '@/lib/game/art.js';
+import { keeperSVG } from '@/lib/game/avatar.js';
 
 /* מסך הבית:
    לא מחובר → דף נחיתה להורים
@@ -16,6 +17,8 @@ export default function Home() {
   const router = useRouter();
   const [view, setView] = useState<'loading' | 'landing' | 'choose'>('loading');
   const [kids, setKids] = useState<Row[]>([]);
+  const [keeper, setKeeper] = useState('');
+  useEffect(() => { setKeeper(keeperSVG({}, { look: { body: 'boy' } })); }, []);   // הדמות נבנית רק בדפדפן (מזהים ייחודיים ב־SVG)
 
   useEffect(() => {
     (async () => {
@@ -67,9 +70,17 @@ export default function Home() {
           </div>
           <div className="lp-art">
             <div dangerouslySetInnerHTML={{ __html: scene('library', { eraser: true }) }} style={{ height: '100%' }} />
+            {keeper && <div className="lp-keeper" aria-hidden="true" dangerouslySetInnerHTML={{ __html: keeper }} />}
+            <span className="lp-float f1" aria-hidden="true">⭐⭐⭐</span>
+            <span className="lp-float f2" aria-hidden="true">+18 🪙</span>
+            <span className="lp-float f3" aria-hidden="true">הַדַּף נִצַּל!</span>
             <div className="lp-bubble"><img src="/guide/yuval.jpg" alt="יובל" /><span>&quot;מִישֶׁהוּ מוֹחֵק דַּפִּים מִסֵּפֶר הַזְּמַן... אֲנִי צָרִיךְ אֶת הָעֶזְרָה שֶׁלְּךָ!&quot;</span></div>
           </div>
         </div>
+        <div className="lp-worlds" aria-label="העולמות במשחק">
+          {[['🏛️', 'גיבורים מההיסטוריה'], ['🔭', 'חלל'], ['🐙', 'טבע וים'], ['🧪', 'מעבדת ניסויים'], ['✨', 'קסם המילים'], ['📜', 'סיפורי המצאות'], ['🔤', 'אנגלית עם דיאנה'], ['✖️', 'לוח הכפל'], ['🪙', 'כסף וחשבון']].map(([e, t]) => <span key={t}><i>{e}</i>{t}</span>)}
+        </div>
+        <div className="lp-trust"><span>✓ בלי פרסומות</span><span>✓ לפי תוכנית הלימודים של משרד החינוך</span><span>✓ ההורים מאשרים כל פרס</span></div>
         <div className="lp-feats">
           <div className="lp-feat"><div className="e">🧩</div><b>מותאם בדיוק לילד</b><span>שאלון היכרות קצר, ומדידה תוך כדי משחק: המשחק יודע איפה הוא חזק ואיפה צריך חיזוק – ומשנה את הרמה בהתאם.</span></div>
           <div className="lp-feat"><div className="e">📚</div><b>כל המקצועות, בתוך סיפור</b><span>קריאה והבנה, חשבון ולוח הכפל, אנגלית, מדע וכסף – עם גיבורים מההיסטוריה, חלל, ים ומעבדה. ובגן חובה: אותיות וחשבון ראשון, הכול בקול.</span></div>
