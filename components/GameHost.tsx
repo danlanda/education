@@ -7,6 +7,7 @@ import '@/app/island.css';
 import '@/app/decor.css';
 import '@/app/critters.css';
 import '@/app/arcade.css';
+import '@/app/kplay.css';
 import '@/app/islandui.css';
 import { createGame } from '@/lib/game/engine.js';
 import { supabaseStore, demoStore, setDemoKey } from '@/lib/game/store.js';
