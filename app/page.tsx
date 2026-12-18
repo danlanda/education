@@ -56,7 +56,7 @@ export default function Home() {
   return (
     <div className="lp">
       <div className="lp-wrap">
-        <div className="lp-top"><Logo size={48} /><a href="/login">כניסת הורים</a></div>
+        <div className="lp-top"><img src="/brand/logo-horizontal-ondark.svg" alt="שומרי הזמן" style={{ height: 52, width: 'auto' }} /><a href="/login">כניסת הורים</a></div>
         <div className="lp-hero">
           <div>
             <h1>משחק הרפתקאות שלומד להכיר את הילד שלך.</h1>

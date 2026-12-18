@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { DEMO, sb } from '@/lib/supabase/client';
-import { Logo } from '@/components/Art';
 import { authErrorHe } from '@/lib/authErrors';
 import GoogleButton from '@/components/GoogleButton';
 
@@ -55,8 +54,8 @@ export default function Login() {
   return (
     <div className="a-auth">
       <form className="a-auth-card" onSubmit={submit}>
-        <Logo />
-        <h1>שומרי הזמן</h1>
+        <img src="/brand/logo-stacked-light.svg" alt="" style={{ display: 'block', height: 110, width: 'auto', margin: '0 auto 6px' }} />
+        <h1 style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>שומרי הזמן</h1>
         <div className="a-sub">{mode === 'in' ? 'כניסת הורים' : mode === 'up' ? 'הרשמה – הורה חדש' : mode === 'forgot' ? 'שכחתי סיסמה – נשלח לך קישור למייל' : 'בחר סיסמה חדשה'}</div>
         {(mode === 'in' || mode === 'up') && <GoogleButton next={(() => { if (typeof window === 'undefined') return '/'; const n = new URLSearchParams(window.location.search).get('next') || ''; return /^\/(play|admin)(\/[\w-]*)?$/.test(n) ? n : '/'; })()} label={mode === 'up' ? 'הרשמה עם Google' : 'כניסה עם Google'} onError={t => setMsg({ err: true, t })} />}
         {mode !== 'reset' && <><label className="a-label">אימייל</label>

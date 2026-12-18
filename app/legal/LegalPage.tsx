@@ -15,7 +15,7 @@ export default function LegalPage({ title, children, other }: { title: string; c
   return (
     <div className="lg">
       <div className="lg-wrap">
-        <div className="lg-top"><a href="/">→ שׁוֹמְרֵי הַזְּמַן</a><a href={other.href}>{other.label}</a></div>
+        <div className="lg-top"><a href="/" aria-label="שומרי הזמן – לדף הבית"><img src="/brand/logo-horizontal-light.svg" alt="שומרי הזמן" style={{ height: 40, width: 'auto', display: 'block' }} /></a><a href={other.href}>{other.label}</a></div>
         <article className="lg-doc">
           <h1>{title}</h1>
           <p className="lg-date">עודכן לאחרונה: {LEGAL_UPDATED}</p>
