@@ -7,8 +7,8 @@ import WhoPlays from '@/components/WhoPlays';
 import { Logo } from '@/components/Art';
 import { PENDING_KEY, createFamilyFromIntake } from '@/components/Wizard';
 import { flushPendingPicture } from '@/lib/admin';
-import { scene } from '@/lib/game/art.js';
 import { keeperSVG } from '@/lib/game/avatar.js';
+import { PACKS, PLAN, FREE_BASE, RATES, BONUS, DIANA, DIANA_PACKS, toMin } from '@/lib/energy.js';
 
 /* מסך הבית:
    לא מחובר → דף נחיתה להורים
@@ -56,51 +56,225 @@ export default function Home() {
 
   if (view === 'choose') return <WhoPlays kids={kids} />;
 
+  return <Landing keeper={keeper} />;
+}
+
+/* ===== דף הנחיתה להורים =====
+   מבנה של דפי בית מובילים: כותרת קצרה + כפתור אחד, צילומי מסך אמיתיים, 3 יתרונות, איך מתחילים, שאלות, קריאה לפעולה בסוף.
+   כל טקסט – משפט אחד. הצילומים ב־public/landing (צולמו ממצב ההדגמה). */
+const CTA = '/start';
+
+function Phone({ src, alt, className = '' }: { src: string; alt: string; className?: string }) {
+  return <div className={'lx-phone ' + className}><img src={src} alt={alt} loading="lazy" decoding="async" /></div>;
+}
+
+const FAQ: [string, React.ReactNode][] = [
+  ['לאיזה גיל זה מתאים?', 'מגן חובה ועד כיתה ו׳. התוכן והרמה נקבעים לפי הכיתה של הילד.'],
+  ['כמה זה עולה?', <>מתחילים בחינם: {toMin(FREE_BASE)} דקות למידה בכל שבוע, בלי כרטיס אשראי. רוצים יותר? <a href="#price">כל המחירים</a>.</>],
+  ['הילד שלי לא אוהב לקרוא. זה יתאים?', 'בדיוק בשבילו. טקסטים קצרים, ניקוד, והקראה בלחיצה. בגן חובה – הכול בקול.'],
+  ['כמה זמן מסך זה?', 'אתם קובעים. משימה לוקחת בערך 4 דקות, ואפשר להגביל כמה פרקים ביום.'],
+  ['על איזה מכשיר משחקים?', 'מחשב, טאבלט או טלפון – ישר מהדפדפן, בלי להוריד אפליקציה.'],
+  ['מה עם הפרטיות של הילד?', <>בלי פרסומות, ולא מוכרים מידע. הפרטים ב<a href="/privacy">מדיניות הפרטיות</a>.</>],
+];
+
+function Landing({ keeper }: { keeper: string }) {
   return (
-    <div className="lp">
-      <div className="lp-wrap">
-        <div className="lp-top"><img src="/brand/logo-horizontal-ondark.svg" alt="שומרי הזמן" style={{ height: 52, width: 'auto' }} /><a href="/login">כניסת הורים</a></div>
-        <div className="lp-hero">
-          <div>
-            <h1>משחק הרפתקאות שלומד להכיר את הילד שלך.</h1>
-            <p className="lp-lead">קריאה, חשבון, אנגלית ומדע – בקצב שלו, סביב מה שהוא אוהב.</p>
-            <p>המוחק מוחק את כל הידע של העולם, והילד שלכם מציל אותו – פרק אחרי פרק. המשחק מתאים את עצמו לגיל, לחוזקות ולקשיים של כל ילד, לפי תוכנית הלימודים. משימות קצרות, הצלחה בכל צעד, ואתם בתוך המשחק.</p>
-            <a className="lp-cta" href="/start">בואו נתחיל ✨</a>
-            <span className="lp-small">מגן חובה עד כיתה ו׳ · מחשב, טאבלט וטלפון</span>
+    <div className="lx">
+      <header className="lx-nav">
+        <div className="lx-in">
+          <a href="/" className="lx-logo" aria-label="שומרי הזמן – דף הבית"><img src="/brand/logo-horizontal-ondark.svg" alt="שומרי הזמן" /></a>
+          <nav className="lx-links" aria-label="ניווט">
+            <a href="#why">מה שונה כאן</a><a href="#game">איך זה עובד</a><a href="#price">מחירים</a><a href="#faq">שאלות</a>
+          </nav>
+          <div className="lx-navend"><a href="/login" className="lx-login">כניסה</a><a href={CTA} className="lx-btn sm">להתחיל בחינם</a></div>
+        </div>
+      </header>
+
+      <section className="lx-hero">
+        <div className="lx-in lx-hero-grid">
+          <div className="lx-hero-copy">
+            <span className="lx-eyebrow">מגן חובה עד כיתה ו׳</span>
+            <h1>הם לומדים כדי לנצח.<br /><em>אתם קובעים את הפרס.</em></h1>
+            <p className="lx-sub">משחק הרפתקאות בעברית: על כל משימה בקריאה, חשבון או אנגלית מרוויחים כרטיסים – ומחליפים אותם בפרס אמיתי שקבעתם יחד.</p>
+            <div className="lx-ctas">
+              <a href={CTA} className="lx-btn">להתחיל בחינם</a>
+              <a href="#why" className="lx-ghost">מה שונה כאן?</a>
+            </div>
+            <p className="lx-micro">50 דקות בשבוע בחינם · בלי כרטיס אשראי</p>
           </div>
-          <div className="lp-art">
-            <div dangerouslySetInnerHTML={{ __html: scene('library', { eraser: true }) }} style={{ height: '100%' }} />
-            {keeper && <div className="lp-keeper" aria-hidden="true" dangerouslySetInnerHTML={{ __html: keeper }} />}
-            <span className="lp-float f1" aria-hidden="true">⭐⭐⭐</span>
-            <span className="lp-float f2" aria-hidden="true">+18 🪙</span>
-            <span className="lp-float f3" aria-hidden="true">הַדַּף נִצַּל!</span>
-            <div className="lp-bubble"><img src="/guide/yuval.jpg" alt="יובל" /><span>&quot;מִישֶׁהוּ מוֹחֵק דַּפִּים מִסֵּפֶר הַזְּמַן... אֲנִי צָרִיךְ אֶת הָעֶזְרָה שֶׁלְּךָ!&quot;</span></div>
+          <div className="lx-hero-art" aria-hidden="true">
+            <div className="lx-glow" />
+            <Phone src="/landing/win.webp" alt="" className="back" />
+            <Phone src="/landing/story.webp" alt="" className="front" />
+            {keeper && <div className="lx-keeper" dangerouslySetInnerHTML={{ __html: keeper }} />}
+            <span className="lx-chip c1">⭐⭐⭐</span>
+            <span className="lx-chip c2">+18 🪙</span>
           </div>
         </div>
-        <div className="lp-worlds" aria-label="העולמות במשחק">
-          {[['🏛️', 'גיבורים מההיסטוריה'], ['🔭', 'חלל'], ['🐙', 'טבע וים'], ['🧪', 'מעבדת ניסויים'], ['✨', 'קסם המילים'], ['📜', 'סיפורי המצאות'], ['🔤', 'אנגלית עם דיאנה'], ['✖️', 'לוח הכפל'], ['🪙', 'כסף וחשבון']].map(([e, t]) => <span key={t}><i>{e}</i>{t}</span>)}
-        </div>
-        <div className="lp-trust"><span>✓ בלי פרסומות</span><span>✓ לפי תוכנית הלימודים של משרד החינוך</span><span>✓ ההורים מאשרים כל פרס</span></div>
-        <div className="lp-feats">
-          <div className="lp-feat"><div className="e">🧩</div><b>מותאם בדיוק לילד</b><span>שאלון היכרות קצר, ומדידה תוך כדי משחק: המשחק יודע איפה הוא חזק ואיפה צריך חיזוק – ומשנה את הרמה בהתאם.</span></div>
-          <div className="lp-feat"><div className="e">📚</div><b>כל המקצועות, בתוך סיפור</b><span>קריאה והבנה, חשבון ולוח הכפל, אנגלית, מדע וכסף – עם גיבורים מההיסטוריה, חלל, ים ומעבדה. ובגן חובה: אותיות וחשבון ראשון, הכול בקול.</span></div>
-          <div className="lp-feat"><div className="e">🎯</div><b>מצליח כל הזמן</b><span>משימות של 4 דקות, רמזים במקום כישלון, ופרסים קטנים בעולם האמיתי שאתם מאשרים.</span></div>
-          <div className="lp-feat"><div className="e">📞</div><b>אתם בתוך המשחק</b><span>הוא &quot;מתקשר&quot; אליכם כשהוא נתקע, אתם שולחים חידות ועונים למכתבים שלו, ומקבלים התראה לטלפון.</span></div>
-        </div>
-        <div className="lp-how">
-          <h2>איך מתחילים? ארבעה צעדים, בערך רבע שעה</h2>
-          <div className="lp-steps">
-            <div><i>1</i><b>על הילד – ההורה לבד</b><span>שם, כיתה, מה הוא אוהב, ושאלון היכרות לפי הגיל: איפה הוא חזק, איפה קשה לו ולמה. המשחק מתאים את עצמו לתשובות.</span></div>
-            <div><i>2</i><b>חשבון הורה</b><span>מייל וסיסמה – כדי לשמור את ההתקדמות. דקה.</span></div>
-            <div><i>3</i><b>הטלפון שלך</b><span>מוסיפים את המשחק למסך הבית ומאשרים התראות – כדי לדעת מתי הוא שיחק, נתקע או צריך אישור.</span></div>
-            <div><i>4</i><b>בונים יחד – ההורה והילד</b><span>בפעם הראשונה יושבים יחד: הילד בוחר נושאים, אתם בוחרים מה לחזק, קובעים זמני משחק וסוגרים את הפרסים.</span></div>
+        <ul className="lx-trust lx-in" aria-label="למה להורים נוח">
+          <li>לפי תוכנית משרד החינוך</li><li>ניקוד והקראה בכל מסך</li><li>בלי פרסומות</li><li>אתם מאשרים כל פרס</li>
+        </ul>
+      </section>
+
+
+
+
+
+      <section className="lx-sec lx-light" id="why">
+        <div className="lx-in">
+          <div className="lx-head"><span className="lx-eyebrow">מה שונה כאן</span><h2>לא עוד אפליקציית תרגול.</h2>
+            <p className="lx-lead">יש הרבה משחקי לימוד. ההבדל הוא במנגנון – מה גורם לילד לרצות לחזור, ולחשוב לפני שהוא לוחץ.</p></div>
+          <div className="lx-vs" role="table" aria-label="השוואה">
+            <div className="lx-vs-row head" role="row"><span role="columnheader">ברוב האפליקציות</span><span role="columnheader">בשומרי הזמן</span></div>
+            {[['פרס = מדבקה על המסך', 'פרס אמיתי שאתם קובעים: סרט, ארוחה אהובה, זמן מסך'],
+              ['לוחצים עד שזה יוצא נכון', 'טעות עולה מטבע – חושבים לפני שלוחצים'],
+              ['משחקים קודם, לומדים אולי', 'קודם משימה, ורק אז פרס'],
+              ['ההורה מקבל דוח', 'ההורה בתוך המשחק: מאשר פרסים, ועונה כשהילד "מתקשר"'],
+              ['מבחן שמלחיץ', 'תחרויות שמתחילות לאט, ומאיצות רק כשמצליחים'],
+              ['תרגיל אחרי תרגיל', 'סיפור בהמשכים – רוצים לדעת מה קורה בפרק הבא'],
+              ['מנוי חודשי קבוע', 'משלמים רק על דקות משחק. 50 דקות בשבוע בחינם']].map(([a, b]) => (
+              <div className="lx-vs-row" role="row" key={a}><span role="cell">{a}</span><span role="cell">{b}</span></div>))}
           </div>
-          <a className="lp-cta" href="/start">בואו נתחיל ✨</a>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 18, marginTop: 34, fontSize: 14, opacity: .75 }}>
-          <a href="/privacy" style={{ color: 'inherit' }}>מדיניות פרטיות</a><a href="/terms" style={{ color: 'inherit' }}>תנאי שימוש</a>
+      </section>
+      <section className="lx-sec lx-dark" id="game">
+        <div className="lx-in">
+          <div className="lx-head"><span className="lx-eyebrow">איך המשחק עובד</span><h2>לומדים, מרוויחים, בוחרים פרס.</h2></div>
+          <ol className="lx-loop">
+            <li><span>📖</span><b>פותרים משימה</b><small>בתוך הסיפור</small></li>
+            <li><span>🪙</span><b>מרוויחים מטבעות</b><small>על כל תשובה נכונה</small></li>
+            <li><span>🎟️</span><b>אוספים כרטיסים</b><small>על כל דף שניצל</small></li>
+            <li><span>🎁</span><b>בוחרים פרס אמיתי</b><small>ואתם מאשרים</small></li>
+          </ol>
+          <div className="lx-mech">
+            {[['/landing/prizes.webp', 'פרסים אמיתיים', 'ארוחה אהובה, סרט, זמן מסך. אתם קובעים מה יש ובכמה כרטיסים.'],
+              ['/landing/duel.webp', 'תחרויות', 'קרב בזק, ספרינט כפל ומרוץ בסוף כל פרק. המהירות עולה רק כשמצליחים.'],
+              ['/landing/cards.webp', 'קלפים ואוסף', 'חיות נסתרות וקלפי גיבורים מחכים בכל פרק.'],
+              ['/landing/shop.webp', 'חנות', 'בגדים, כובעים וחיות מחמד לדמות – קונים במטבעות.']].map(([src, t, d]) => (
+              <figure key={t}><Phone src={src} alt={t} /><figcaption><b>{t}</b><span>{d}</span></figcaption></figure>
+            ))}
+          </div>
+          <ul className="lx-extras">
+            <li>🧰 תיבת אוצר בסוף כל פרק</li><li>🎡 גלגל מזל</li><li>🔥 רצף ימים</li><li>📞 טלפון להורה כשנתקעים</li><li>🪙 טעות עולה מטבע – חושבים לפני שלוחצים</li>
+          </ul>
         </div>
-      </div>
+      </section>
+      <section className="lx-sec lx-light alt" id="how">
+        <div className="lx-in">
+          <div className="lx-head"><span className="lx-eyebrow">ככה זה נראה</span><h2>כל פרק: סיפור, משימה, ניצחון.</h2></div>
+          <div className="lx-show">
+            {[['/landing/story.webp', '1', 'סיפור קצר', 'גיבור מההיסטוריה צריך עזרה. קוראים עמוד אחד.'],
+              ['/landing/task.webp', '2', 'משימה', 'שאלה בקריאה, בחשבון או באנגלית. טעות? רמז ועוד ניסיון.'],
+              ['/landing/win.webp', '3', 'ניצחון', 'הדף ניצל! כוכבים, מטבעות ותיבת אוצר.']].map(([src, n, t, d]) => (
+              <figure key={n}><Phone src={src} alt={t} /><figcaption><i>{n}</i><b>{t}</b><span>{d}</span></figcaption></figure>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="lx-sec lx-light">
+        <div className="lx-in lx-split">
+          <div className="lx-split-copy">
+            <span className="lx-eyebrow">לגן חובה</span>
+            <h2>לא יודעים לקרוא? לא צריך.</h2>
+            <p>הכול מוקרא בקול: אותיות, צלילים, ספירה ומספרים. הילד משחק לבד.</p>
+          </div>
+          <Phone src="/landing/gan.webp" alt="משחק אותיות לגן חובה" />
+        </div>
+      </section>
+
+      <section className="lx-sec lx-light alt" id="parents">
+        <div className="lx-in lx-split rev">
+          <div className="lx-split-copy">
+            <span className="lx-eyebrow">להורים</span>
+            <h2>רואים בדיוק איפה הוא עומד.</h2>
+            <ul className="lx-checks">
+              <li>התקדמות מול תוכנית הלימודים של הכיתה</li>
+              <li>אתם קובעים זמני משחק ופרסים אמיתיים</li>
+              <li>התראה לטלפון כשצריך אתכם – לא יותר</li>
+            </ul>
+          </div>
+          <Phone src="/landing/parent.webp" alt="אזור ההורים" />
+        </div>
+      </section>
+
+      <section className="lx-sec lx-light">
+        <div className="lx-in">
+          <div className="lx-head"><span className="lx-eyebrow">9 עולמות</span><h2>הרבה יותר מתרגילים.</h2></div>
+          <div className="lx-worlds">
+            {[['🏛️', 'גיבורים מההיסטוריה'], ['🔭', 'חלל'], ['🐙', 'טבע וים'], ['🧪', 'מעבדת ניסויים'], ['✨', 'קסם המילים'], ['📜', 'סיפורי המצאות'], ['🔤', 'אנגלית'], ['✖️', 'לוח הכפל'], ['🪙', 'כסף וחשבון']].map(([e, t]) => <span key={t}><i>{e}</i>{t}</span>)}
+          </div>
+        </div>
+      </section>
+
+
+      <section className="lx-sec lx-light alt" id="price">
+        <div className="lx-in">
+          <div className="lx-head"><span className="lx-eyebrow">מחירים</span><h2>משלמים רק על זמן משחק.</h2>
+            <p className="lx-lead">לכל משפחה יש סוללת אנרגיה ⚡. דקת למידה = {RATES.learn.rate}⚡, והסוללה מתמלאת בחינם כל שבוע.</p></div>
+          <p className="lx-launch">🎉 בתקופת ההשקה האנרגיה לא נגמרת – הכול בחינם.</p>
+          <div className="lx-prices">
+            <div className="lx-price">
+              <b>חינם</b><div className="amt">0 ₪</div><span className="per">{toMin(FREE_BASE)} דקות למידה בשבוע</span>
+              <ul><li>מתמלא כל יום ראשון</li><li>בלי כרטיס אשראי</li><li>מה שלא נוצל – לא עובר לשבוע הבא</li></ul>
+            </div>
+            <div className="lx-price hot">
+              <span className="tag">רוצים עוד?</span>
+              <b>טעינה חד־פעמית</b>
+              <div className="rows">{PACKS.map(k => <div key={k.id} className={k.best ? 'best' : ''}><span>{toMin(k.energy)} דקות{k.best ? <em>הכי משתלם</em> : null}</span><strong>{k.price} ₪</strong></div>)}</div>
+              <ul><li>תקף עד סוף החודש</li><li>מנצלים קודם את החינם</li></ul>
+            </div>
+            <div className="lx-price">
+              <b>מנוי חודשי</b><div className="amt">{PLAN.price} ₪<small>/ חודש</small></div><span className="per">{toMin(PLAN.energy).toLocaleString('he-IL')} דקות בחודש</span>
+              <ul><li>בנוסף ל־{toMin(FREE_BASE)} הדקות החינמיות</li><li>לכמה ילדים במשפחה</li><li>מתחדש כל חודש</li></ul>
+            </div>
+          </div>
+          <div className="lx-rules">
+            <div><span>⏱️</span><p>סופרים רק זמן פעיל. תפריטים והגדרות – בחינם.</p></div>
+            <div><span>✅</span><p>לא נגמר באמצע משימה – תמיד מסיימים את מה שהתחילו.</p></div>
+            <div><span>🎯</span><p>עמדתם ביעד השבועי? {toMin(BONUS.weekGoal)} דקות מתנה.</p></div>
+            <div><span>🔔</span><p>תזכורת לטלפון לפני שהסוללה נגמרת.</p></div>
+            <div><span>🛍️</span><p>משחק חופשי (חנות, אוסף) – {RATES.play.rate}⚡ לדקה.</p></div>
+            <div><span>🎙️</span><p>{DIANA.label}: {DIANA.trialLessons} שיעורים במתנה, ואז {DIANA_PACKS[0].lessons} שיעורים ב־{DIANA_PACKS[0].price} ₪.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="lx-sec lx-light">
+        <div className="lx-in">
+          <div className="lx-head"><span className="lx-eyebrow">איך מתחילים</span><h2>3 צעדים, כרבע שעה.</h2></div>
+          <ol className="lx-steps">
+            <li><i>1</i><b>מספרים על הילד</b><span>שם, כיתה ומה הוא אוהב.</span></li>
+            <li><i>2</i><b>פותחים חשבון</b><span>עם מייל או Google.</span></li>
+            <li><i>3</i><b>בונים יחד עם הילד</b><span>הוא בוחר נושאים, אתם בוחרים פרסים.</span></li>
+          </ol>
+          <div className="lx-center"><a href={CTA} className="lx-btn">להתחיל בחינם</a></div>
+        </div>
+      </section>
+
+      <section className="lx-sec lx-light alt" id="faq">
+        <div className="lx-in lx-narrow">
+          <div className="lx-head"><span className="lx-eyebrow">שאלות</span><h2>שאלות נפוצות</h2></div>
+          <div className="lx-faq">
+            {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="lx-final">
+        <div className="lx-in">
+          <h2>מוכנים להציל את הדף הראשון?</h2>
+          <p>ההרשמה לוקחת כמה דקות. 50 דקות בשבוע בחינם.</p>
+          <a href={CTA} className="lx-btn">להתחיל בחינם</a>
+        </div>
+      </section>
+
+      <footer className="lx-foot">
+        <div className="lx-in">
+          <img src="/brand/logo-horizontal-ondark.svg" alt="שומרי הזמן" />
+          <nav><a href="/privacy">מדיניות פרטיות</a><a href="/terms">תנאי שימוש</a><a href="/login">כניסת הורים</a></nav>
+          <small>© {new Date().getFullYear()} שומרי הזמן</small>
+        </div>
+      </footer>
     </div>
   );
 }
