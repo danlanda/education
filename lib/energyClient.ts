@@ -32,7 +32,7 @@ function demoLoad(): Demo {
   } else {
     const r = refresh(d.w, today, kids);
     if (r.grant) {
-      if (r.reset) d.ledger.push({ delta: -r.reset, kind: 'expire', ref: 'expire:' + d.w.period, note: 'החינם של החודש הקודם', created_at: new Date().toISOString() });
+      if (r.reset) d.ledger.push({ delta: -r.reset, kind: 'expire', ref: 'expire:' + d.w.period, note: 'מה שלא נוצל בחודש הקודם', created_at: new Date().toISOString() });
       d.ledger.push({ delta: r.grant, kind: 'grant', ref: 'grant:' + r.w.period, note: 'אנרגיה חינם לחודש', created_at: new Date().toISOString() });
     }
     d.w = r.w;

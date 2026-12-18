@@ -6,7 +6,7 @@
 create table if not exists public.family_wallets (
   family_id uuid primary key references public.families(id) on delete cascade,
   free int not null default 0,          -- האנרגיה החינמית של החודש (מתאפסת בתחילת כל תקופה)
-  paid int not null default 0,          -- אנרגיה שנקנתה / בונוסים (לא פגה; יכולה לרדת קצת מתחת ל־0 – "מסיימים את היום")
+  paid int not null default 0,          -- אנרגיה שנקנתה / בונוסים (מתאפסת בסוף התקופה; יכולה לרדת קצת מתחת ל־0 – "מסיימים את היום")
   period date not null,                 -- תחילת התקופה החודשית הנוכחית
   anchor smallint not null default 1,   -- היום בחודש שבו מתחדש החינם (יום ההצטרפות, עד 28)
   kids smallint not null default 1,

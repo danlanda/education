@@ -33,7 +33,7 @@ export async function loadWallet(admin: SupabaseClient, familyId: string, today 
     const ok = await save(admin, familyId, w, r.w);
     if (!ok) return loadWallet(admin, familyId, today);
     if (r.grant) await admin.from('energy_ledger').insert([
-      ...(r.reset ? [{ family_id: familyId, delta: -r.reset, kind: 'expire', ref: 'expire:' + w.period, note: 'החינם של החודש הקודם' }] : []),
+      ...(r.reset ? [{ family_id: familyId, delta: -r.reset, kind: 'expire', ref: 'expire:' + w.period, note: 'מה שלא נוצל בחודש הקודם' }] : []),
       { family_id: familyId, delta: r.grant, kind: 'grant', ref: 'grant:' + r.w.period, note: r.w.plan ? 'אנרגיה מהמנוי' : 'אנרגיה חינם לחודש' },
     ]);
     return { ...r.w, version: (w.version || 0) + 1 };
