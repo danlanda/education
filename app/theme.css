@@ -1,0 +1,97 @@
+/* ==========================================================================
+   שומרי הזמן – שכבת עיצוב 2 ("שמי ההרפתקה")
+   נטען אחרי game.css ו־kinder.css ודורס רק את מה שצריך:
+   רקע שמיים בהיר ושמח במקום לילה קודר, סרגל עליון נקי (בלי מוזיקה/עזרה – עברו לתפריט),
+   סרגל טאבים מעוגן לתחתית שלא מכסה תוכן, כרטיסים מבריקים, תנועה עדינה בכניסה למסך.
+   ========================================================================== */
+:root{
+  --sky1:#38a3ff; --sky2:#4b6cf2; --sky3:#5a42d8;
+  --panel1:#4d48dc; --panel2:#3729ad; --panel-edge:#160f57;
+  --glass:rgba(16,20,92,.55);
+}
+
+/* ---------- רקע: שמיים של בוקר־ערב עם עננים רכים ---------- */
+.kg{
+  background-color:var(--sky2);
+  background-image:
+    radial-gradient(55% 38% at 50% -6%,rgba(255,236,186,.6) 0%,rgba(255,236,186,0) 70%),
+    radial-gradient(80% 55% at 105% 0%,#45c4ff 0%,rgba(69,196,255,0) 62%),
+    radial-gradient(85% 60% at -8% 104%,#a252ff 0%,rgba(162,82,255,0) 60%),
+    linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 46%,var(--sky3) 100%);
+}
+/* עננים רכים במקום כוכבים */
+.kg::before{opacity:1;animation:v2drift 60s linear infinite alternate;background-repeat:no-repeat;
+  background-image:
+    radial-gradient(ellipse 26% 9% at 10% 92%,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 18% 7% at 22% 86%,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 30% 10% at 88% 96%,rgba(255,255,255,.26) 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 16% 6% at 78% 22%,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 14% 5% at 16% 30%,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 70%)}
+.kg::after{opacity:.7;animation:twinkle 6s ease-in-out infinite;
+  background-image:radial-gradient(2px 2px at 12% 14%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 36% 8%,#fff6c8 50%,transparent 51%),
+    radial-gradient(2px 2px at 64% 18%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 90% 40%,#fff6c8 50%,transparent 51%),
+    radial-gradient(1.6px 1.6px at 6% 58%,#fff 50%,transparent 51%)}
+@keyframes v2drift{from{transform:translateX(-2%)}to{transform:translateX(2%)}}
+@media (prefers-reduced-motion:reduce){.kg::before,.kg::after{animation:none}}
+
+/* ---------- סרגל עליון: זכוכית, פחות כפתורים ---------- */
+#topbar{background:linear-gradient(180deg,rgba(22,28,120,.82),rgba(22,28,120,.58));border-bottom:1px solid rgba(255,255,255,.16);
+  box-shadow:0 8px 24px rgba(12,10,70,.22)}
+#soundBtn{display:none}                      /* 🎵 עבר לתפריט */
+.kg:not(.kids) #helpBtn{display:none}      /* ❓ עבר לתפריט (בגן נשאר – "תַּקְרִיא לִי שׁוּב") */
+.res{border-radius:999px;background:rgba(10,12,64,.5);border:2px solid rgba(255,255,255,.16);box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.iconbtn{background:linear-gradient(#7590ff,#4a5ee6);border-color:var(--panel-edge);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 3px 0 var(--panel-edge)}
+.pav{border-radius:50%;background:linear-gradient(#ffe08a,#f5a84a)}
+.xp{background:rgba(10,12,64,.55);border-color:rgba(255,255,255,.18)}
+.prank{color:#e4ecff}
+
+/* ---------- סרגל טאבים: מעוגן לתחתית, טאב פעיל זהוב ---------- */
+#tabbar{padding:0}
+#tabbar .tabs{max-width:none;gap:6px;border-radius:28px 28px 0 0;border:0;border-top:3px solid var(--panel-edge);
+  padding:8px max(10px,calc(50% - 360px)) max(8px,env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#3d36c4,#271c8c);box-shadow:inset 0 2px 0 rgba(255,255,255,.22),0 -10px 30px rgba(14,10,80,.3)}
+.tab{color:#cfd6ff}
+.tab.on{background:linear-gradient(#ffe36e,#f6a817);color:var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 4px 0 #a45c00,0 8px 18px rgba(246,168,23,.45);transform:translateY(-12px)}
+.badge{min-width:18px;height:18px;padding:0 5px;font-size:11px;line-height:13px;border-width:2px;animation:none;top:0}
+.tab.on .badge{display:none}
+
+/* ---------- כרטיסים: מבריקים, עם עומק ---------- */
+.uicard{background:linear-gradient(180deg,var(--panel1) 0%,var(--panel2) 100%);border-color:var(--panel-edge);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -3px 0 rgba(0,0,0,.12),0 6px 0 var(--panel-edge),0 20px 40px rgba(20,10,90,.3)}
+.uicard h3 small{color:#e4e2ff}
+.quest{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.14)}
+.quest .qi{background:linear-gradient(#6f8bff,#4a5ee6);border-color:var(--panel-edge)}
+.world{border-color:var(--panel-edge);box-shadow:0 5px 0 var(--panel-edge),0 14px 26px rgba(20,10,90,.28)}
+.world .wtxt{background:linear-gradient(90deg,#3a2fb5,#4d48dc)}
+.world.locked .wtxt{background:#3a3486}
+.hero{border-color:var(--panel-edge);box-shadow:0 7px 0 var(--panel-edge),0 28px 56px rgba(20,10,90,.38)}
+.hero::after{background:linear-gradient(270deg,rgba(18,14,70,.86) 0%,rgba(18,14,70,.5) 42%,rgba(18,14,70,0) 72%)}
+/* במה זוהרת מתחת לשומר */
+.hero-keeper::before{content:'';position:absolute;left:8%;right:8%;bottom:2%;height:10%;border-radius:50%;z-index:-1;
+  background:radial-gradient(closest-side,rgba(255,220,120,.75),rgba(255,220,120,0));filter:blur(2px)}
+
+/* ---------- תנועה: כניסה מדורגת, ריחוף, ברק על הכפתור הראשי ---------- */
+@keyframes v2in{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.lobby > *,.lobby-grid > *,.uicard,.world{animation:v2in .5s cubic-bezier(.2,.9,.3,1.15) both}
+.lobby > :nth-child(2),.lobby-grid > :nth-child(2){animation-delay:.07s}
+.lobby > :nth-child(3){animation-delay:.14s}
+.uicard .world:nth-child(2){animation-delay:.08s}.uicard .world:nth-child(3){animation-delay:.14s}.uicard .world:nth-child(4){animation-delay:.2s}
+@media (hover:hover){
+  .world,.quest{transition:transform .16s cubic-bezier(.3,1.5,.5,1),box-shadow .16s}
+  .world:hover{transform:translateY(-3px)}
+  button.quest:hover{transform:translateY(-2px);background:rgba(255,255,255,.15)}
+}
+.hero .btn.go:not(.pulse),#playBtn:not(.pulse){
+  background:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.45) 50%,rgba(255,255,255,0) 62%) -160% 0/240% 100% no-repeat,linear-gradient(var(--c1),var(--c2));
+  animation:v2shine 3.6s ease-in-out 1s infinite}
+@keyframes v2shine{0%,55%{background-position:-160% 0,0 0}100%{background-position:260% 0,0 0}}
+@media (prefers-reduced-motion:reduce){.lobby > *,.lobby-grid > *,.uicard,.world,.hero .btn.go,#playBtn{animation:none}}
+
+/* ---------- תפריט ⚙️ ---------- */
+.v2menu{display:grid;gap:10px;min-width:min(320px,80vw)}
+.v2menu .btn{width:100%;justify-content:flex-start;font-size:21px}
+.v2menu .linkbtn{justify-self:center;margin-top:4px}
+
+/* ---------- שלב: סרגל הפעולה התחתון בצבעי השמיים ---------- */
+#actionbar{background:linear-gradient(rgba(70,50,200,0),rgba(62,44,190,.88) 45%)}
+.kg.focus #topbar{background:linear-gradient(180deg,rgba(22,28,120,.7),rgba(22,28,120,.35))}
