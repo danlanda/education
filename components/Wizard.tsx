@@ -186,10 +186,9 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
           <label className="a-label">באיזו כיתה?</label>
           <div className="w-grades w-gradegrid"><button type="button" className={'w-grade wide' + (d.grade === 0 ? ' on' : '')} onClick={() => set({ grade: 0 })}>גן חובה</button>
             {GRADES.map((g, i) => <button key={g} type="button" className={'w-grade' + (d.grade === i + 1 ? ' on' : '')} onClick={() => set({ grade: i + 1 })}>{g}׳</button>)}</div>
-          {d.grade === 0 && <div className="a-help" style={{ textAlign: 'center' }}>🐣 לגן חובה יש משחק מיוחד: אותיות וחשבון ראשון, הכול בקול ובתמונות – בלי צורך לקרוא.<br />🔊 חשוב להגביר את הווליום (ובאייפון – לבדוק שהמתג בצד לא על שקט).</div>}
+          {d.grade === 0 && <div className="a-help" style={{ textAlign: 'center' }}>🐣 לגן יש משחק מיוחד – הכול בקול, בלי לקרוא. 🔊 כדאי להגביר את הווליום.</div>}
           {d.name.trim() && !d.gender && <div className="a-help" style={{ textAlign: 'center' }}>👆 רק לבחור למעלה: ילד או ילדה</div>}
           <button className="a-btn block gold w-next" disabled={!d.name.trim() || !d.gender} onClick={next}>המשך ←</button>
-          <div className="a-help" style={{ textAlign: 'center' }}>אחר כך: {G('מי עוזר לו כשהוא נתקע')}, ושאלון היכרות קצר.</div>
         </>}
 
         {cur === 'helper' && <>
@@ -197,8 +196,7 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
           <h1>כש{he} {G('נתקע, למי הוא מתקשר?')}</h1>
           <div className="a-sub">במשחק יש &quot;טלפון&quot;: {G('הוא שולח שאלה, ואתם מקבלים התראה ושולחים לו רמז.')}</div>
           <div className="w-grades">{Object.keys(HELPERS).map(h => <button key={h} type="button" className={'w-grade wide' + (d.helper === h ? ' on' : '')} onClick={() => set({ helper: h })}>{h}</button>)}</div>
-          <div className="a-help" style={{ textAlign: 'center' }}>{nikudDefault(d.grade, d.grade === 0 ? '' : d.reading || readingFor(d.grade)) ? G('הרמז שתשלחו יופיע לו מנוקד.') : G('הרמז שתשלחו יופיע לו כמו שכתבתם – בלי ניקוד (אפשר להפעיל ניקוד באזור ההורים).')}</div>
-          <div className="w-deal">🤝 <span><b>ומה עם הפרסים?</b> את זה לא קובעים לבד. בכניסה הראשונה למשחק תשבו יחד עם {he} ותסגרו את &quot;העסקה שלכם&quot;: {G('על מה הוא מוציא את הכרטיסים')} – זמן מסך, {d.grade >= 5 ? 'יציאה עם חברים, בחירת ארוחת הערב' : 'קלפי כדורגל, ארוחה מיוחדת בבית'}, סרט – וכמה כל דבר עולה.</span></div>
+          <div className="w-deal">🤝 <span><b>ומה עם הפרסים?</b> את זה סוגרים יחד עם {he}, בכניסה הראשונה למשחק.</span></div>
           <div className="w-nav"><button className="a-btn light" onClick={back}>→ חזרה</button><button className="a-btn gold" onClick={next}>{d.grade === 0 ? 'המשך ←' : 'המשך לשאלון ←'}</button></div>
         </>}
 
@@ -219,7 +217,7 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
         </> : <form onSubmit={signUp}>
           <div className="w-emoji">🔐</div>
           <h1>חשבון הורה</h1>
-          <div className="a-sub">כדי לשמור את ההתקדמות של {he}{pic === 'done' ? G(' ואת התמונה שלו') : ''}, ולשלוח לך התראות.<br /><small>אחרי זה: הטלפון שלך, ואז בונים יחד עם {he} את המשחק.</small></div>
+          <div className="a-sub">כדי לשמור את ההתקדמות של {he}{pic === 'done' ? G(' ואת התמונה שלו') : ''}, ולשלוח לך התראות.</div>
           <GoogleButton next="/" label="יצירת חשבון עם Google" before={() => { try { localStorage.setItem(PENDING_KEY, JSON.stringify(d)); } catch {} }} onError={setErr} />
           <label className="a-label">אימייל</label>
           <input className="a-input" type="email" dir="ltr" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="name@example.com" />
@@ -246,25 +244,17 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
         {cur === 'done' && <>
           <div className="w-emoji">🤝</div>
           <h1>עכשיו – ביחד עם {he}!</h1>
-          <div className="a-sub">השלב האחרון: קוראים ל{he}, יושבים יחד מול המסך ובונים את המשחק שלו. בערך 5 דקות.</div>
+          <div className="a-sub">קוראים ל{he} ובונים יחד את המשחק. 5 דקות.</div>
           <div className="w-together">
-            <div><span>{girl ? '👧' : '🧒'}</span><b>{he} {G('בוחר')}</b> {G('מה מעניין אותו ואיך הוא אוהב לשחק')}</div>
-            <div><span>🎯</span><b>אתם בוחרים</b> מה לחזק{pic === 'done' ? ' – כבר מסומן לפי השאלון' : ''}</div>
-            <div><span>🎟️</span><b>וביחד סוגרים את העסקה:</b> על מה מוציאים את הכרטיסים – זמן מסך, {d.grade >= 5 ? 'יציאה עם חברים' : 'קלפי כדורגל'}, סרט – וכמה כל דבר עולה</div>
-            <div><span>📅</span><b>וקובעים יחד מתי משחקים:</b> רגע קבוע ביום וכמה ימים בשבוע – ואתה מקבל תזכורת בטלפון רק אם {he} {G('עוד לא שיחק')}</div>
+            <div><span>{girl ? '👧' : '🧒'}</span><b>{he} {G('בוחר')}</b> {G('מה מעניין אותו')}</div>
+            <div><span>🎟️</span><b>סוגרים יחד</b> על מה מוציאים את הכרטיסים</div>
+            <div><span>📅</span><b>קובעים</b> מתי משחקים</div>
           </div>
           <button className="a-btn block gold w-next" onClick={goPlay}>🤝 {!d.name.trim() ? 'מתחילים יחד' : `${he} כאן – מתחילים יחד`} ←</button>
-          {pic !== 'done' && <div className="w-pic">🧩 <span><b>{pic === 'later' ? 'השאלון מחכה לך' : 'מומלץ'}: התמונה של {he}.</b> 5–12 דק׳, ואפשר לעצור באמצע. גם אחר כך – באזור ההורים.</span>
+          {pic !== 'done' && <div className="w-pic">🧩 <span><b>{pic === 'later' ? 'השאלון מחכה לך' : 'מומלץ'}: שאלון קצר על {he}.</b> 5 דקות.</span>
             <button className="a-btn light" onClick={() => { setPic(''); setStep(steps.indexOf('picture')); window.scrollTo(0, 0); }}>לשאלון ←</button></div>}
-          {gan ? <div className="w-tips">
-            <div>🔊 <span>הקול הוא העיקר: הגבירו את הווליום (ובאייפון – לבדוק שהמתג בצד לא על שקט).</span></div>
-            <div>🌙 <span>כל יום נפתחים דפים חדשים בסיפור. כשהם נגמרים – מחכים למחר.</span></div>
-          </div> : <div className="w-tips">
-            <div>📖 <span>{G('אחרי הבנייה המשותפת – תנו לו לשחק לבד. אם הוא נתקע, יש רמזים, וגם')} &quot;טלפון ל{d.helper}&quot;.</span></div>
-            <div>🌙 <span>{G('כל יום נפתחים 2 דפים חדשים. כשהם נגמרים, הוא יחכה למחר. זה בכוונה.')}</span></div>
-          </div>}
+          {gan && <div className="w-tips"><div>🔊 <span>הקול הוא העיקר – הגבירו את הווליום.</span></div></div>}
           <button className="a-btn block light" onClick={goAdmin}>📱 {he} לא לידי עכשיו – לאזור ההורים</button>
-          <div className="a-help" style={{ textAlign: 'center', marginTop: 10 }}>הבנייה המשותפת תיפתח בפעם הראשונה ש{he} {G('נכנס')} למשחק, בכל מכשיר.</div>
         </>}
       </div>
     </div>

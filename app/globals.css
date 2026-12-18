@@ -240,6 +240,9 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 
 /* 📱 הטלפון של ההורה (סוף ההרשמה + באנר באזור ההורים) */
 .pp-why{margin:12px 0}
+.pp{position:relative}
+.pp-skip{display:block;margin:0 0 4px;margin-inline-start:auto;background:#f3ecff;border:1.5px solid #d9ccf2;color:#5b3fd6;font-weight:800;font-size:14px;border-radius:999px;padding:7px 14px;cursor:pointer;font-family:inherit}
+.pp-skip:hover{background:#e9defc}
 .pp-qr{display:flex;align-items:center;gap:18px;background:#fff;border:2px solid #e5dcf2;border-radius:18px;padding:14px;margin:12px 0;text-align:right}
 .pp-qr img,.pp-qr-ph{width:180px;height:180px;border-radius:12px;flex:none;background:#f3eef9}
 .pp-qr b{display:block;font-size:18px;margin-bottom:4px}.pp-qr small{display:block;color:#6a5a7a;line-height:1.5}

@@ -104,17 +104,13 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
       <div className="dg-big">🧩</div>
       {embed && <div className="dg-kicker">{embed.kicker || 'שלב אחרון בהרשמה · מומלץ'}</div>}
       <h2>התמונה של {name}</h2>
-      <p>כמה שאלות על הלמידה של {name} – {G('כדי להבין איפה הוא חזק, איפה קשה לו ולמה.')} השאלות מותאמות לגיל ({BAND_NAME[band as keyof typeof BAND_NAME]}).
-        בכל תחום יש שאלה אחת קצרה, ואם מסמנים שיש קושי – נפתחות עוד כמה שאלות שיורדות לפרטים.</p>
-      <div className="dg-steps">{doms.map(d => <span key={d.id}>{d.e} {d.name}</span>)}<span>🗂️ הרגלים</span></div>
-      <p className="a-help">⏱️ בערך 5–10 דקות. אפשר לעצור באמצע – התשובות נשמרות.</p>
-      <p className="dg-disc">🔒 שואלים רק על קשיי למידה – בלי שאלות על בריאות, קשב או רגש. {DISCLAIMER}</p>
+      <p>כמה שאלות קצרות, כדי לדעת איפה לשים דגש. ⏱️ 5 דקות, ואפשר לעצור באמצע.</p>
+      <div className="dg-steps">{doms.map(d => <span key={d.id}>{d.e} {d.name}</span>)}</div>
       <div className="a-row" style={{ gap: 8, flexWrap: 'wrap' }}>
         <button className="a-btn gold" onClick={() => { setMode('ask'); setPage(0); }}>{draftId ? 'להמשיך מאיפה שעצרנו' : 'מתחילים'} ←</button>
         {done && <button className="a-btn light" onClick={() => setMode('view')}>חזרה לתמונה</button>}
         {embed && !done && <button className="a-btn light dg-later" onClick={embed.onLater}>אמשיך אחר כך</button>}
       </div>
-      {embed && <p className="a-help">אפשר לחזור לשאלון בכל רגע מאזור ההורים. בלעדיו המשחק עובד – אבל פחות מותאם ל{name}.</p>}
     </div>
   );
 
@@ -136,12 +132,12 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
           {d.level && <div className="dg-q"><b>{G(d.level.q)}</b><Opts k={d.level.id} opts={d.level.opts} cols /></div>}
           <div className="dg-q"><b>{G(d.screen.q)}</b><Opts k={d.id} opts={d.screen.opts} cols /></div>
           {deepOn && <div className="dg-deep">
-            <div className="dg-deep-h">🔎 בואו נבין יותר לעומק:</div>
+            <div className="dg-deep-h">🔎 עוד כמה פרטים:</div>
             {d.deep.map((it: Row) => <div key={it.id} className={'dg-q' + (ans[it.id] != null ? ' done' : '')}><b>{G(it.q)}</b><Opts k={it.id} opts={optsOf(it)} /></div>)}
           </div>}
         </> : <>
           <h2>🗂️ הרגלי למידה</h2>
-          <p className="a-help">אפשר לדלג. זה עוזר להתאים את אורך המשחק ואת הדרך שבה הוא מסביר.</p>
+          <p className="a-help">אפשר לדלג.</p>
           {BACKGROUND.map((b: Row) => <div key={b.id} className="dg-q"><b>{G(b.q)}</b>{b.multi ? <Multi k={b.id} opts={b.multi} /> : <Opts k={b.id} opts={b.opts} />}</div>)}
         </>}
         <div className="a-row dg-nav">
@@ -159,10 +155,11 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
   if (!pic || !done) return null;
   const byLevel = (l: string) => pic.domains.filter((x: Row) => x.level === l);
   const history = rows.filter(r => r.status === 'done');
+  const extraStr = (pic.strengths as string[]).filter(x => !pic.domains.some((d: Row) => d.name === x));   // החוזקות לפי תחום כבר מופיעות בתגיות למעלה
   return (
     <>
       {err && <div className="a-card a-msg a-err">{err}</div>}
-      {embed && <div className="a-card dg-embed-top"><b>✨ התמונה של {name} מוכנה.</b> המשחק כבר מתאים את עצמו אליה. אפשר לקרוא עכשיו, או להמשיך ולחזור אליה מאזור ההורים.
+      {embed && <div className="a-card dg-embed-top"><b>✨ מוכן! המשחק כבר מותאם ל{name}.</b>
         <button className="a-btn gold" onClick={embed.onNext}>המשך ←</button></div>}
       <div className="a-card dg-head">
         <div className="a-row" style={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
@@ -173,8 +170,7 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
         <div className="dg-map">{pic.domains.map((x: Row) => { const u = LEVEL_UI[x.level as keyof typeof LEVEL_UI];
           return <span key={x.id} className={'dg-pill ' + x.level} style={{ borderColor: u.c }}>{x.e} {x.name} <b style={{ color: u.c }}>{u.e} {u.t}</b></span>; })}</div>
       </div>
-      {pic.strengths.length > 0 && <div className="a-card a-good"><h2>💪 החוזקות של {name}</h2><ul className="dg-list">{pic.strengths.map((s: string) => <li key={s}>{G(s)}</li>)}</ul>
-        <div className="a-help">{G('על החוזקות האלה בונים: המשחק נותן לו להצליח בהן, ומשתמש בהן כדי להכניס את מה שקשה.')}</div></div>}
+      {extraStr.length > 0 && <div className="a-card a-good"><h2>💪 עוד חוזקות</h2><ul className="dg-list">{extraStr.map((s: string) => <li key={s}>{G(s)}</li>)}</ul></div>}
       {[...byLevel('hard'), ...byLevel('watch')].map((x: Row) => { const u = LEVEL_UI[x.level as keyof typeof LEVEL_UI];
         return <div key={x.id} className="a-card dg-dom" style={{ borderInlineStart: `5px solid ${u.c}` }}>
           <h2>{x.e} {x.name} <span className="dg-tag" style={{ background: u.c }}>{u.e} {u.t}</span></h2>
@@ -182,21 +178,14 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
           {x.game && <div className="dg-game">🎮 <b>מה המשחק עושה:</b> {G(x.game)}</div>}
           {x.consult && <div className="dg-consult">🩺 <b>כדאי לבדוק:</b> {x.consultText}</div>}
         </div>; })}
-      {byLevel('ok').length > 0 && <div className="a-card"><h2>✅ מתאים לגיל</h2><div className="a-help">{byLevel('ok').map((x: Row) => `${x.e} ${x.name}`).join(' · ')}</div></div>}
       {pic.helps.length > 0 && <div className="a-card"><h2>🗝️ {G('מה עוזר לו ללמוד')}</h2><div className="a-help">{pic.helps.join(' · ')}</div></div>}
-      {pic.recs.length > 0 && <div className="a-card dg-recs"><h2>🩺 מה כדאי לבדוק עם איש מקצוע</h2><ul className="dg-list">{pic.recs.map((r: string) => <li key={r}>{r}</li>)}</ul>
-        <div className="a-help">אלה המלצות להתייעצות, לא אבחנה. הכי טוב להתחיל בשיחה עם המורה / הגננת – לשמוע אם גם הם רואים את זה.</div></div>}
+      {pic.recs.length > 0 && <div className="a-card dg-recs"><h2>🩺 מה כדאי לבדוק עם איש מקצוע</h2><ul className="dg-list">{pic.recs.map((r: string) => <li key={r}>{r}</li>)}</ul></div>}
       {!embed && <div className="a-card dg-next"><h2>🎨 השלב הבא: לבנות את המשחק יחד עם {name}</h2>
-        <p>עכשיו החלק המשותף: שבו יחד מול המשחק ולחצו על <b>״🎨 המשחק שלי״</b> בתחתית מסך הבית. {name} {G('יבחר מה מעניין אותו ועל מה הוא רוצה לזכות,')}
-          ואתם תראו שם את מה שכדאי לחזק{pic.focus.length || pic.focusKid.length ? ' – כבר מסומן לפי התמונה' : ''}.</p>
+        <p>{G('שבו יחד ולחצו על')} <b>״🎨 המשחק שלי״</b> בתחתית מסך הבית.</p>
         {pic.sessionMin && <div className="a-help">⏱️ לפי מה שסיפרתם, המשחק יציע הפסקה אחרי {pic.sessionMin} דקות.</div>}
       </div>}
-      <div className="a-card dg-priv"><h2>🔒 איפה זה נשמר</h2>
-        <p className="a-help">התשובות נשמרות בטבלה נפרדת שרק ההורים במשפחה רואים. למשחק של {name} עובר רק מה שנגזר מהן: רמת הקריאה, מה לחזק ואורך ההפסקה – לא התשובות עצמן.
-          {history.length > 1 ? ` מילאתם את השאלון ${history.length} פעמים – כל פעם נשמרת, כדי שאפשר יהיה לראות התקדמות.` : ''}</p>
-        {!embed && <button className="a-btn light" disabled={busy} onClick={remove}>🗑️ מחיקת כל התשובות</button>}
-      </div>
-      <p className="dg-disc">ℹ️ {DISCLAIMER}</p>
+      <p className="dg-disc">🔒 {DISCLAIMER}{history.length > 1 ? ` מילאתם ${history.length} פעמים – כל פעם נשמרת.` : ''}
+        {!embed && <> <button className="a-link" disabled={busy} onClick={remove}>🗑️ מחיקת התשובות</button></>}</p>
       {embed && <button className="a-btn block gold" onClick={embed.onNext}>המשך ←</button>}
     </>
   );

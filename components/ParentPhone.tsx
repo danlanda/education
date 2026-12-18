@@ -54,14 +54,6 @@ export default function ParentPhone({ name, girl, onDone, onLater, banner }: { n
     setBusy(false);
   };
 
-  const why = (
-    <div className="w-together pp-why">
-      <div><span>📞</span><b>{G(`${he} מבקש עזרה`)}</b> באמצע משימה – עונים מהטלפון</div>
-      <div><span>🎁</span><b>פרסים ואישורים:</b> {G('קנה פרס, סיים ניסוי או דף')} – מאשרים בלחיצה</div>
-      <div><span>⏰</span><b>תזכורת בזמן שתקבעו יחד</b> – {G(`רק אם ${he} עוד לא שיחק`)}</div>
-    </div>
-  );
-
   const phoneSteps = (
     <div className="pp-steps">
       <div className={'pp-step' + (installed ? ' ok' : '')}>
@@ -69,7 +61,7 @@ export default function ParentPhone({ name, girl, onDone, onLater, banner }: { n
         <div><b>הוסף למסך הבית</b>
           {installed ? <small>נפתח מהאייקון ✔</small>
             : bip ? <button className="a-btn gold" onClick={async () => { if (await promptInstall()) setInstalled(true); else setBip(canPrompt()); }}>📲 הוסף למסך הבית</button>
-            : os === 'ios' ? <ol><li>בספארי: כפתור השיתוף <b>⬆️</b> (למטה, או ב־<b>•••</b>)</li><li><b>&quot;הוספה למסך הבית&quot;</b> ← <b>הוסף</b></li><li>פתח מהאייקון החדש (אולי תתבקש להתחבר שוב) – ושם שלב 2</li></ol>
+            : os === 'ios' ? <ol><li>בספארי: כפתור השיתוף <b>⬆️</b> (למטה, או ב־<b>•••</b>)</li><li><b>&quot;הוספה למסך הבית&quot;</b> ← <b>הוסף</b></li><li>פתח מהאייקון החדש – ושם שלב 2</li></ol>
             : <ol><li>בכרום: <b>⋮</b> למעלה</li><li><b>&quot;הוספה למסך הבית&quot;</b> או <b>&quot;התקנת אפליקציה&quot;</b></li></ol>}
         </div>
       </div>
@@ -92,7 +84,7 @@ export default function ParentPhone({ name, girl, onDone, onLater, banner }: { n
       {qr ? <img src={qr} alt="קוד QR לפתיחה בטלפון" width={220} height={220} /> : <div className="pp-qr-ph" />}
       <div>
         <b>סרוק עם המצלמה של הטלפון</b>
-        <small>נפתח אזור ההורים בטלפון – שם: הוספה למסך הבית ואישור התראות (דקה אחת).</small>
+        <small>ובטלפון: הוספה למסך הבית ואישור התראות. דקה אחת.</small>
         <div className={'pp-wait' + (connected ? ' ok' : '')}>{connected ? '✔ הטלפון מחובר!' : '⏳ מחכים לטלפון…'}</div>
       </div>
     </div>
@@ -101,7 +93,7 @@ export default function ParentPhone({ name, girl, onDone, onLater, banner }: { n
   if (banner) return (
     <div className="a-card pp-banner">
       <h2>📱 {connected && os === 'other' ? 'הטלפון שלך מחובר ✔' : 'שומרי הזמן בטלפון שלך'}</h2>
-      {!(connected && os === 'other') && <div className="a-help" style={{ marginBottom: 10 }}>הילדים משחקים לבד – ואתה מעורב מרחוק: בקשות עזרה, פרסים, אישורים ותזכורת בזמן שקבעתם יחד. בלי מיילים.</div>}
+      {!(connected && os === 'other') && <div className="a-help" style={{ marginBottom: 10 }}>בקשות עזרה, פרסים ותזכורות – בהתראה קצרה.</div>}
       {os === 'other' ? (connected ? null : desktop) : phoneSteps}
       {err && <div className="a-msg a-err">{err}</div>}
       {onLater && !connected && <button className="a-btn light" style={{ marginTop: 10 }} onClick={onLater}>אחר כך</button>}
@@ -110,13 +102,13 @@ export default function ParentPhone({ name, girl, onDone, onLater, banner }: { n
 
   return (
     <div className="pp">
+      {!connected && onLater && <button className="pp-skip" onClick={onLater}>אשלים מאוחר יותר ←</button>}
       <div className="w-emoji">📱</div>
-      <h1>{connected ? 'מעולה – הטלפון מחובר!' : 'עוד דבר אחד: המשחק בטלפון שלך'}</h1>
-      <div className="a-sub">{he} ישחק לבד – ואתה תהיה מעורב מרחוק, בלי לשבת לידו כל הזמן. בלי מיילים: התראה קצרה בטלפון, רק כשבאמת צריך.</div>
-      {why}
+      <h1>{connected ? 'מעולה – הטלפון מחובר!' : 'התראות לטלפון שלך'}</h1>
+      <div className="a-sub">{G(`כש${he} מבקש עזרה או קונה פרס – תקבל התראה קצרה.`)}</div>
       {os === 'other' ? desktop : phoneSteps}
       {err && <div className="a-msg a-err">{err}</div>}
-      <button className={'a-btn block w-next ' + (connected ? 'gold' : 'light')} onClick={connected ? onDone : onLater}>{connected ? 'המשך ←' : 'אחר כך (אפשר באזור ההורים)'}</button>
+      <button className={'a-btn block w-next ' + (connected ? 'gold' : 'light')} onClick={connected ? onDone : onLater}>{connected ? 'המשך ←' : 'דלג – אשלים מאוחר יותר'}</button>
     </div>
   );
 }
