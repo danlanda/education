@@ -23,7 +23,7 @@ import { ITEMS as SHOP } from '@/lib/game/avatar.js';
 import { JOINT, JOINT_CATS } from '@/lib/game/joint.js';
 import { READ_LEVELS, LEARN_CHALLENGES } from '@/lib/game/learner.js';
 import { VIDEOS } from '@/lib/game/videos.js';
-import { rewardsOf, isOwed, prizeTitle, itemTitle, rewardsToSave, minutesPerTicket } from '@/lib/game/rewards.js';
+import { rewardsOf, isOwed, prizeTitle, itemTitle, rewardsToSave, minutesPerTicket, REWARD_ICONS, guessIcon } from '@/lib/game/rewards.js';
 import { challengeProgress, CHALLENGE_REWARD, CHALLENGE_REASON, CHALLENGE_TABLES } from '@/lib/game/times.js';
 const NUDGE_NAME: Record<string, string> = { 'w:history': 'עולם הגיבורים', 'w:stories': 'עולם הסיפורים', 'w:science': 'עולם המדע', 'w:magic': 'עולם הקסם', 'w:nature': 'עולם הטבע', 'w:geo': 'עולם הגאוגרפיה', 'w:lab': 'מעבדת המדע',
   's:math': 'זירת החשבון', 's:times': 'לוח הכפל', 's:en': 'אנגלית באוזן', 's:tutor': 'שיעור עם דיאנה', 's:duel': 'הדו-קרב', 's:write': 'סדנת הכתיבה', 's:riddle': 'מערת החידות', 's:money': 'הדוכן בחוף' };
@@ -479,7 +479,10 @@ function OwedCard({ d, child, reload }: { d: Row; child: Row; reload: () => void
 function PrizeShopEditor({ child, settings, setSettings }: { child: Row; settings: Row; setSettings: (s: Row) => void }) {
   const [list, setList] = useState<Row[]>(() => rewardsOf(child, settings).map((r: Row) => ({ ...r })));
   const [msg, setMsg] = useState('');
+  const [pick, setPick] = useState(-1);   // 🖼️ לאיזה פרס פתוחה רשימת האייקונים
   const upd = (i: number, k: string, v: string | number) => setList(l => l.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  // שם חדש לפרס → מנחשים אייקון (אם ההורה עוד לא בחר בעצמו)
+  const updTitle = (i: number, v: string) => setList(l => l.map((r, j) => (j === i ? { ...r, title: v, ...(r.iconPicked ? {} : { e: guessIcon(v) || '🎁' }) } : r)));
   const save = async () => {
     setMsg('שומר…');
     const clean = await Promise.all(list.filter(r => (r.kind || String(r.title || '').trim()) && +r.price > 0).map(async (r, i) => {
@@ -495,22 +498,29 @@ function PrizeShopEditor({ child, settings, setSettings }: { child: Row; setting
   };
   return (
     <div className="a-card"><h2>🎁 חנות הפרסים של {child.name}</h2>
-      <p className="a-help">על מה {child.name} מוציא את הכרטיסים – זמן מסך, קלפי כדורגל וכל השאר, באותה רשימה. כרטיסים ביום: עד {settings.dailyTicketCap}. מחיר גבוה = יעד לחסוך אליו.</p>
+      <p className="a-help">על מה {child.name} מוציא את הכרטיסים – זמן מסך, ארוחה אהובה, סרט וכל מה שתוסיפו. לכל פרס יש ציור, כדי שגם מי שלא קורא יזהה. כרטיסים ביום: עד {settings.dailyTicketCap}. מחיר גבוה = יעד לחסוך אליו.</p>
       <p className="a-help">🤝 את הפרסים קובעים יחד עם {child.name}: במשחק, בכפתור ״🎨 המשחק שלי״ ← ״העסקה שלנו״. כאן אפשר לתקן אחר כך.</p>
       {list.map((r, i) => (
         <div key={i} className="a-row" style={{ gap: 6, marginTop: 8, alignItems: 'center', flexWrap: 'wrap', borderBottom: '1px solid #eee', paddingBottom: 8 }}>
-          <input className="a-input" style={{ width: 56, flex: '0 0 56px', textAlign: 'center', fontSize: 22 }} value={r.e || ''} disabled={!!r.kind} onChange={e => upd(i, 'e', e.target.value)} aria-label="אימוג'י" />
+          <button style={{ width: 56, height: 48, flex: '0 0 56px', fontSize: 28, lineHeight: 1, padding: 0, borderRadius: 14, background: '#fff', border: r.kind ? '1px solid #e6e0ee' : '2px dashed #b9a3dc', cursor: r.kind ? 'default' : 'pointer' }} disabled={!!r.kind}
+            onClick={() => setPick(p => (p === i ? -1 : i))} aria-label="בחירת אייקון" title="בחירת אייקון">{r.e || '🎁'}</button>
           {r.kind ? <span style={{ flex: '1 1 160px', minWidth: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
               <input className="a-input" type="number" min={1} max={r.kind === 'screen' ? 120 : 50} style={{ width: 70 }} value={r.kind === 'screen' ? r.minutes : r.cards}
                 onChange={e => setList(l => l.map((x, j) => (j === i ? { ...x, [x.kind === 'screen' ? 'minutes' : 'cards']: Math.max(1, +e.target.value || 1), title: itemTitle({ ...x, [x.kind === 'screen' ? 'minutes' : 'cards']: Math.max(1, +e.target.value || 1) }) } : x)))} aria-label="כמה" />
               <span>{r.kind === 'screen' ? 'דקות מסך' : 'קלפי כדורגל'}</span></span>
-            : <input className="a-input" style={{ flex: '1 1 160px', minWidth: 0 }} value={r.title || ''} onChange={e => upd(i, 'title', e.target.value)} placeholder="שם הפרס" />}
+            : <input className="a-input" style={{ flex: '1 1 160px', minWidth: 0 }} value={r.title || ''} onChange={e => updTitle(i, e.target.value)} placeholder="שם הפרס (למשל: פיצה ביום שישי)" />}
           <input className="a-input" type="number" min={1} max={500} style={{ width: 76 }} value={r.price || ''} onChange={e => upd(i, 'price', +e.target.value)} aria-label="מחיר" />
           <span className="a-help">🎟️</span>
-          <button className="a-btn" onClick={() => setList(l => l.filter((_, j) => j !== i))} aria-label="מחיקה">🗑️</button>
+          <button className="a-btn" onClick={() => { setList(l => l.filter((_, j) => j !== i)); setPick(-1); }} aria-label="מחיקה">🗑️</button>
+          {pick === i && !r.kind && <div style={{ flex: '1 1 100%', background: '#faf7ff', border: '1px solid #e6dcf4', borderRadius: 14, padding: 8 }}>
+            <div className="a-help" style={{ marginBottom: 6 }}>{G('בחרו ציור לפרס – כך גם ילד שלא קורא יזהה אותו')}</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(42px,1fr))', gap: 4 }}>
+              {REWARD_ICONS.map((e: string) => <button key={e} style={{ fontSize: 24, height: 42, lineHeight: 1, padding: 0, borderRadius: 12, cursor: 'pointer', background: e === r.e ? '#efe7ff' : '#fff', border: e === r.e ? '2px solid #7c4dff' : '1px solid #ece6f4' }}
+                onClick={() => { setList(l => l.map((x, j) => (j === i ? { ...x, e, iconPicked: true } : x))); setPick(-1); }} aria-label={e}>{e}</button>)}
+            </div></div>}
         </div>))}
       <div className="a-row" style={{ marginTop: 10 }}>
-        <button className="a-btn" onClick={() => setList(l => [...l, { e: '🎁', title: '', price: 10 }])}>➕ פרס חדש</button>
+        <button className="a-btn" onClick={() => { setList(l => [...l, { e: '🎁', title: '', price: 10 }]); setPick(list.length); }}>➕ פרס חדש</button>
         <button className="a-btn green" onClick={save}>💾 שמירה</button><span className="a-help">{msg}</span>
       </div>
     </div>
