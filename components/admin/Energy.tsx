@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { api, type Row } from '@/lib/admin';
 import { energySummary, buyPack, type EnergySummary } from '@/lib/energyClient';
-import { toMin, FREE_BASE, FREE_PER_EXTRA_KID, BONUS, AI_MIN_PER_DAY, GRACE_MIN, BASE_RATE } from '@/lib/energy.js';
+import { toMin, FREE_BASE, FREE_PER_EXTRA_KID, BONUS, GRACE_MIN, BASE_RATE } from '@/lib/energy.js';
 
 const fmt = (n: number) => Math.round(n).toLocaleString('he-IL');
 const dateHe = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
@@ -26,7 +26,7 @@ export function Battery({ s, big }: { s: EnergySummary; big?: boolean }) {
 }
 
 function statusLine(s: EnergySummary) {
-  if (s.empty) return s.enforced ? 'הדקות נגמרו – אחרי הפעילות הנוכחית המשחק ייעצר עד שתטעינו' : 'הדקות של החודש נגמרו (בינתיים לא חוסמים)';
+  if (s.empty) return s.enforced ? 'הדקות נגמרו – אחרי הפעילות הנוכחית המשחק ייעצר עד שתטעינו' : 'הדקות של השבוע נגמרו (בינתיים לא חוסמים)';
   const pace = s.daysLeft >= 60 ? '' : ` · בקצב שלכם – לעוד כ־${fmt(s.daysLeft)} ימים`;
   return `נשארו ${fmt(s.minutes)} דקות למידה${pace}`;
 }
@@ -43,25 +43,28 @@ export function EnergyCard({ kids }: { kids: Row[] }) {
   </a>;
 }
 
-const KIND_ICON: Record<string, string> = { grant: '🎁', expire: '⌛', use_learn: '📚', use_play: '🏝️', use_ai: '🎙️', buy: '⚡', bonus: '🏆', refund: '↩️', ask: '🙋' };
+const KIND_ICON: Record<string, string> = { grant: '🎁', expire: '⌛', use_learn: '📚', use_play: '🏝️', use_ai: '🎙️', buy: '⚡', buy_ai: '🎙️', grant_ai: '🎁', bonus: '🏆', refund: '↩️', ask: '🙋' };
 
 /** העמוד המלא */
 export function EnergyPage({ kids }: { kids: Row[] }) {
   const [s, reload] = useEnergy(kids);
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState<{ at: string; t: string }>({ at: '', t: '' });
   const [busy, setBusy] = useState('');
   if (s === undefined) return <div className="a-card">טוען…</div>;
   if (s === null) return <div className="a-card"><h2>⚡ אנרגיה</h2><p>מערכת האנרגיה עוד לא הופעלה בחשבון הזה. בינתיים הכול פתוח וחינם.</p></div>;
   const nameOf = (id?: string | null) => kids.find(k => k.id === id)?.name;
-  const buy = async (id: string) => {
-    setBusy(id); setMsg('');
+  const buy = async (id: string, at: string) => {
+    setBusy(id); setMsg({ at: '', t: '' });
     const r = await buyPack(id, !s.demo);
     setBusy('');
     if (r.url) { window.location.href = r.url; return; }
-    if (r.ok) { setMsg('✅ נטען! (בהדגמה זה מיידי ובלי תשלום)'); reload(); return; }
-    setMsg(r.reason === 'payments-not-connected' ? '💳 התשלום עוד לא מחובר. בינתיים אין צורך לטעון – שום דבר לא נחסם.' : 'משהו השתבש. נסו שוב עוד רגע.');
+    if (r.ok) { setMsg({ at, t: '✅ נטען!' }); reload(); return; }
+    if (r.granted) { setMsg({ at, t: '🎁 כרגע זה במתנה! הוספנו לכם את השיעורים עם דיאנה. תודה – נעדכן כשהתשלום ייפתח.' }); reload(); return; }
+    if (r.still) { setMsg({ at, t: '🎉 כרגע זה בחינם – ונשארו לכם עוד שיעורים. כשייגמרו, לחצו שוב.' }); return; }
+    setMsg({ at, t: r.reason === 'free-now' || r.reason === 'payments-not-connected' ? '🎉 כרגע הכול בחינם! תודה שרציתם לטעון – נעדכן אתכם כשזה ייפתח.' : 'משהו השתבש. נסו שוב עוד רגע.' });
   };
-  const R = s.rates;
+  const Msg = ({ at }: { at: string }) => msg.at === at && msg.t ? <p className="en-msg" role="status">{msg.t}</p> : null;
+  const R = s.rates, D = s.diana;
   return <>
     <div className={`a-card ${s.empty ? 'a-urgent' : ''}`}>
       <h2>⚡ הדקות של המשפחה</h2>
@@ -88,15 +91,33 @@ export function EnergyPage({ kids }: { kids: Row[] }) {
     <div className="a-card">
       <h2>🔋 להטעין</h2>
       <div className="en-packs">
-        {s.packs.map(p => <button key={p.id} className={`en-pack ${p.best ? 'best' : ''}`} disabled={!!busy} onClick={() => buy(p.id)}>
+        {s.packs.map(p => <button key={p.id} className={`en-pack ${p.best ? 'best' : ''}`} disabled={!!busy} onClick={() => buy(p.id, 'energy')}>
           {p.best && <em>הכי משתלם</em>}
           <b>{fmt(toMin(p.energy))} דקות</b><span>{p.title}</span><small>⚡{fmt(p.energy)} · ₪{(p.price / toMin(p.energy) * 60).toFixed(1)} לשעה</small><strong>₪{p.price}</strong>
         </button>)}
       </div>
       <p className="a-help" style={{ marginTop: 8 }}>⏳ טעינה תקפה עד {dateHe(s.periodEnd)}.</p>
-      <div className="en-plan"><b>⭐ {s.planOffer.title} – ₪{s.planOffer.price} לחודש</b><span>{s.planOffer.note}. אפשר לבטל מתי שרוצים.</span><small>(יופעל יחד עם התשלום)</small></div>
-      {msg && <p className="en-msg">{msg}</p>}
+      <button className="en-plan" disabled={!!busy} onClick={() => buy(s.planOffer.id, 'energy')}><b>⭐ {s.planOffer.title} – ₪{s.planOffer.price} לחודש</b><span>{s.planOffer.note}. אפשר לבטל מתי שרוצים.</span><small>להצטרפות למנוי ←</small></button>
+      <Msg at="energy" />
     </div>
+
+    {D && <div className="a-card en-diana" id="diana">
+      <h2>🎙️ שיעורים עם דיאנה</h2>
+      <p className="a-help">מורה AI שמדברת עם הילד בקול. {D.trialLessons} שיעורים ראשונים במתנה, ואחר כך – חבילת שיעורים בתשלום נפרד (לא יורד מהדקות החינמיות ולא מהאנרגיה).</p>
+      <div className="en-split">
+        <div><b>{fmt(D.min)} דק׳</b><span>נשארו לדיאנה{D.min >= D.lessonMin ? ` (כ־${fmt(Math.floor(D.min / D.lessonMin))} שיעורים)` : ''}</span></div>
+        <div><b>₪{D.perLesson.toFixed(2)}</b><span>לשיעור של {D.lessonMin} דקות</span></div>
+      </div>
+      {D.min < 1 && <p className="en-note a-urgent">🎙️ השיעורים עם דיאנה נגמרו – בחרו חבילה כדי להמשיך.</p>}
+      <div className="en-packs">
+        {D.packs.map(p => <button key={p.id} className={`en-pack ${p.best ? 'best' : ''}`} disabled={!!busy} onClick={() => buy(p.id, 'diana')}>
+          {p.best && <em>הכי נוח</em>}
+          <b>{p.lessons} שיעורים</b><span>{p.min} דקות עם דיאנה</span><small>₪{(p.price / p.lessons).toFixed(2)} לשיעור</small><strong>₪{p.price}</strong>
+        </button>)}
+      </div>
+      <p className="a-help" style={{ marginTop: 8 }}>💡 המחיר = מה שהשיעור עולה לנו (קול + בינה מלאכותית) ועוד 35%. משלמים רק על הדקות שדיברו בפועל, עד {D.dailyMin} דקות ביום לילד. לא פג בסוף החודש.</p>
+      <Msg at="diana" />
+    </div>}
 
     <div className="a-card">
       <h2>👀 מי השתמש החודש</h2>
@@ -110,7 +131,8 @@ export function EnergyPage({ kids }: { kids: Row[] }) {
         <li><b>כל שבוע {fmt(toMin(FREE_BASE))} דקות חינם</b>{FREE_PER_EXTRA_KID ? `, ועוד ${fmt(toMin(FREE_PER_EXTRA_KID))} לכל ילד נוסף` : ' למשפחה'}.</li>
         <li><b>שום דבר לא נצבר:</b> החינם מתחדש כל יום ראשון, ומה שלא נוצל לא עובר. מה שטענתם ובונוסים – תקפים עד סוף החודש שלכם.</li>
         <li><b>משלמים רק על זמן פעיל:</b> כשהמסך פתוח והילד משחק, מקשיב או מדבר. מסך שעומד בצד – לא נספר.</li>
-        <li><b>יש דברים יקרים יותר ופחות:</b> למידה – הכי משתלם. משחק חופשי באי – פי {R.play.rate / BASE_RATE}. שיעור חי עם דיאנה (מורה AI) – פי {R.ai.rate / BASE_RATE}, ועד {AI_MIN_PER_DAY} דקות ביום לילד.</li>
+        <li><b>יש דברים יקרים יותר ופחות:</b> למידה – הכי משתלם. משחק חופשי באי – פי {R.play.rate / BASE_RATE}.</li>
+        <li><b>שיעור חי עם דיאנה – בנפרד:</b> תמיד בתשלום, ביתרה משלו, לפי העלות שלנו + 35%.</li>
         <li><b>לא חותכים באמצע:</b> נגמר באמצע? מסיימים את מה שהתחילו (עד {GRACE_MIN} דקות), ורק אז מופיע לילד &quot;הסוללה ריקה&quot; – עם כפתור שמבקש מכם להטעין.</li>
         <li><b>מתנה על התמדה:</b> עמדו ביעד השבועי שקבעתם יחד? +{fmt(toMin(BONUS.weekGoal))} דקות.</li>
         <li><b>תדעו מראש:</b> כשנשארות כ־20 דקות – תקבלו תזכורת לטלפון.</li>

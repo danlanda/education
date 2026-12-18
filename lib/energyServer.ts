@@ -1,10 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { newWallet, refresh, charge, balance, costOf, buildSummary, RATES, AI_MIN_PER_DAY } from '@/lib/energy.js';
+import { newWallet, refresh, charge, chargeAI, balance, costOf, buildSummary, AI_MIN_PER_DAY, DIANA } from '@/lib/energy.js';
 
 /* ⚡ הארנק בשרת (מפתח השירות). כל שינוי ביתרה עובר כאן – הדפדפן לא יכול לשנות אותה.
    אם טבלאות האנרגיה עוד לא נוצרו (0003_energy.sql) – הכול מחזיר null והמשחק ממשיך כרגיל. */
 type Row = Record<string, any>;
-export type Wallet = { free: number; paid: number; period: string; anchor: number; week?: string | null; kids: number; plan: string | null; version?: number };
+export type Wallet = { free: number; paid: number; ai_secs: number; ai_trial?: number; period: string; anchor: number; week?: string | null; kids: number; plan: string | null; version?: number };
 
 /** חוסמים רק אחרי שחיברו חברת סליקה (PAY_PROVIDER). עד אז – סופרים ומציגים, לא עוצרים. */
 export const ENFORCE = () => !!process.env.PAY_PROVIDER;
@@ -24,14 +24,18 @@ export async function loadWallet(admin: SupabaseClient, familyId: string, today 
     const w = newWallet(today, kids);
     const { error: e2 } = await admin.from('family_wallets').insert({ family_id: familyId, ...w });
     if (e2 && e2.code !== '23505') throw e2;   // נוצר במקביל במכשיר אחר – בסדר
-    if (!e2) await admin.from('energy_ledger').insert({ family_id: familyId, delta: w.free, kind: 'grant', ref: 'grant:' + w.period + '|' + w.week, note: 'אנרגיה חינם לשבוע' });
+    if (!e2) await admin.from('energy_ledger').insert([
+      { family_id: familyId, delta: w.free, kind: 'grant', ref: 'grant:' + w.period + '|' + w.week, note: 'אנרגיה חינם לשבוע' },
+      { family_id: familyId, delta: 0, secs: w.ai_secs, kind: 'grant_ai', ref: 'trial_ai', note: `${DIANA.trialLessons} שיעורים עם דיאנה במתנה` },
+    ]);
     return e2 ? loadWallet(admin, familyId, today) : { ...w, version: 0 };
   }
-  const w: Wallet = { free: data.free, paid: data.paid, period: data.period, anchor: data.anchor, week: data.week, kids: data.kids, plan: data.plan, version: data.version };
+  const w: Wallet = { free: data.free, paid: data.paid, ai_secs: data.ai_secs || 0, ai_trial: data.ai_trial || 0, period: data.period, anchor: data.anchor, week: data.week, kids: data.kids, plan: data.plan, version: data.version };
   const r = refresh(w, today, kids);
-  if (r.key || r.w.kids !== w.kids) {
+  if (r.key || r.trial || r.w.kids !== w.kids) {
     const ok = await save(admin, familyId, w, r.w);
     if (!ok) return loadWallet(admin, familyId, today);
+    if (r.trial) await admin.from('energy_ledger').insert({ family_id: familyId, delta: 0, secs: r.trial, kind: 'grant_ai', ref: 'trial_ai', note: `${DIANA.trialLessons} שיעורים עם דיאנה במתנה` });
     if (r.key && (r.reset || r.grant)) await admin.from('energy_ledger').insert([
       ...(r.reset ? [{ family_id: familyId, delta: -r.reset, kind: 'expire', ref: 'expire:' + r.key, note: 'מה שלא נוצל' }] : []),
       ...(r.grant ? [{ family_id: familyId, delta: r.grant, kind: 'grant', ref: 'grant:' + r.key, note: r.w.plan ? 'אנרגיה חינם לשבוע + מנוי' : 'אנרגיה חינם לשבוע' }] : []),
@@ -44,13 +48,13 @@ export async function loadWallet(admin: SupabaseClient, familyId: string, today 
 /** שמירה בטוחה: רק אם אף מכשיר אחר לא שינה בינתיים (version) */
 async function save(admin: SupabaseClient, familyId: string, old: Wallet, next: Wallet) {
   const { data } = await admin.from('family_wallets')
-    .update({ free: next.free, paid: next.paid, period: next.period, anchor: next.anchor, week: next.week, kids: next.kids, plan: next.plan, version: (old.version || 0) + 1, updated_at: new Date().toISOString() })
+    .update({ free: next.free, paid: next.paid, ai_secs: next.ai_secs || 0, ai_trial: next.ai_trial || 0, period: next.period, anchor: next.anchor, week: next.week, kids: next.kids, plan: next.plan, version: (old.version || 0) + 1, updated_at: new Date().toISOString() })
     .eq('family_id', familyId).eq('version', old.version || 0).select('family_id');
   return !!(data && data.length);
 }
 
 export type SpendResult = { ok: boolean; reason?: 'empty' | 'cap' | 'off'; already?: boolean; empty?: boolean; balance?: number; enforced?: boolean };
-export type Tier = keyof typeof RATES;
+export type Tier = 'learn' | 'play' | 'ai';
 
 /** דקות שימוש: tier – learn/play/ai, secs – כמה שניות פעילות (עד 3 דקות בבת אחת). חד־פעמי לפי ref.
  *  נגמר? רושמים את הדקות (delta 0) ומחזירים empty – המשחק מחליט מתי לעצור (בסוף מה שהתחילו). */
@@ -62,6 +66,12 @@ export async function meter(admin: SupabaseClient, familyId: string, childId: st
     if (!w) return { ok: true, reason: 'off' };
     const { data: seen } = await admin.from('energy_ledger').select('id').eq('family_id', familyId).eq('ref', ref).limit(1);
     if (seen && seen.length) return { ok: true, already: true, balance: balance(w), empty: balance(w) <= 0, enforced: ENFORCE() };
+    if (tier === 'ai') {   // 🎙️ דיאנה – מיתרת דיאנה בלבד (בשניות). אין יתרה (תקופת הרצה) – רק רושמים
+      const a = chargeAI(w, sec);
+      if (a.ok && !(await save(admin, familyId, w, a.w))) continue;
+      await admin.from('energy_ledger').insert({ family_id: familyId, child_id: childId, delta: a.ok ? -sec : 0, kind, secs: sec, ref });
+      return { ok: true, balance: balance(w), empty: balance(w) <= 0, enforced: ENFORCE() };
+    }
     const c = charge(w, cost);
     if (!c.ok || !cost) {
       await admin.from('energy_ledger').insert({ family_id: familyId, child_id: childId, delta: 0, kind, secs: sec, ref });
@@ -75,14 +85,14 @@ export async function meter(admin: SupabaseClient, familyId: string, childId: st
   return { ok: true, reason: 'off' };   // לא הצלחנו לעדכן – לא עוצרים ילד בגלל זה
 }
 
-/** אפשר להתחיל שיעור חי? תקרה יומית לילד, ויתרה לדקה אחת לפחות (רק אם כבר גובים) */
+/** אפשר להתחיל שיעור חי? תקרה יומית לילד, ויתרת דיאנה לדקה אחת לפחות (דיאנה תמיד בתשלום – גם בתקופת ההרצה) */
 export async function canStartAI(admin: SupabaseClient, familyId: string, childId: string, today = todayIL()): Promise<SpendResult> {
   const w = await loadWallet(admin, familyId, today);
   if (!w) return { ok: true, reason: 'off' };
   const { data } = await admin.from('energy_ledger').select('secs').eq('family_id', familyId).eq('child_id', childId).eq('kind', 'use_ai').gte('created_at', today + 'T00:00:00+02:00');
   const secs = (data || []).reduce((s, r) => s + (r.secs || 0), 0);
   if (secs >= AI_MIN_PER_DAY * 60) return { ok: false, reason: 'cap', balance: balance(w), enforced: ENFORCE() };
-  if (ENFORCE() && balance(w) < RATES.ai.rate) return { ok: false, reason: 'empty', balance: balance(w), enforced: true };
+  if ((w.ai_secs || 0) < 60) return { ok: false, reason: 'empty', balance: balance(w), enforced: true };
   return { ok: true, balance: balance(w), enforced: ENFORCE() };
 }
 
@@ -102,6 +112,23 @@ export async function grant(admin: SupabaseClient, familyId: string, n: number, 
     if (await save(admin, familyId, w, { ...w, paid: w.paid + n })) return 'ok';
   }
   return 'error';
+}
+
+/** קניית דקות דיאנה (אחרי תשלום). secs – שניות. חד־פעמי לפי ref. */
+export async function grantAI(admin: SupabaseClient, familyId: string, secs: number, ref: string, note: string) {
+  const { error } = await admin.from('energy_ledger').insert({ family_id: familyId, delta: 0, secs, kind: 'buy_ai', ref, note });
+  if (error) return error.code === '23505' ? 'already' : missing(error) ? 'off' : 'error';
+  for (let i = 0; i < 4; i++) {
+    const w = await loadWallet(admin, familyId); if (!w) return 'off';
+    if (await save(admin, familyId, w, { ...w, ai_secs: (w.ai_secs || 0) + secs })) return 'ok';
+  }
+  return 'error';
+}
+
+/** 🧪 "מי רוצה לקנות": כל לחיצה על קנייה נרשמת (purchase_intents). לא נוגעים ביתרה. */
+export async function logIntent(admin: SupabaseClient, familyId: string, user: { id: string; email?: string | null }, offer: { id: string; kind: string; title: string; price: number }) {
+  const { error } = await admin.from('purchase_intents').insert({ family_id: familyId, user_id: user.id, email: user.email || null, offer: offer.id, kind: offer.kind, title: offer.title, price_ils: offer.price });
+  return error ? (missing(error) ? 'off' : 'error') : 'ok';
 }
 
 /** כל מה שההורה צריך לראות */

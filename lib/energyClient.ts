@@ -2,17 +2,18 @@
 /* ⚡ אנרגיה – צד הדפדפן. בענן: דרך /api/energy (השרת הוא היחיד שמשנה יתרה).
    בהדגמה: ארנק בדפדפן (keepers-energy), אותם כללים בדיוק – כדי שאפשר יהיה לראות ולבדוק הכול.
    בהדגמה לא חוסמים, אלא אם הדליקו energyEnforce=1 (לבדיקות). */
-import { newWallet, refresh, charge, balance, costOf, buildSummary, PACKS, PLAN, RATES, AI_MIN_PER_DAY } from '@/lib/energy.js';
+import { newWallet, refresh, charge, chargeAI, balance, costOf, buildSummary, offerOf, PACKS, PLAN, RATES, DIANA, DIANA_PACKS, AI_MIN_PER_DAY } from '@/lib/energy.js';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
-export type Tier = keyof typeof RATES;
+export type Tier = 'learn' | 'play' | 'ai';
 export type EnergySummary = {
   free: number; paid: number; balance: number; minutes: number; weekly: number; period: string; periodEnd: string; weekEnd: string; refillIn: number; daysLeft: number;
   low: boolean; empty: boolean; enforced: boolean; plan: string | null; kids: number;
   usage: { id: string; name: string; learn: number; play: number; ai: number; energy: number }[];
   history: { delta: number; kind: string; child_id?: string | null; note: string; created_at: string; secs?: number }[];
   packs: typeof PACKS; planOffer: typeof PLAN; rates: typeof RATES; demo?: boolean;
+  diana: { secs: number; min: number; lessonMin: number; perLesson: number; packs: typeof DIANA_PACKS; dailyMin: number; trialLessons: number };
 };
 export type Check = { ok: boolean; reason?: string; canPlay?: boolean; enforced?: boolean; empty?: boolean };
 
@@ -21,16 +22,19 @@ const todayIL = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/J
 const demoEnforced = () => { try { return localStorage.getItem('energyEnforce') === '1'; } catch { return false; } };
 const demoKids = () => { try { return 1 + (localStorage.getItem('keepers-gan') ? 1 : 0); } catch { return 1; } };
 
-type Demo = { w: Row; ledger: Row[] };
+type Demo = { w: Row; ledger: Row[]; intents?: Row[] };
 function demoLoad(): Demo {
   const today = todayIL(), kids = demoKids();
   let d: Demo | null = null;
   try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
   if (!d || !d.w) {
     const w = newWallet(today, kids);
-    d = { w, ledger: [{ delta: w.free, kind: 'grant', ref: 'grant:' + w.period + '|' + w.week, note: 'אנרגיה חינם לשבוע', created_at: new Date().toISOString() }] };
+    const at = new Date().toISOString();
+    d = { w, ledger: [{ delta: w.free, kind: 'grant', ref: 'grant:' + w.period + '|' + w.week, note: 'אנרגיה חינם לשבוע', created_at: at },
+      { delta: 0, secs: w.ai_secs, kind: 'grant_ai', ref: 'trial_ai', note: `${DIANA.trialLessons} שיעורים עם דיאנה במתנה`, created_at: at }] };
   } else {
     const r = refresh(d.w, today, kids);
+    if (r.trial) d.ledger.push({ delta: 0, secs: r.trial, kind: 'grant_ai', ref: 'trial_ai', note: `${DIANA.trialLessons} שיעורים עם דיאנה במתנה`, created_at: new Date().toISOString() });
     if (r.key) {
       if (r.reset) d.ledger.push({ delta: -r.reset, kind: 'expire', ref: 'expire:' + r.key, note: 'מה שלא נוצל', created_at: new Date().toISOString() });
       if (r.grant) d.ledger.push({ delta: r.grant, kind: 'grant', ref: 'grant:' + r.key, note: 'אנרגיה חינם לשבוע', created_at: new Date().toISOString() });
@@ -44,7 +48,14 @@ function demoSave(d: Demo) { try { d.ledger = d.ledger.slice(-300); localStorage
 function demoMeter(childId: string, tier: Tier, secs: number, ref: string): Check {
   const d = demoLoad(), sec = Math.max(0, Math.min(180, Math.round(secs)));
   if (d.ledger.some(r => r.ref === ref)) return { ok: true, empty: balance(d.w) <= 0, enforced: demoEnforced() };
-  const cost = costOf(tier, sec), c = charge(d.w, cost), at = new Date().toISOString();
+  const at = new Date().toISOString();
+  if (tier === 'ai') {   // 🎙️ דיאנה – מיתרת דיאנה בלבד
+    const a = chargeAI(d.w, sec); if (a.ok) d.w = a.w;
+    d.ledger.push({ delta: a.ok ? -sec : 0, kind: 'use_ai', child_id: childId, secs: sec, ref, created_at: at });
+    demoSave(d);
+    return { ok: true, empty: balance(d.w) <= 0, enforced: demoEnforced() };
+  }
+  const cost = costOf(tier, sec), c = charge(d.w, cost);
   if (c.ok && cost) d.w = c.w;
   d.ledger.push({ delta: c.ok ? -cost : 0, kind: 'use_' + tier, child_id: childId, secs: sec, ref, created_at: at });
   demoSave(d);
@@ -81,13 +92,17 @@ export function energyHost(childId: string, cloud: boolean) {
         const d = demoLoad(), today = new Date().toDateString();
         const secs = d.ledger.filter(r => r.child_id === childId && r.kind === 'use_ai' && new Date(r.created_at).toDateString() === today).reduce((s, r) => s + (r.secs || 0), 0);
         if (secs >= AI_MIN_PER_DAY * 60) return { ok: false, reason: 'cap' };
-        if (demoEnforced() && balance(d.w) < RATES.ai.rate) return { ok: false, reason: 'empty' };
+        if ((d.w.ai_secs || 0) < 60) return { ok: false, reason: 'empty' };   // דיאנה תמיד בתשלום (אחרי 2 שיעורי המתנה)
         return { ok: true };
       }
       try { const j = await getJ('?child=' + encodeURIComponent(childId) + '&kind=ai'); return { ok: j.ok !== false, reason: j.reason }; }
       catch { return { ok: true }; }
     },
-    async ask() { if (cloud) await post({ action: 'ask', child: childId }); else { const d = demoLoad(); d.ledger.push({ delta: 0, kind: 'ask', child_id: childId, ref: 'ask:' + Date.now(), note: 'ביקש להטעין', created_at: new Date().toISOString() }); demoSave(d); } },
+    /** what: 'ai' – עוד שיעורים עם דיאנה */
+    async ask(what?: 'ai') {
+      if (cloud) { await post({ action: 'ask', child: childId, what }); return; }
+      const d = demoLoad(); d.ledger.push({ delta: 0, kind: 'ask', child_id: childId, ref: 'ask:' + Date.now(), note: what === 'ai' ? 'ביקש עוד שיעורים עם דיאנה' : 'ביקש להטעין', created_at: new Date().toISOString() }); demoSave(d);
+    },
   };
 }
 
@@ -100,17 +115,24 @@ export async function energySummary(cloud: boolean, kids: Row[] = []): Promise<E
   return { ...buildSummary(d.w, d.ledger, kids.map(k => ({ id: k.id, name: k.name })), todayIL(), demoEnforced()), demo: true } as EnergySummary;
 }
 
-/** טעינה. בענן – דף התשלום של חברת הסליקה (כשתחובר). בהדגמה – נטען מיד, כדי לראות איך זה מרגיש */
-export async function buyPack(packId: string, cloud: boolean): Promise<{ ok: boolean; url?: string; reason?: string }> {
-  const pack = PACKS.find(p => p.id === packId);
-  if (!pack) return { ok: false, reason: 'unknown' };
+/** קנייה (חבילה / מנוי 'plus' / חבילת דיאנה). בענן – דף התשלום של חברת הסליקה (כשתחובר).
+ *  עד אז (וגם בהדגמה): הלחיצה נרשמת, לא נטען כלום, ועונים reason:'free-now' ("כרגע הכול בחינם") */
+export async function buyPack(packId: string, cloud: boolean): Promise<{ ok: boolean; url?: string; reason?: string; granted?: boolean; still?: boolean }> {
+  const offer = offerOf(packId);
+  if (!offer) return { ok: false, reason: 'unknown' };
   if (cloud) {
-    try { const j = await post({ action: 'buy', pack: packId }); return j.url ? { ok: true, url: j.url } : { ok: false, reason: j.reason || 'error' }; }
+    try { const j = await post({ action: 'buy', pack: packId }); return j.url ? { ok: true, url: j.url } : { ok: false, reason: j.reason || 'error', granted: !!j.granted, still: !!j.still }; }
     catch { return { ok: false, reason: 'net' }; }
   }
   const d = demoLoad();
-  d.w = { ...d.w, paid: d.w.paid + pack.energy };
-  d.ledger.push({ delta: pack.energy, kind: 'buy', ref: 'demo-buy:' + Date.now(), note: `${pack.title} (הדגמה)`, created_at: new Date().toISOString() });
+  d.intents = [...(d.intents || []), { offer: offer.id, kind: offer.kind, price_ils: offer.price, created_at: new Date().toISOString() }].slice(-50);
+  if (offer.kind === 'diana' && offer.secs) {   // כמו בשרת: דיאנה במתנה בתקופת ההרצה, רק כשכמעט נגמר
+    if ((d.w.ai_secs || 0) >= DIANA.lessonMin * 60) { demoSave(d); return { ok: false, reason: 'free-now', still: true }; }
+    d.w = { ...d.w, ai_secs: (d.w.ai_secs || 0) + offer.secs };
+    d.ledger.push({ delta: 0, secs: offer.secs, kind: 'buy_ai', ref: 'gift-ai:' + Date.now(), note: `${offer.title} – במתנה (תקופת הרצה)`, created_at: new Date().toISOString() });
+    demoSave(d);
+    return { ok: false, reason: 'free-now', granted: true };
+  }
   demoSave(d);
-  return { ok: true };
+  return { ok: false, reason: 'free-now' };
 }

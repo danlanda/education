@@ -332,7 +332,10 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 .en-pack small { color: #6b6480; font-size: 13px; }
 .en-pack strong { margin-top: 6px; background: #6a4bd8; color: #fff; border-radius: 12px; padding: 6px 18px; font-size: 18px; }
 .en-pack:disabled { opacity: .6; cursor: wait; }
-.en-plan { margin-top: 12px; background: #f5f3ff; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 3px; }
+.en-plan { margin-top: 12px; background: #f5f3ff; border-radius: 14px; padding: 12px; display: flex; width: 100%; font: inherit; color: inherit; text-align: start; cursor: pointer; border: 2px solid #e4ddff; flex-direction: column; gap: 3px; }
+.en-plan:hover { border-color: #6a4bd8; }
+.en-plan small { color: #6a4bd8; font-weight: 800; }
+.en-diana { border-top: 4px solid #6a4bd8; }
 .en-plan span { font-size: 14px; color: #44476e; }
 .en-plan small { color: #8a7fb0; }
 .en-msg { margin: 12px 0 0; font-weight: 700; }
