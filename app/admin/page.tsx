@@ -79,6 +79,9 @@ function Dashboard({ kids }: { kids: Row[] }) {
         <DeviceCard kids={kids} />
         <div style={{ textAlign: 'center' }}><a className="a-btn light" style={{ textDecoration: 'none', display: 'inline-block' }} href="/onboarding">➕ הוסף ילד</a></div>
       </details>
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 16, margin: '18px 0 6px', fontSize: 13.5 }}>
+        <a href="/privacy" style={{ color: '#888' }}>מדיניות פרטיות</a><a href="/terms" style={{ color: '#888' }}>תנאי שימוש</a>
+      </div>
     </>
   );
 }

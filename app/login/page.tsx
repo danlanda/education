@@ -73,6 +73,9 @@ export default function Login() {
             ? <a className="a-btn light" style={{ textDecoration: 'none', display: 'inline-block' }} href="/start">חדש כאן? בואו נתחיל ✨</a>
             : <button type="button" className="a-btn light" onClick={() => { setMode('in'); setMsg(null); }}>כבר רשום? כניסה</button>}
         </div>
+        <div style={{ textAlign: 'center', marginTop: 16, fontSize: 13.5, color: '#777', lineHeight: 1.6 }}>
+          {mode === 'up' && <>בהרשמה אתם מסכימים ל</>}<a href="/terms" style={{ color: '#6a4bd8' }}>{mode === 'up' ? 'תנאי השימוש' : 'תנאי שימוש'}</a>{mode === 'up' ? ' ול' : ' · '}<a href="/privacy" style={{ color: '#6a4bd8' }}>{mode === 'up' ? 'מדיניות הפרטיות' : 'מדיניות פרטיות'}</a>
+        </div>
       </form>
     </div>
   );

@@ -86,6 +86,9 @@ export default function Home() {
           </div>
           <a className="lp-cta" href="/start">בואו נתחיל ✨</a>
         </div>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 18, marginTop: 34, fontSize: 14, opacity: .75 }}>
+          <a href="/privacy" style={{ color: 'inherit' }}>מדיניות פרטיות</a><a href="/terms" style={{ color: 'inherit' }}>תנאי שימוש</a>
+        </div>
       </div>
     </div>
   );
