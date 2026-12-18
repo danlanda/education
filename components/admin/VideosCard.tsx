@@ -28,6 +28,7 @@ export default function VideosCard({ settings, save }: { settings: Row; save: (s
       {pending > 0 && <div className="a-msg" style={{ background: '#fff3c4', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>⏳ {pending} סרטונים מחכים לאישור שלך
         <button className="a-chip" onClick={() => { if (confirm(`לאשר את כל ${pending} הסרטונים שמחכים? (אפשר לבטל כל אחד בנפרד אחר כך)`)) approveMany(list.filter(v => videoStatus(v, settings) === 'wait')); }}>✔ לאשר את כולם</button></div>}
       {!list.length && <p className="a-help">עוד אין סרטונים ברשימה.</p>}
+      {list.length > 0 && <details className="a-more" style={{ marginTop: 12 }}><summary>🎬 לראות ולאשר כל סרטון בנפרד ({list.length})</summary>
       {topics.map((t, ti) => { const w = TOPICS[t].world || 'history', newW = ti === 0 || (TOPICS[topics[ti - 1]].world || 'history') !== w; return (
         <div key={t} style={{ marginTop: 12 }}>{newW && <h3 style={{ margin: '18px 0 4px', fontSize: 17, borderBottom: '2px solid #eee', paddingBottom: 4 }}>{WORLDS[w]}</h3>}<div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}><b>{plain(TOPICS[t].title)}</b>
           {list.some(v => v.topic === t && videoStatus(v, settings) !== 'ok') && <button className="a-chip" onClick={() => approveMany(list.filter(v => v.topic === t && !no.includes(videoKey(v))))}>✔ לאשר את כל הסרטונים של הנושא</button>}</div>
@@ -46,6 +47,7 @@ export default function VideosCard({ settings, save }: { settings: Row; save: (s
               </div>
             ); })}
         </div>); })}
+      </details>}
       {preview && (
         <div onClick={() => setPreview(null)} style={{ position: 'fixed', inset: 0, zIndex: 999, background: 'rgba(0,0,0,.8)', display: 'grid', placeItems: 'center', padding: 12 }}>
           <div onClick={e => e.stopPropagation()} style={{ width: 'min(100%, 800px)', background: '#000', borderRadius: 14, overflow: 'hidden' }}>

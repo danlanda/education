@@ -51,10 +51,8 @@ function Dashboard({ kids }: { kids: Row[] }) {
           <div className="a-list">{reds.map(r => <RedemptionCard key={r.id} row={r} childName={nameOf(r.child_id)} onDone={load} />)}</div></div>
       )}
       <TodayCard kids={kids} info={info} reload={load} />
-      <EnergyCard kids={kids} />
       <PhoneAsk />
       <PicturePrompt kids={kids} />
-      <DeviceCard kids={kids} />
       {kids.map(k => {
         const s = info[k.id]?.state || {}, set = { ...DEFAULT_SETTINGS, ...(k.settings || {}) };
         const t = s.today?.date === today ? s.today : { pages: 0, tickets: 0 };
@@ -67,19 +65,20 @@ function Dashboard({ kids }: { kids: Row[] }) {
                 <div className="a-grow"><b style={{ fontSize: 20 }}>{k.name}</b><div className="a-help">{s._updated ? 'שיחק לאחרונה ' + new Date(s._updated).toLocaleDateString('he-IL') : 'עוד לא שיחק'}</div></div>
                 <span style={{ fontSize: 22 }}>←</span>
               </div>
-              <div className="a-stats">
-                <div className="a-stat"><b>{t.pages}/{set.dailyGoal}</b><span>משימת היום</span></div>
-                <div className="a-stat"><b>🎟️ {info[k.id]?.balance ?? '…'}</b><span>כרטיסים</span></div>
-                <div className="a-stat"><b>{(s.done || []).length}</b><span>דפים שהציל</span></div>
+              <div className="a-stats three">
+                <div className="a-stat"><b>{Math.min(t.pages, set.dailyGoal)}/{set.dailyGoal}</b><span>משימת היום</span></div>
                 <div className="a-stat"><b>🔥 {s.streak?.count || 0}</b><span>ימים ברצף</span></div>
-                <div className="a-stat"><b>{acc}%</b><span>הצלחה בניסיון ראשון</span></div>
-                <div className="a-stat"><b>{s.minutes || 0}</b><span>דקות משחק</span></div>
+                <div className="a-stat"><b>{acc ? acc + '%' : '–'}</b><span>הצליח בניסיון ראשון</span></div>
               </div>
             </div>
           </a>
         );
       })}
-      <div style={{ textAlign: 'center' }}><a className="a-btn light" style={{ textDecoration: 'none', display: 'inline-block' }} href="/onboarding">➕ הוסף ילד</a></div>
+      <EnergyCard kids={kids} />
+      <details className="a-more"><summary>📱 המכשיר הזה והוספת ילד</summary>
+        <DeviceCard kids={kids} />
+        <div style={{ textAlign: 'center' }}><a className="a-btn light" style={{ textDecoration: 'none', display: 'inline-block' }} href="/onboarding">➕ הוסף ילד</a></div>
+      </details>
     </>
   );
 }

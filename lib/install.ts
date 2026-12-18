@@ -40,5 +40,5 @@ export function setDeviceRole(role: 'kid' | 'admin', kid?: string) {
 export const PLAYING_KEY = 'playingNow';
 export function playingNow(): string { try { return sessionStorage.getItem(PLAYING_KEY) || ''; } catch { return ''; } }
 export function startPlaying(id: string) {
-  try { sessionStorage.setItem(PLAYING_KEY, id); localStorage.setItem('kidMode', id); sessionStorage.removeItem('adminUnlocked'); } catch {}
+  try { sessionStorage.setItem(PLAYING_KEY, id); localStorage.setItem('kidMode', id); } catch {}
 }

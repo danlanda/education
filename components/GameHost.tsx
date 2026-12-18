@@ -3,12 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import '@/app/game.css';
 import '@/app/kinder.css';
-import '@/app/island.css';
-import '@/app/decor.css';
-import '@/app/critters.css';
 import '@/app/arcade.css';
 import '@/app/kplay.css';
-import '@/app/islandui.css';
 import { createGame } from '@/lib/game/engine.js';
 import { supabaseStore, demoStore, setDemoKey } from '@/lib/game/store.js';
 import { DEMO, sb } from '@/lib/supabase/client';
@@ -36,9 +32,8 @@ export default function GameHost({ childId }: { childId: string }) {
     const cloud = !(DEMO || childId === 'demo' || ganDemo);
     const store = cloud ? supabaseStore(sb(), childId) : demoStore();
     const opts = {
-      onExit: () => { try { sessionStorage.setItem('adminUnlocked', '1'); } catch {} router.push('/admin'); },   // אחרי קוד נכון
+      onExit: () => router.push('/admin'),   // 👨‍👩‍👧 אזור ההורים – בלי קוד
       onSwitch: () => { try { sessionStorage.removeItem(PLAYING_KEY); } catch {} router.push('/'); },   // 🔄 החלפת שחקן → "מי משחק עכשיו?"
-      onLocked: () => { try { sessionStorage.removeItem('adminUnlocked'); } catch {} router.push('/admin'); },   // לאזור ההורים דרך מסך הקוד (וגם "שכחתי את הקוד")
       energy: energyHost(childId, cloud),   // ⚡ דקות שימוש
     };
     // 🔋 נגמר והילד סיים את מה שהתחיל → עוצרים ומראים "הסוללה ריקה"
@@ -80,6 +75,7 @@ function EmptyBattery({ childId, onRetry, onSwitch }: { childId: string; onRetry
       <div className="bat-row">
         <button className="bat-btn ghost" onClick={onRetry}>🔄 הִטְעִינוּ? לִבְדֹּק שׁוּב</button>
         <button className="bat-btn ghost" onClick={onSwitch}>👥 הַחְלָפַת שַׂחְקָן</button>
+        <a className="bat-btn ghost" href="/admin" style={{ textDecoration: 'none' }}>👨‍👩‍👧 אֵזוֹר הַהוֹרִים</a>
       </div>
     </div>
   </div>;

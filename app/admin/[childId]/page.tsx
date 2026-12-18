@@ -37,10 +37,11 @@ const ALL_LEVELS: Row[] = Object.values(LEVELS as Record<string, Row[]>).flat();
 const SEASONS: { name: string; levels: Row[] }[] = [];
 ALL_LEVELS.filter(l => !l.locked).forEach(l => { if (l.chapter || !SEASONS.length) SEASONS.push({ name: plain(l.chapter || l.title), levels: [] }); SEASONS[SEASONS.length - 1].levels.push(l); });
 const levelTitle = (id: string) => id === 'practice' ? 'סדנת הכתיבה' : plain(ALL_LEVELS.find(l => l.id === id)?.title || id || '');
+/** 4 לשוניות בלבד. השאלון, תוכנית הלימודים והחידות – נפתחים מתוך "הגדרות"; מכתבים וגלגל הצלה – בתוך "פרסים ומכתבים" */
 const TABS = [
-  { id: 'overview', t: 'סקירה' }, { id: 'picture', t: '🧩 התמונה' }, { id: 'curr', t: '📚 תוכנית הלימודים' }, { id: 'rewards', t: 'פרסים' }, { id: 'letters', t: 'מכתבים' },
-  { id: 'lifeline', t: 'גלגל הצלה' }, { id: 'riddles', t: 'חידות' }, { id: 'settings', t: 'הגדרות' },
+  { id: 'overview', t: '📊 סקירה' }, { id: 'together', t: '🤝 עושים יחד' }, { id: 'rewards', t: '🎁 פרסים ומכתבים' }, { id: 'settings', t: '⚙️ הגדרות' },
 ];
+const TAB_OF: Record<string, string> = { picture: 'settings', curr: 'settings', riddles: 'settings', letters: 'rewards', lifeline: 'rewards' };
 
 export default function ChildAdmin() {
   const { childId } = useParams<{ childId: string }>();
@@ -58,7 +59,10 @@ function ChildView({ child }: { child: Row }) {
   const gnd = settings.gender ? (settings.gender === 'f' ? 'f' : 'm') : genderOf(child);   // אחרי שמירה בהגדרות – מיד
   G = gAdult(gnd, child.name); setPageG(gnd, child.name);
 
-  useEffect(() => { const t = new URLSearchParams(window.location.search).get('tab'); if (t) setTab(t); }, []);
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tab'); if (!t) return;
+    if (t === 'letters' || t === 'lifeline') { setTab('rewards'); setTimeout(() => document.getElementById('sec-' + t)?.scrollIntoView({ behavior: 'smooth' }), 600); } else setTab(t);
+  }, []);
   const load = useCallback(async () => {
     const a = api(), id = child.id;
     const [state, events, ledger, reds, letters, lifelines, riddles, drawings, papers] = await Promise.all([
@@ -71,26 +75,37 @@ function ChildView({ child }: { child: Row }) {
   if (!d) return <div className="a-card">טוען…</div>;
   const s = d.state || {};
   const badge: Record<string, number> = {
-    rewards: d.reds.filter((r: Row) => r.status === 'pending').length + d.ledger.filter((r: Row) => isOwed(r.reason)).length,
-    letters: d.letters.filter((l: Row) => !l.reply).length,
-    lifeline: d.lifelines.filter((l: Row) => l.status === 'open').length,
+    rewards: d.reds.filter((r: Row) => r.status === 'pending').length + d.ledger.filter((r: Row) => isOwed(r.reason)).length
+      + d.letters.filter((l: Row) => !l.reply).length + d.lifelines.filter((l: Row) => l.status === 'open').length,
   };
+  const on = TAB_OF[tab] || tab, go = (id: string) => { setTab(id); history.replaceState(null, '', '?tab=' + id); window.scrollTo({ top: 0 }); };
   return (
     <>
       <div className="a-card"><div className="a-child-card"><KeeperHead equipped={s.equipped} look={s.look} /><div className="a-grow"><b style={{ fontSize: 22 }}>{child.name}</b>
         <div className="a-help">🪙 {s.coins || 0} מטבעות · 🎟️ {d.balance} כרטיסים</div></div></div></div>
       <div className="a-tabs">{TABS.map(t => (
-        <button key={t.id} className={'a-tab' + (tab === t.id ? ' on' : '')} onClick={() => { setTab(t.id); history.replaceState(null, '', '?tab=' + t.id); }}>
+        <button key={t.id} className={'a-tab' + (on === t.id ? ' on' : '')} onClick={() => go(t.id)}>
           {t.t}{badge[t.id] ? <span className="a-badge">{badge[t.id]}</span> : null}
         </button>))}</div>
+      {TAB_OF[tab] === 'settings' && <button className="a-back" onClick={() => go('settings')}>→ חזרה להגדרות</button>}
       {tab === 'overview' && <Overview d={d} child={child} settings={settings} setSettings={setSettings} reload={load} />}
+      {tab === 'together' && <Together d={d} child={child} settings={settings} setSettings={setSettings} reload={load} />}
       {tab === 'picture' && <PictureCard child={child} settings={settings} setSettings={setSettings} />}
       {tab === 'curr' && <CurriculumCard child={child} s={s} settings={settings} setSettings={setSettings} onGrade={() => location.reload()} />}
-      {tab === 'rewards' && <Rewards d={d} child={child} settings={settings} setSettings={setSettings} reload={load} />}
-      {tab === 'letters' && <Letters d={d} reload={load} />}
-      {tab === 'lifeline' && <Lifelines d={d} reload={load} />}
+      {tab === 'rewards' && <>
+        <Rewards d={d} child={child} settings={settings} setSettings={setSettings} reload={load} />
+        <h2 className="a-sec" id="sec-letters">✉️ מכתבים</h2><Letters d={d} reload={load} />
+        <h2 className="a-sec" id="sec-lifeline">📞 גלגל הצלה</h2><Lifelines d={d} reload={load} />
+      </>}
       {tab === 'riddles' && <Riddles d={d} child={child} reload={load} />}
-      {tab === 'settings' && <Settings child={child} settings={settings} setSettings={setSettings} />}
+      {tab === 'settings' && <>
+        <div className="a-card a-links">
+          <button className="a-linkrow" onClick={() => go('picture')}><span>🧩</span><b>השאלון על {child.name}<small>איפה לשים דגש – המשחק מתאים את עצמו</small></b><em>←</em></button>
+          {!(child.grade === 0 || child.settings?.mode === 'kinder') && <button className="a-linkrow" onClick={() => go('curr')}><span>📚</span><b>כיתה ותוכנית הלימודים<small>מה לומדים השנה, ואיפה {child.name} עומד</small></b><em>←</em></button>}
+          <button className="a-linkrow" onClick={() => go('riddles')}><span>📜</span><b>חידות שאתם כותבים<small>חידה אישית מכם – מופיעה במשחק</small></b><em>←</em></button>
+        </div>
+        <Settings child={child} settings={settings} setSettings={setSettings} />
+      </>}
     </>
   );
 }
@@ -370,23 +385,8 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
     <>
       {(() => { const pend = (VIDEOS as Row[]).filter(v => !v.own && !v.pre && !(settings.videosOk || []).includes(v.id) && !(settings.videosNo || []).includes(v.id)).length;
         return pend && settings.videos !== false ? <a className="a-card" href="?tab=settings" style={{ display: 'block', textDecoration: 'none', color: 'inherit', background: '#fff8e1' }}>🎬 <b>{pend} סרטונים מחכים לאישור שלך</b><div className="a-help">{G("הילד רואה סרטון רק אחרי שאישרת. לחץ כדי לראות ולאשר (בהגדרות).")}</div></a> : null; })()}
-      {/* 🧩 השאלון – תזכורת אחת בלבד, בעמוד הראשי (PicturePrompt). כאן הוא בלשונית "התמונה" */}
-      {!(child.grade === 0 || child.settings?.mode === 'kinder') && <ChallengeCard s={s} child={child} ledger={d.ledger} reload={reload} />}
-      <PlanCard s={s} child={child} settings={settings} setSettings={setSettings} />
-      <PaperCard s={s} child={child} settings={settings} setSettings={setSettings} papers={d.papers || []} reload={reload} />
-      <JointCard s={s} child={child} settings={settings} setSettings={setSettings} />
-      <LabCard s={s} child={child} settings={settings} setSettings={setSettings} />
-      <DianaCard s={s} child={child} settings={settings} setSettings={setSettings} />
-      {(d.drawings || []).length > 0 && <div className="a-card"><h2>🎨 הציורים של {child.name}</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(140px,1fr))', gap: 10 }}>{(d.drawings as Row[]).map((e, i) => <figure key={i} style={{ margin: 0 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={e.data?.img} alt="" style={{ width: '100%', borderRadius: 12, border: '2px solid #eee', background: '#fff' }} />
-          <figcaption className="a-help">{fmtTime(e.created_at)}</figcaption></figure>)}</div></div>}
-      {child.grade === 0 || child.settings?.mode === 'kinder' ? <><GanReadyCard s={s} /><KinderLearn s={s} /></> : <><Grade3Card s={s} settings={settings} /><LearnCard s={s} settings={settings} child={child} /><LingCard s={s} /><TimesCard s={s} /></>}
-      <div className="a-card"><h2>היום</h2><div className="a-stats">
+      <div className="a-card"><h2>☀️ היום</h2><div className="a-stats three">
         <div className="a-stat"><b>{t.pages}/{settings.dailyGoal}</b><span>משימת היום</span></div>
-        <div className="a-stat"><b>🎟️ {t.tickets}/{settings.dailyTicketCap}</b><span>כרטיסים היום</span></div>
-        <div className="a-stat"><b>📞 {t.lifelines || 0}/{settings.lifelinesPerDay}</b><span>גלגלי הצלה</span></div>
         <div className="a-stat"><b>🔥 {s.streak?.count || 0}</b><span>ימים ברצף</span></div>
         <div className="a-stat"><b>📖 {settings.noDailyLimit ? t.pages : `${t.pages}/${settings.pagesPerDay + bonus}`}</b><span>{settings.noDailyLimit ? 'דפים היום (ללא הגבלה)' : 'דפים חדשים היום'}</span></div>
       </div>
@@ -394,6 +394,17 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
         <span className="a-grow a-help">{G`כל יום נפתחים ${settings.pagesPerDay} דפים חדשים, ואז הוא מקבל "נגמרו הדפים של היום – מחר נפתח דף חדש". רוצה לפנק?`}</span>
         <button className="a-btn gold" disabled={busy} onClick={openPage}>{G("📖 פתח לו עוד דף היום")}</button>
       </div>}</div>
+      <div className="a-card"><h2>🕒 מה {G('עשה')} לאחרונה</h2>
+        <div className="a-ledger">{d.events.filter((e: Row) => e.type !== 'session_start' && ev(e)).slice(0, 10).map((e: Row, i: number) => <div key={i}><span>{ev(e)}</span><span className="a-help">{fmtTime(e.created_at)}</span></div>)}
+          {!d.events.length && <div className="a-help">עוד אין פעילות</div>}</div></div>
+      <details className="a-more"><summary>📈 איפה {child.name} עומד, ועוד נתונים</summary>
+      {child.grade === 0 || child.settings?.mode === 'kinder' ? <GanReadyCard s={s} /> : <Grade3Card s={s} settings={settings} />}
+      {(d.drawings || []).length > 0 && <div className="a-card"><h2>🎨 הציורים של {child.name}</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(140px,1fr))', gap: 10 }}>{(d.drawings as Row[]).map((e, i) => <figure key={i} style={{ margin: 0 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={e.data?.img} alt="" style={{ width: '100%', borderRadius: 12, border: '2px solid #eee', background: '#fff' }} />
+          <figcaption className="a-help">{fmtTime(e.created_at)}</figcaption></figure>)}</div></div>}
+      {child.grade === 0 || child.settings?.mode === 'kinder' ? <KinderLearn s={s} /> : <><LearnCard s={s} settings={settings} child={child} /><LingCard s={s} /><TimesCard s={s} /></>}
       <div className="a-card"><h2>בסך הכול</h2><div className="a-stats">
         <div className="a-stat"><b>{(s.done || []).length}</b><span>{G("דפים שהציל")}</span></div>
         <div className="a-stat"><b>{acc}%</b><span>הצלחה בניסיון ראשון<br />(יעד 70%–85%)</span></div>
@@ -423,11 +434,22 @@ function Overview({ d, child, settings, setSettings, reload }: { d: Row; child: 
         <div className="a-stat"><b>🎁 {Object.keys(s.feat || {}).length}/11</b><span>הפתעות שנפתחו</span></div>
       </div>
       {s.arena?.played ? <p className="a-help" style={{ marginTop: 10 }}>🏆 זירות טריוויה: {s.arena.played} · ניצחונות: {s.arena.wins || 0} · מקום בטבלה השבועית: {s.arena.week?.lastRank || '–'}</p> : null}</div>
-      <div className="a-card"><h2>פעילות אחרונה</h2>
-        <div className="a-ledger">{d.events.filter((e: Row) => e.type !== 'session_start' && ev(e)).slice(0, 25).map((e: Row, i: number) => <div key={i}><span>{ev(e)}</span><span className="a-help">{fmtTime(e.created_at)}</span></div>)}
-          {!d.events.length && <div className="a-help">עוד אין פעילות</div>}</div></div>
+      </details>
     </>
   );
+}
+
+/* 🤝 עושים יחד: כל מה שההורה והילד עושים ביחד – זמני משחק, משימות דף, משימות בלי מסך, ניסויים, דיאנה, אתגר הכפל */
+function Together({ d, child, settings, setSettings, reload }: { d: Row; child: Row; settings: Row; setSettings: (s: Row) => void; reload: () => void }) {
+  const s = d.state || {};
+  return <>
+    {!(child.grade === 0 || child.settings?.mode === 'kinder') && <ChallengeCard s={s} child={child} ledger={d.ledger} reload={reload} />}
+    <PlanCard s={s} child={child} settings={settings} setSettings={setSettings} />
+    <PaperCard s={s} child={child} settings={settings} setSettings={setSettings} papers={d.papers || []} reload={reload} />
+    <JointCard s={s} child={child} settings={settings} setSettings={setSettings} />
+    <LabCard s={s} child={child} settings={settings} setSettings={setSettings} />
+    <DianaCard s={s} child={child} settings={settings} setSettings={setSettings} />
+  </>;
 }
 
 /* 🧾 מה אני חייב: כל פרס שהילד קנה (🎁 / ⚽) עד שמסמנים "נתתי" */
@@ -602,18 +624,11 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
         <label className="a-label">ילד או ילדה? (כל הטקסטים במשחק ובאזור ההורים יתאימו)</label>
         <div className="a-chips">{([['m', '👦 ילד'], ['f', '👧 ילדה']] as const).map(([g, l]) => <button key={g} data-raw className={'a-chip' + ((s.gender === 'f' ? 'f' : 'm') === g ? ' on' : '')} onClick={() => setS({ ...s, gender: g })}>{l}</button>)}</div>
       </div>
-      <div className="a-card"><h2>🎟️ פרסים בעולם האמיתי</h2>
+      <div className="a-card"><h2>🎯 משימת היום</h2>
         {num('dailyGoal', 'משימת היום: כמה דפים', 'השלמת המשימה = כרטיס בונוס', 1, 10)}
         {num('dailyTicketCap', 'מקסימום כרטיסים ביום', G('כמה כרטיסים הוא יכול להרוויח ביום'), 1, 30)}
       </div>
-      <div className="a-card"><h2>📞 גלגל הצלה</h2>
-        <label className="a-label">מי עונה?</label>
-        <div className="a-chips">{Object.entries(HELPERS).map(([k, v]) => <button key={k} className={'a-chip' + (plain(s.helperName) === k ? ' on' : '')} onClick={() => setS({ ...s, helperName: v })}>{k}</button>)}</div>
-        {num('lifelinesPerDay', 'כמה פעמים ביום (מקסימום)', undefined, 0, 10)}
-        {num('lifelineCost', 'מחיר שיחה נוספת (במטבעות)', G('השיחה הראשונה בכל פעם שהוא נכנס למשחק – בחינם'), 0, 200)}
-        <div><label className="a-label">כמה זמן לחכות לתשובה שלך (דקות)</label><input className="a-input" type="number" min={1} max={15} value={Math.round(s.lifelineTimeoutSec / 60 * 10) / 10} onChange={e => setS({ ...s, lifelineTimeoutSec: Math.round(+e.target.value * 60) })} /></div>
-      </div>
-      <div className="a-card"><h2>🎮 המשחק</h2>
+      <div className="a-card"><h2>🎮 זמן ותזכורות</h2>
         <label className="a-label">מגבלת דפים יומית</label>
         <div className="a-chips">
           <button className={'a-chip' + (!s.noDailyLimit ? ' on' : '')} onClick={() => setS({ ...s, noDailyLimit: false })}>עם מגבלה</button>
@@ -633,6 +648,17 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
           <button className={'a-chip' + (s.parentRemind === false ? ' on' : '')} onClick={() => setS({ ...s, parentRemind: false })}>כבויות</button>
         </div>
         <p className="a-help">{G("כשמשהו מחכה לך (אישור ניסוי, צילום דף, תשובה למכתב, פרס שקנה) – תזכורת עדינה לטלפון שלך: בערב, או קצת לפני הזמן שקבעתם שהוא משחק. לכל היותר אחת ביום, ועד 3 פעמים על כל דבר. בקשת עזרה – תזכורת אחרי 20 דקות.")}</p>
+        <label className="a-label"><input type="checkbox" checked={!!s.nikud} onChange={e => setS({ ...s, nikud: e.target.checked, nikudBy: 'parent' })} /> ניקוד בכל המשחק</label>
+      </div>
+      <details className="a-more"><summary>🛠️ הגדרות מתקדמות</summary>
+      <div className="a-card"><h2>📞 גלגל הצלה</h2>
+        <label className="a-label">מי עונה?</label>
+        <div className="a-chips">{Object.entries(HELPERS).map(([k, v]) => <button key={k} className={'a-chip' + (plain(s.helperName) === k ? ' on' : '')} onClick={() => setS({ ...s, helperName: v })}>{k}</button>)}</div>
+        {num('lifelinesPerDay', 'כמה פעמים ביום (מקסימום)', undefined, 0, 10)}
+        {num('lifelineCost', 'מחיר שיחה נוספת (במטבעות)', G('השיחה הראשונה בכל פעם שהוא נכנס למשחק – בחינם'), 0, 200)}
+        <div><label className="a-label">כמה זמן לחכות לתשובה שלך (דקות)</label><input className="a-input" type="number" min={1} max={15} value={Math.round(s.lifelineTimeoutSec / 60 * 10) / 10} onChange={e => setS({ ...s, lifelineTimeoutSec: Math.round(+e.target.value * 60) })} /></div>
+      </div>
+      <div className="a-card"><h2>🎮 עוד הגדרות משחק</h2>
         <label className="a-label">סדר הגיבורים במפה</label>
         <div className="a-chips">
           <button className={'a-chip' + (s.heroOrder !== 'ordered' ? ' on' : '')} onClick={() => setS({ ...s, heroOrder: 'free' })}>בחירה חופשית</button>
@@ -656,22 +682,20 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
         <label className="a-label"><input type="checkbox" checked={s.jointTasks !== false} onChange={e => setS({ ...s, jointTasks: e.target.checked })} /> משימות משותפות איתך (בלי מסך) מדי כמה ימים – אתה מאשר כשסיימתם</label>
         <label className="a-label"><input type="checkbox" checked={s.paperTasks !== false} onChange={e => setS({ ...s, paperTasks: e.target.checked })} /> {G("משימת דף כל יום – מצייר/כותב על דף, אתם מצלמים ומעלים (ובודקים את הכתיבה)")}</label>
         <label className="a-label"><input type="checkbox" checked={s.wheelTickets !== false} onChange={e => setS({ ...s, wheelTickets: e.target.checked })} /> גלגל המזל יכול לתת כרטיס (נספר בתוך מקסימום הכרטיסים היומי)</label>
-        <label className="a-label"><input type="checkbox" checked={!!s.nikud} onChange={e => setS({ ...s, nikud: e.target.checked, nikudBy: 'parent' })} /> ניקוד בכל המשחק</label>
-        <div className="a-help" style={{ marginTop: -4 }}>{s.nikudBy === 'parent' ? 'בחרתם בעצמכם – השאלון לא ישנה את זה.' : 'נקבע לפי הכיתה ורמת הקריאה (עד כיתה ב׳ – עם ניקוד). אפשר לשנות כאן.'}</div>
+        <div className="a-help">{s.nikudBy === 'parent' ? 'בחרתם בעצמכם – השאלון לא ישנה את זה.' : 'נקבע לפי הכיתה ורמת הקריאה (עד כיתה ב׳ – עם ניקוד). אפשר לשנות כאן.'}</div>
         <label className="a-label"><input type="checkbox" checked={s.readAloud !== false} onChange={e => setS({ ...s, readAloud: e.target.checked })} /> כפתור הקראה בדפי הסיפור (בתשלום מטבעות)</label>
         {s.readAloud !== false && voice !== null && <div className="a-help" style={{ marginTop: -4, color: voice ? '#19a85a' : '#b25d00' }}>{voice ? '✔ קול מספר הסיפורים פעיל' : '⚠ עוד לא חובר שירות קול טבעי, ולכן כפתור ההקראה מוסתר במשחק'}</div>}
         {s.readAloud !== false && num('readAloudCost', 'מחיר הקראה של עמוד (במטבעות)', G('הקראה בקול טבעי של מספר סיפורים, והשורה שמוקראת מודגשת – כך הוא עוקב וממשיך לקרוא'), 0, 200)}
         {s.readAloud !== false && num('readAloudEvery', 'הקראה פעם אחת בכל כמה דפים', G('למשל 3: אחרי דף מוקרא, הוא קורא לבד עוד 2 דפים לפני שההקראה חוזרת'), 1, 10)}
-        <label className="a-label">קוד הורים (ליציאה מהמשחק)</label><input className="a-input" value={s.pin} onChange={e => setS({ ...s, pin: e.target.value })} inputMode="numeric" />
       </div>
-      <button className="a-btn block green" onClick={save}>שמירה</button>
-      {msg && <div className="a-msg">{msg}</div>}
-      <div className="a-card" style={{ marginTop: 14 }}><h2>📝 השאלון שמילאת</h2>
+      <div className="a-card"><h2>📝 מה כתבתם בהרשמה</h2>
         <div className="a-help">כיתה {child.grade || '?'} · {intake.reading || ''}</div>
         {intake.interests && <div className="a-help">תחומי עניין: {intake.interests.join(', ')}</div>}
         {intake.challenges && <div className="a-help">קשיים: {intake.challenges.join(', ')}</div>}
         {intake.notes && <div className="a-kid">{intake.notes}</div>}
       </div>
+      </details>
+      <div className="a-savebar"><button className="a-btn block green" onClick={save}>שמירה</button>{msg && <div className="a-msg">{msg}</div>}</div>
     </>
   );
 }
