@@ -119,3 +119,60 @@
 .k-eyes{transform-box:fill-box;transform-origin:center;animation:kblink 5.5s infinite}
 @keyframes kblink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.12)}}
 @media (prefers-reduced-motion:reduce){.k-eyes{animation:none}}
+
+/* ==========================================================================
+   מסכי שיעור – סבב 2
+   ========================================================================== */
+/* ---------- תשובות: אריחים "שמנמנים" עם עומק, כמו כפתורים אמיתיים ---------- */
+.opt{border-radius:20px;border-width:3px;border-color:#e6d6b0;box-shadow:0 6px 0 #d9c69a,0 10px 18px rgba(80,50,10,.08);padding:14px 18px;
+  background:linear-gradient(180deg,#fff 0%,#fffaf0 100%)}
+.opt .ob{width:46px;height:46px;border-radius:14px;border:0;font-size:22px;color:#fff;
+  background:linear-gradient(#8a9bff,#5b6cf0);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 3px 0 #3b45b8}
+.options:not(.tf) .opt:nth-child(2) .ob{background:linear-gradient(#ffa86b,#f27a2e);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 3px 0 #b24f12}
+.options:not(.tf) .opt:nth-child(3) .ob{background:linear-gradient(#5fd3c6,#20a99a);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 3px 0 #11736a}
+.options:not(.tf) .opt:nth-child(4) .ob{background:linear-gradient(#e88cff,#b553e0);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 3px 0 #7d2aa3}
+.options.tf .opt .ob{background:none;box-shadow:none}
+@media (hover:hover){
+  .opt:hover:not(:disabled){transform:translateY(-2px);border-color:#7d8cff;box-shadow:0 8px 0 #5b6cf0,0 14px 22px rgba(60,70,200,.18)}
+  .opt:hover:not(:disabled) .ob{color:#fff}
+}
+.opt:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 #d9c69a}
+.opt.right{background:linear-gradient(180deg,#e6fff0,#c9f6da);border-color:#22b864;box-shadow:0 6px 0 #158a48,0 0 0 6px rgba(46,204,113,.22);animation:v2right .5s cubic-bezier(.2,1.6,.4,1)}
+.opt.right .ob{background:#22b864;box-shadow:0 3px 0 #158a48}
+.opt.wrong{background:#ffeceb;border-color:#ff6b5e;box-shadow:0 6px 0 #d9473b;opacity:.8;animation:v2shake .45s}
+.opt.wrong .ob{background:#ff6b5e;box-shadow:0 3px 0 #d9473b}
+@keyframes v2right{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes v2shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+/* תשובות קצרות (מילה אחת או שתיים) במחשב – שתי עמודות, פחות "שורות ארוכות וריקות" */
+@media (min-width:760px){
+  .options.short{grid-template-columns:1fr 1fr}
+  .options.short > .opt:nth-child(3):last-child{grid-column:1 / -1;justify-self:center;width:calc(50% - 6px)}
+}
+
+/* ---------- "גע במילה": כל מילה היא צ'יפ שאפשר ללחוץ עליו ---------- */
+.words{line-height:1.6;display:flex;flex-wrap:wrap;gap:10px 8px;justify-content:center;padding:6px 0}
+.w{padding:6px 14px 8px;margin:0;border:2.5px solid #e6d6b0;border-radius:16px;background:#fff;box-shadow:0 4px 0 #d9c69a;transition:transform .12s,background .15s,box-shadow .12s}
+@media (hover:hover){.w:hover{background:#eef0ff;border-color:#7d8cff;box-shadow:0 4px 0 #5b6cf0;transform:translateY(-2px)}}
+.w:active{transform:translateY(3px);box-shadow:0 1px 0 #d9c69a}
+.w.right{background:#c9f6da;border-color:#22b864;box-shadow:0 4px 0 #158a48;animation:v2right .5s}
+.w.wrong{background:#ffeceb;border-color:#ff6b5e;box-shadow:0 4px 0 #d9473b;animation:v2shake .45s}
+
+/* ---------- גיליון המשוב: חגיגי יותר בתשובה נכונה ---------- */
+#sheet.good .sh{background:linear-gradient(180deg,#e9fff1,#c6f5d8)}
+#sheet.good .sh > .ico{animation:v2right .6s cubic-bezier(.2,1.6,.4,1)}
+
+/* ---------- מסך "הדף ניצל": הכל נכנס במסך מחשב נייד – התיבה לא נחתכת ---------- */
+.vstars .ico{filter:drop-shadow(0 4px 0 rgba(90,50,0,.25))}
+.rchip{font-size:17px;padding:4px 12px}
+.rchip.muted{font-size:14px}
+@media (max-height:860px) and (min-width:600px){
+  #overlay .panel:has(.vbanner){padding-top:12px;padding-bottom:12px}
+  .vbanner{font-size:28px;padding:6px 38px 8px;margin:-2px 0 4px}
+  .restored{width:180px;height:88px;margin:2px auto 0}
+  .vstars{margin:4px 0 0}
+  .vstars .ico{width:58px;height:58px}
+  .vstars .ico:nth-child(2){width:78px;height:78px;margin-bottom:10px}
+  .rewards{gap:6px;margin:4px 0}
+  .v-tap{font-size:20px;margin:4px 0 0}
+  .chest{width:96px}
+}
