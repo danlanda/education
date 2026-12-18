@@ -95,3 +95,8 @@
 /* ---------- שלב: סרגל הפעולה התחתון בצבעי השמיים ---------- */
 #actionbar{background:linear-gradient(rgba(70,50,200,0),rgba(62,44,190,.88) 45%)}
 .kg.focus #topbar{background:linear-gradient(180deg,rgba(22,28,120,.7),rgba(22,28,120,.35))}
+
+/* ---------- השומר: מצמוץ עדין ---------- */
+.k-eyes{transform-box:fill-box;transform-origin:center;animation:kblink 5.5s infinite}
+@keyframes kblink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.12)}}
+@media (prefers-reduced-motion:reduce){.k-eyes{animation:none}}
