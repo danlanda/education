@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'שומרי הזמן', statusBarStyle: 'black-translucent' },
   icons: { icon: '/icons/icon-192.png', apple: '/icons/apple-touch-icon.png' },
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://education-eight-topaz.vercel.app'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://shomreizman.com'),
   // 🖼️ תצוגה מקדימה כששולחים קישור (וואטסאפ, פייסבוק)
   openGraph: { title: 'שומרי הזמן', description: 'משחק הרפתקאות שלומד להכיר את הילד שלך – קריאה, חשבון, אנגלית ומדע.', images: [{ url: '/og.png', width: 1200, height: 630 }], locale: 'he_IL', type: 'website' },
   twitter: { card: 'summary_large_image', images: ['/og.png'] },

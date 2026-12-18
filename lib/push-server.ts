@@ -9,7 +9,7 @@ export type Sub = { endpoint: string; p256dh: string; auth: string };
 export const pushConfigured = () => !!(process.env.VAPID_PRIVATE_KEY && process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 function vapid() {
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'https://education-eight-topaz.vercel.app', process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'https://shomreizman.com', process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
 }
 
 /** שולח לכל המכשירים; מחזיר כמה הצליחו ואת אלה שכבר לא רשומים (למחיקה) */

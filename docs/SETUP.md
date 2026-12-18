@@ -1,6 +1,6 @@
 # הפעלת "שומרי הזמן" באוויר
 
-**האתר באוויר:** https://education-eight-topaz.vercel.app
+**האתר באוויר:** https://shomreizman.com (הכתובת הישנה https://education-eight-topaz.vercel.app עדיין עובדת)
 
 - Supabase: הפרויקט `education game` (נוצר דרך Vercel). הטבלאות וההרשאות כבר נוצרו
 - Vercel: הפרויקט `education`. כל המשתנים מוגדרים, כולל מפתחות ההתראות
@@ -68,11 +68,11 @@ Vercel עובד גם עם מאגר פרטי, בחינם.
 2. **APIs & Services → OAuth consent screen**: סוג External, שם האפליקציה "שומרי הזמן", המייל שלך, ושומרים. בסוף לוחצים **Publish app** (אחרת רק משתמשי בדיקה יוכלו להיכנס).
 3. **APIs & Services → Credentials → Create credentials → OAuth client ID**:
    - Application type: **Web application**
-   - Authorized JavaScript origins: `https://education-eight-topaz.vercel.app`
+   - Authorized JavaScript origins: `https://shomreizman.com` (וגם `https://education-eight-topaz.vercel.app`)
    - Authorized redirect URIs: `https://hixlqqcykgazzdygqaxj.supabase.co/auth/v1/callback`
    - לוחצים Create ומעתיקים את **Client ID** ואת **Client Secret**.
 4. **Supabase → Authentication → Sign In / Providers → Google** → Enable, מדביקים את שני הערכים → Save.
-5. **Supabase → Authentication → URL Configuration → Redirect URLs** → מוסיפים: `https://education-eight-topaz.vercel.app/auth/callback`
+5. **Supabase → Authentication → URL Configuration → Redirect URLs** → מוסיפים: `https://shomreizman.com/**` (וגם `https://education-eight-topaz.vercel.app/**`). ב-Site URL שמים `https://shomreizman.com`
 
 זהו. הורה שנכנס עם Google לא צריך סיסמה; אם שכח את קוד ההורים – מאמת שוב עם Google והקוד מופיע.
 
