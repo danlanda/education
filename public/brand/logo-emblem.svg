@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><g transform="translate(0 0) scale(5.12)">
+  <rect x="22" y="8" width="56" height="8" rx="3" fill="#f0c35a"/><rect x="22" y="84" width="56" height="8" rx="3" fill="#f0c35a"/>
+  <path d="M30 16H70Q70 40 54 50Q70 60 70 84H30Q30 60 46 50Q30 40 30 16Z" fill="#3a2a85" fill-opacity=".18" stroke="#f0c35a" stroke-width="3.5"/>
+  <path d="M36 26H64Q62 38 50 46Q38 38 36 26Z" fill="#f0c35a"/><path d="M50 50V72" stroke="#f0c35a" stroke-width="2" stroke-dasharray="3 3"/>
+  <path d="M36 82Q50 66 64 82Z" fill="#f0c35a"/><path d="M16 20V80M84 20V80" stroke="#c98d1e" stroke-width="4"/></g></svg>
