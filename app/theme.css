@@ -383,3 +383,14 @@
 /* 🔊 כיתה א: לשמוע שוב את השאלה */
 .question .q-say{float:inline-start;margin-inline-end:10px;width:44px;height:44px;border-radius:50%;border:0;background:#efe7ff;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 3px 0 #cbbcf0}
 .question .q-say:active{transform:translateY(2px);box-shadow:0 1px 0 #cbbcf0}
+
+/* 🎟️ העסקה: איך בוחרים (1-2-3), מונה פרסים, "לבחור" על כרטיס שעוד לא נבחר */
+.pf-how{list-style:none;margin:4px 0 10px;padding:0;display:grid;gap:6px;text-align:right}
+.pf-how li{display:flex;align-items:center;gap:10px;font:600 16px/1.35 Heebo,sans-serif;color:#3a2a4a}
+.pf-how li i{flex:none;width:28px;height:28px;border-radius:50%;background:#7b5cf0;color:#fff;font:800 16px/28px Rubik,sans-serif;font-style:normal;text-align:center}
+.pf-count{margin:2px auto 10px;width:max-content;max-width:100%;padding:7px 16px;border-radius:999px;background:#e9fff1;color:#16803f;font:700 16px/1.2 Heebo,sans-serif;border:2px solid #2fcf6f}
+.pf-count.none{background:#fff6dc;color:#8a5d12;border-color:#ffb020}
+.pf-pz .pz-pick{margin-top:4px;padding:4px 12px;border-radius:999px;background:#7b5cf0;color:#fff;font:700 14px/1.2 Heebo,sans-serif}
+.pf-pz.on .pz-pick{display:none}
+.pf-pz:not(.on){opacity:.92;border-style:dashed}
+#pfNext.wait{filter:grayscale(.6);opacity:.75}
