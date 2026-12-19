@@ -18,7 +18,7 @@ import { gAdult, genderOf, setPageG } from '@/lib/gender.js';
 let G = gAdult('m');
 const GRADE_L = ['', 'א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳'];
 import { api, vowelize, fmtTime, type Row } from '@/lib/admin';
-import { LEVELS, settingsOf, upgradeEcon } from '@/lib/game/content.js';
+import { LEVELS, settingsOf, upgradeEcon, rampStep, RAMP_DAYS } from '@/lib/game/content.js';
 import { ITEMS as SHOP } from '@/lib/game/avatar.js';
 import { JOINT, JOINT_CATS } from '@/lib/game/joint.js';
 import { READ_LEVELS, LEARN_CHALLENGES } from '@/lib/game/learner.js';
@@ -626,6 +626,7 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
   );
   const save = async () => { await api().saveSettings(child.id, s); setSettings(s); setMsg('נשמר ✔ (נכנס לתוקף במשחק תוך חצי דקה)'); setTimeout(() => setMsg(''), 3000); };
   const intake = child.intake || {};
+  const ramp = rampStep(s);
   const saveNow = async (n: Row) => { setS(n); await api().saveSettings(child.id, n); setSettings(n); setMsg('נשמר ✔'); setTimeout(() => setMsg(''), 2000); };
   return (
     <>
@@ -636,14 +637,21 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
       </div>
       <div className="a-card"><h2>🎯 משימת היום</h2>
         {num('dailyGoal', 'משימת היום: כמה דפים', 'השלמת המשימה = כרטיס בונוס', 1, 10)}
-        {num('dailyTicketCap', 'מקסימום כרטיסים ביום', G('כמה כרטיסים הוא יכול להרוויח ביום. יעד שבועי שעמדתם בו נותן עוד 2, מחוץ למכסה'), 1, 30)}
-        <label className="a-label">כרטיס על דף – מכמה כוכבים?</label>
+        {!ramp && num('dailyTicketCap', 'מקסימום כרטיסים ביום', G('כמה כרטיסים הוא יכול להרוויח ביום. יעד שבועי שעמדתם בו נותן עוד 2, מחוץ למכסה'), 1, 30)}
+        {!ramp && <><label className="a-label">כרטיס על דף – מכמה כוכבים?</label>
         <div className="a-chips">{([[0, 'על כל דף'], [2, '⭐⭐ ומעלה (מומלץ)'], [3, '⭐⭐⭐ בלבד']] as const).map(([v, l]) => <button key={v} className={'a-chip' + ((+s.ticketMinStars || 0) === v ? ' on' : '')} onClick={() => setS({ ...s, ticketMinStars: v })}>{l}</button>)}</div>
-        <div className="a-help">{G('פרס על הצלחה ולא רק על סיום. דף שלא הגיע לרף – אפשר לשחק שוב ולקבל את הכרטיס. בגן – כרטיס על כל דף.')}</div>
+        <div className="a-help">{G('פרס על הצלחה ולא רק על סיום. דף שלא הגיע לרף – אפשר לשחק שוב ולקבל את הכרטיס. בגן – כרטיס על כל דף.')}</div></>}
+        {ramp && <div className="a-help">כרטיסים ביום, דפים ביום וכוכבים לכרטיס – נקבעים עכשיו לפי המעבר ההדרגתי (למטה).</div>}
       </div>
       {+s.econ < 2 && <div className="a-card"><h2>🪜 כלכלת הפרסים החדשה</h2>
         <div className="a-help">{G('מה משתנה: עד 3 כרטיסים ביום (+2 על יעד שבועי), כרטיס על דף עם 2 כוכבים ומעלה, 3 דפים חדשים ביום ואחריהם תרגול, פרס התחלה של 2 כרטיסים ובונוס התמדה מפתיע מדי פעם. אם כבר שמרתם רשימת פרסים – היא נשארת כמו שהיא.')}</div>
-        <div className="a-row" style={{ marginTop: 8 }}><button className="a-btn" onClick={() => saveNow(settingsOf(upgradeEcon(s)))}>להחיל על {child.name}</button></div>
+        <div className="a-help"><b>בהדרגה (מומלץ):</b> שבועיים. שבוע 1 – עד 5 כרטיסים ו־6 דפים ביום, והבונוסים החדשים כבר פועלים. שבוע 2 – עד 4 כרטיסים ו־4 דפים, וכרטיס על דף עם 2 כוכבים. מיום 14 – הכול.</div>
+        <div className="a-row" style={{ marginTop: 8, flexWrap: 'wrap', gap: 8 }}><button className="a-btn" onClick={() => saveNow(settingsOf(upgradeEcon(s, true)))}>להחיל בהדרגה על {child.name}</button><button className="a-btn light" onClick={() => saveNow(settingsOf(upgradeEcon(s)))}>להחיל הכול עכשיו</button></div>
+      </div>}
+      {ramp && <div className="a-card"><h2>🪜 מעבר הדרגתי לכלכלה החדשה</h2>
+        <div className="a-help">יום {ramp.days + 1} מתוך {RAMP_DAYS} · שבוע {ramp.week}: עד {ramp.v.dailyTicketCap} כרטיסים ביום, {ramp.v.pagesPerDay} דפים חדשים ביום, {ramp.v.ticketMinStars ? `כרטיס על דף עם ${ramp.v.ticketMinStars} כוכבים ומעלה` : 'כרטיס על כל דף'}.</div>
+        <div className="a-help">{ramp.week === 1 ? 'בעוד שבוע: עד 4 כרטיסים ו־4 דפים, וכרטיס על דף עם 2 כוכבים.' : `ב־${new Date(+s.econRamp + RAMP_DAYS * 86400000).toLocaleDateString('he-IL')}: עד 3 כרטיסים ו־3 דפים ביום – הכלכלה המלאה.`}</div>
+        <div className="a-row" style={{ marginTop: 8 }}><button className="a-btn light" onClick={() => saveNow(settingsOf(upgradeEcon(s)))}>לסיים את המעבר עכשיו</button></div>
       </div>}
       <div className="a-card"><h2>🎮 זמן ותזכורות</h2>
         <label className="a-label">מגבלת דפים יומית</label>
@@ -651,7 +659,7 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
           <button className={'a-chip' + (!s.noDailyLimit ? ' on' : '')} onClick={() => setS({ ...s, noDailyLimit: false })}>עם מגבלה</button>
           <button className={'a-chip' + (s.noDailyLimit ? ' on' : '')} onClick={() => setS({ ...s, noDailyLimit: true })}>ללא הגבלה</button>
         </div>
-        {!s.noDailyLimit && num('pagesPerDay', 'כמה דפים חדשים נפתחים כל יום', G('כשהם נגמרים – "מחר נפתח דף חדש". כך נשאר לו טעם של עוד'), 1, 10)}
+        {!s.noDailyLimit && !ramp && num('pagesPerDay', 'כמה דפים חדשים נפתחים כל יום', G('כשהם נגמרים – "מחר נפתח דף חדש". כך נשאר לו טעם של עוד'), 1, 10)}
         {num('sessionMin', 'אחרי כמה דקות להציע הפסקה', undefined, 3, 60)}
         <label className="a-label">{G("🔔 תזכורת יומית לטלפון שלו (בערך ב־16:30, רק אם עוד לא שיחק)")}</label>
         <div className="a-chips">

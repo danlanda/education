@@ -2,6 +2,7 @@
 /* נתונים לאזור ההורים – גרסת ענן (Supabase) וגרסת הדגמה (דפדפן) */
 import { DEMO, sb } from '@/lib/supabase/client';
 import { demoData, saveDemoData } from '@/lib/game/store.js';
+import { settingsToSave } from '@/lib/game/content.js';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Row = Record<string, any>;
@@ -86,7 +87,7 @@ function cloudApi(): AdminApi {
     async riddles(id) { return (await must(db.from('riddles').select('*').eq('child_id', id).order('created_at', { ascending: false }))) || []; },
     async addRiddle(childId, r) { await must(db.from('riddles').insert({ child_id: childId, ...r })); kidPing(childId, 'kid-riddle'); },
     async archiveRiddle(id) { await must(db.from('riddles').update({ status: 'archived' }).eq('id', id)); },
-    async saveSettings(childId, settings) { await must(db.from('children').update({ settings }).eq('id', childId)); },
+    async saveSettings(childId, settings) { await must(db.from('children').update({ settings: settingsToSave(settings) }).eq('id', childId)); },
     async setGrade(childId, grade) { await must(db.from('children').update({ grade }).eq('id', childId)); },
     async assessments(childId) { return (await must(db.from('child_assessments').select('*').eq('child_id', childId).order('created_at', { ascending: false }).limit(20))) || []; },
     async saveAssessment(childId, a) {
@@ -149,7 +150,7 @@ function demoApi(): AdminApi {
     },
     async deleteAssessments(c) { localStorage.removeItem('keepers-assess-' + c); },
     async setGrade(c, grade) { if (c !== 'gan') upd(x => { x.child.grade = grade; }); },
-    async saveSettings(c, settings) { if (c === 'gan') { const g = gan(); if (g) { g.child.settings = settings; localStorage.setItem('keepers-gan', JSON.stringify(g)); } return; } upd(x => { x.child.settings = settings; }); },
+    async saveSettings(c, settings) { settings = settingsToSave(settings); if (c === 'gan') { const g = gan(); if (g) { g.child.settings = settings; localStorage.setItem('keepers-gan', JSON.stringify(g)); } return; } upd(x => { x.child.settings = settings; }); },
     live(onChange) { const t = setInterval(onChange, 3000); return () => clearInterval(t); },
     async signOut() {},
   };
