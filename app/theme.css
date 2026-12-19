@@ -396,9 +396,6 @@
 .pf-pz:not(.on){opacity:.92;border-style:dashed}
 #pfNext.wait{filter:grayscale(.6);opacity:.75}
 
-/* 🎓 סיור "מָה זֶה מָה": כפתור הקראה בכרטיס + כפתור חזרה הביתה מהספר */
-.coach-who{position:relative}
-.coach-say{margin-inline-start:4px;width:40px;height:40px;border-radius:50%;border:2px solid #c9d4ff;background:#eef2ff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;flex:none}
-.coach-say:active{transform:scale(.92)}
+/* 🎓 סיור "מָה זֶה מָה" + כפתור חזרה הביתה מהספר */
 .coach-body .coach-text{font-size:1.08em;line-height:1.55}
 .cv-home{margin:10px auto 0;display:flex;align-items:center;gap:6px;font-size:15px;opacity:.9}
