@@ -2,7 +2,7 @@
 /* נתונים לאזור ההורים – גרסת ענן (Supabase) וגרסת הדגמה (דפדפן) */
 import { DEMO, sb } from '@/lib/supabase/client';
 import { demoData, saveDemoData } from '@/lib/game/store.js';
-import { settingsToSave } from '@/lib/game/content.js';
+import { settingsToSave, settingsOf } from '@/lib/game/content.js';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Row = Record<string, any>;
@@ -30,7 +30,11 @@ export interface AdminApi {
   riddles(id: string): Promise<Row[]>;
   addRiddle(childId: string, r: Row): Promise<void>;
   archiveRiddle(id: string): Promise<void>;
+  /** מחליף את כל ההגדרות (רק כשיש בידינו את ההגדרות הטריות – למשל מיד אחרי child()) */
   saveSettings(childId: string, settings: Row): Promise<void>;
+  /** 🩹 משנה רק את המפתחות שההורה שינה: קורא את ההגדרות העדכניות של הילד ממש לפני הכתיבה,
+   *  כך שמה שהילד שמר בינתיים מהמשחק (פרסים מ"העסקה שלנו", שעת "הזמן שלנו"...) לא נמחק. מחזיר את ההגדרות המאוחדות */
+  patchSettings(childId: string, set: Row, del: string[]): Promise<Row>;
   /** 📚 הכיתה של הילד (א–ו) – קובעת את תוכנית הלימודים במשחק */
   setGrade(childId: string, grade: number): Promise<void>;
   /** 🧩 שאלון "התמונה של הילד": טבלה נפרדת (child_assessments) – לא מגיעה למשחק */
@@ -88,6 +92,13 @@ function cloudApi(): AdminApi {
     async addRiddle(childId, r) { await must(db.from('riddles').insert({ child_id: childId, ...r })); kidPing(childId, 'kid-riddle'); },
     async archiveRiddle(id) { await must(db.from('riddles').update({ status: 'archived' }).eq('id', id)); },
     async saveSettings(childId, settings) { await must(db.from('children').update({ settings: settingsToSave(settings) }).eq('id', childId)); },
+    async patchSettings(childId, set, del) {
+      const r = await must(db.from('children').select('settings').eq('id', childId).single());
+      const n: Row = { ...(r?.settings || {}), ...set }; for (const k of del) delete n[k];
+      const out = settingsToSave(n);
+      await must(db.from('children').update({ settings: out }).eq('id', childId));
+      return out;
+    },
     async setGrade(childId, grade) { await must(db.from('children').update({ grade }).eq('id', childId)); },
     async assessments(childId) { return (await must(db.from('child_assessments').select('*').eq('child_id', childId).order('created_at', { ascending: false }).limit(20))) || []; },
     async saveAssessment(childId, a) {
@@ -109,54 +120,96 @@ function cloudApi(): AdminApi {
 }
 
 function demoApi(): AdminApi {
-  const d = () => demoData();
-  const gan = (): Row | null => { try { const g = JSON.parse(localStorage.getItem('keepers-gan') || 'null'); return g && g.child ? g : null; } catch { return null; } };
-  const upd = (fn: (x: Row) => void) => { const x = demoData(); fn(x); saveDemoData(x); };
+  /* הדגמה: הילד הרגיל ב-'keepers-demo', וילד הגן (אם שיחקו בהדגמת הגן) ב-'keepers-gan' – לכל אחד הנתונים שלו */
+  const GAN = 'keepers-gan', NIK = /[\u0591-\u05C7]/g;
+  const ganRaw = (): Row | null => { try { const g = JSON.parse(localStorage.getItem(GAN) || 'null'); return g && g.child ? g : null; } catch { return null; } };
+  const isGan = (id?: string) => id === 'gan' && !!ganRaw();
+  const read = (id?: string): Row => {
+    if (!isGan(id)) return demoData();
+    const g = ganRaw() as Row;
+    return { ...g, state: g.state || {}, ledger: g.ledger || [], redemptions: g.redemptions || [], letters: g.letters || [], lifelines: g.lifelines || [], events: g.events || [], riddles: g.riddles || [] };
+  };
+  const upd = (id: string | undefined, fn: (x: Row) => void) => {
+    if (isGan(id)) { const g = read(id); fn(g); localStorage.setItem(GAN, JSON.stringify(g)); return; }
+    const x = demoData(); fn(x); saveDemoData(x);
+  };
+  const ids = () => [demoData().child.id || 'demo', ...(ganRaw() ? ['gan'] : [])];
+  const idOf = (id: string) => (id === 'gan' && ganRaw() ? 'gan' : demoData().child.id || 'demo');
+  /** כל השורות של אוסף מסוים, מכל הילדים המבוקשים (עם child_id – כמו בענן) */
+  const rowsOf = (coll: string, want: string[]) => [...new Set(want.map(idOf))].flatMap(id => [...(read(id)[coll] || [])].reverse().map((r: Row) => ({ ...r, child_id: id })));
+  /** מוצא שורה לפי id אצל אחד הילדים ומעדכן אותה */
+  const updRow = (coll: string, rowId: unknown, fn: (r: Row, x: Row) => void) => {
+    if (rowId == null) return;
+    for (const id of ids()) { if (!(read(id)[coll] || []).some((y: Row) => y.id === rowId)) continue; upd(id, x => { const r = (x[coll] || []).find((y: Row) => y.id === rowId); if (r) fn(r, x); }); return; }
+  };
+  const nm = (c: Row) => ({ ...c, name: String(c.name || '').replace(NIK, '') });
+  const lastAt = (evs: Row[]) => (evs.length ? evs[evs.length - 1].created_at : undefined);
   const now = () => new Date().toISOString();
+  const rid = () => Math.random().toString(36).slice(2);
   return {
     demo: true,
     async me() { return { email: 'הדגמה' }; },
-    // הדגמה: הילד הרגיל, ואם שיחקו בהדגמת הגן – גם ילד הגן
-    async children() { const g = gan(); return [{ ...d().child, grade: d().child.grade || 3, intake: {} }, ...(g ? [{ ...g.child, id: 'gan', grade: 0, intake: { stage: 'gan' } }] : [])]; },
-    async child(id) { const g = gan(); return id === 'gan' && g ? { ...g.child, id: 'gan', grade: 0 } : { ...d().child, grade: d().child.grade || 3, intake: {} }; },
-    async state(id) { const g = gan(); return id === 'gan' && g ? g.state || {} : d().state; },
-    async events(id) { const g = gan(); return id === 'gan' && g ? [...(g.events || [])].reverse().slice(0, 60) : [...d().events].reverse().slice(0, 30); },
-    async drawings(id) { const g = gan(); const evs = id === 'gan' && g ? g.events || [] : d().events; return [...evs].filter((e: Row) => e.type === 'drawing').reverse().slice(0, 12); },
-    async papers(id) { const g = gan(); const evs = id === 'gan' && g ? g.events || [] : d().events; return [...evs].filter((e: Row) => e.type === 'paper').reverse().slice(0, 12); },
-    async addPaper(c, data) {
-      const ev = { id: Math.random().toString(36).slice(2), type: 'paper', data, created_at: now() };
-      if (c === 'gan') { const g = gan(); if (g) { g.events = [...(g.events || []), ev].slice(-200); localStorage.setItem('keepers-gan', JSON.stringify(g)); } return; }
-      upd(x => { x.events.push(ev); x.events = x.events.slice(-200); });
-    },
-    async ledger() { return [...d().ledger].reverse(); },
-    async redemptions(_ids, pendingOnly) { const r = [...d().redemptions].reverse(); return pendingOnly ? r.filter((x: Row) => x.status === 'pending') : r; },
-    async decide(id, approve) { upd(x => { const r = x.redemptions.find((y: Row) => y.id === id); if (r && r.status === 'pending') { r.status = approve ? 'approved' : 'declined'; r.decided_at = now(); if (approve) x.ledger.push({ delta: -r.tickets, reason: 'מימוש', created_at: now() }); } }); },
-    async grant(_c, n, reason) { upd(x => x.ledger.push({ id: Math.random().toString(36).slice(2), delta: n, reason, created_at: now() })); },
-    async markLedger(rowId, reason) { upd(x => { const r = x.ledger.find((y: Row) => y.id === rowId); if (r) r.reason = reason; }); },
-    async letters() { return [...d().letters].reverse(); },
-    async reply(id, text, nikud) { upd(x => { const l = x.letters.find((y: Row) => y.id === id); if (l) { l.reply = text; l.reply_nikud = nikud; l.replied_at = now(); l.reply_seen = false; } }); },
-    async lifelines(_ids, openOnly) { const r = [...d().lifelines].reverse(); return openOnly ? r.filter((x: Row) => x.status === 'open') : r; },
-    async answerLifeline(id, text, nikud) { upd(x => { const l = x.lifelines.find((y: Row) => y.id === id); if (l) { l.answer = text; l.answer_nikud = nikud; l.status = 'answered'; l.answered_at = now(); } }); },
-    async riddles() { return [...d().riddles].reverse(); },
-    async addRiddle(_c, r) { upd(x => x.riddles.push({ id: Math.random().toString(36).slice(2), status: 'active', created_at: now(), ...r })); },
-    async archiveRiddle(id) { upd(x => { const r = x.riddles.find((y: Row) => y.id === id); if (r) r.status = 'archived'; }); },
+    async children() { const g = ganRaw(), d = demoData(); return [nm({ ...d.child, grade: d.child.grade || 3, intake: {} }), ...(g ? [nm({ ...g.child, id: 'gan', grade: 0, intake: { stage: 'gan' } })] : [])]; },
+    async child(id) { const g = ganRaw(), d = demoData(); return id === 'gan' && g ? nm({ ...g.child, id: 'gan', grade: 0 }) : nm({ ...d.child, grade: d.child.grade || 3, intake: {} }); },
+    async state(id) { const x = read(idOf(id)); return { ...(x.state || {}), _updated: lastAt(x.events || []) }; },
+    async events(id) { return [...(read(idOf(id)).events || [])].reverse().slice(0, isGan(id) ? 60 : 40); },
+    async drawings(id) { return [...(read(idOf(id)).events || [])].filter((e: Row) => e.type === 'drawing').reverse().slice(0, 12); },
+    async papers(id) { return [...(read(idOf(id)).events || [])].filter((e: Row) => e.type === 'paper').reverse().slice(0, 12); },
+    async addPaper(c, data) { upd(idOf(c), x => { x.events = [...(x.events || []), { id: rid(), type: 'paper', data, created_at: now() }].slice(-200); }); },
+    async ledger(id) { return [...(read(idOf(id)).ledger || [])].reverse(); },
+    async redemptions(want, pendingOnly) { const r = rowsOf('redemptions', want); return pendingOnly ? r.filter((x: Row) => x.status === 'pending') : r; },
+    async decide(id, approve) { updRow('redemptions', id, (r, x) => { if (r.status !== 'pending') return; r.status = approve ? 'approved' : 'declined'; r.decided_at = now(); if (approve) x.ledger.push({ id: rid(), delta: -r.tickets, reason: 'מימוש', created_at: now() }); }); },
+    async grant(c, n, reason) { upd(idOf(c), x => x.ledger.push({ id: rid(), delta: n, reason, created_at: now() })); },
+    async markLedger(rowId, reason) { updRow('ledger', rowId, r => { r.reason = reason; }); },
+    async letters(id) { return [...(read(idOf(id)).letters || [])].reverse(); },
+    async reply(id, text, nikud) { updRow('letters', id, l => { l.reply = text; l.reply_nikud = nikud; l.replied_at = now(); l.reply_seen = false; }); },
+    async lifelines(want, openOnly) { const r = rowsOf('lifelines', want); return openOnly ? r.filter((x: Row) => x.status === 'open') : r; },
+    async answerLifeline(id, text, nikud) { updRow('lifelines', id, l => { l.answer = text; l.answer_nikud = nikud; l.status = 'answered'; l.answered_at = now(); }); },
+    async riddles(id) { return [...(read(idOf(id)).riddles || [])].reverse(); },
+    async addRiddle(c, r) { upd(idOf(c), x => { x.riddles = [...(x.riddles || []), { id: rid(), status: 'active', created_at: now(), ...r }]; }); },
+    async archiveRiddle(id) { updRow('riddles', id, r => { r.status = 'archived'; }); },
     // הדגמה: השאלונים נשמרים בדפדפן, בנפרד מהמשחק
     async assessments(c) { try { return JSON.parse(localStorage.getItem('keepers-assess-' + c) || '[]'); } catch { return []; } },
     async saveAssessment(c, a) {
       let list: Row[] = []; try { list = JSON.parse(localStorage.getItem('keepers-assess-' + c) || '[]'); } catch {}
-      const row = { ...a, child_id: c, id: a.id || Math.random().toString(36).slice(2), created_at: a.created_at || now(), updated_at: now(), ...(a.status === 'done' ? { completed_at: now() } : {}) };
+      const row = { ...a, child_id: c, id: a.id || rid(), created_at: a.created_at || now(), updated_at: now(), ...(a.status === 'done' ? { completed_at: now() } : {}) };
       list = [row, ...list.filter(x => x.id !== row.id)].sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
       localStorage.setItem('keepers-assess-' + c, JSON.stringify(list)); return row;
     },
     async deleteAssessments(c) { localStorage.removeItem('keepers-assess-' + c); },
-    async setGrade(c, grade) { if (c !== 'gan') upd(x => { x.child.grade = grade; }); },
-    async saveSettings(c, settings) { settings = settingsToSave(settings); if (c === 'gan') { const g = gan(); if (g) { g.child.settings = settings; localStorage.setItem('keepers-gan', JSON.stringify(g)); } return; } upd(x => { x.child.settings = settings; }); },
+    async setGrade(c, grade) { if (c !== 'gan') upd(c, x => { x.child.grade = grade; }); },
+    async saveSettings(c, settings) { settings = settingsToSave(settings); upd(idOf(c), x => { x.child.settings = settings; }); },
+    async patchSettings(c, set, del) {
+      let out: Row = {};
+      upd(idOf(c), x => { const n: Row = { ...(x.child.settings || {}), ...set }; for (const k of del) delete n[k]; out = settingsToSave(n); x.child.settings = out; });
+      return out;
+    },
     live(onChange) { const t = setInterval(onChange, 3000); return () => clearInterval(t); },
     async signOut() {},
   };
 }
 
 export const api = (): AdminApi => (DEMO ? demoApi() : cloudApi());
+
+/** מה ההורה שינה: מפתחות שערכם השתנה (set), ומפתחות שנמחקו (del) */
+export function settingsDiff(base: Row, next: Row): { set: Row; del: string[] } {
+  const set: Row = {}, del: string[] = [];
+  for (const k of Object.keys(next)) if (next[k] !== undefined && JSON.stringify(next[k]) !== JSON.stringify(base[k])) set[k] = next[k];
+  for (const k of Object.keys(base)) if (base[k] !== undefined && (!(k in next) || next[k] === undefined)) del.push(k);
+  return { set, del };
+}
+let lastSaveAt = 0;
+/** נשמר משהו בשניות האחרונות? (כדי שהרענון החי לא ידרוס את מה שרק עכשיו נשמר) */
+export const savedRecently = (ms = 4000) => Date.now() - lastSaveAt < ms;
+/** 💾 שמירת הגדרות מאזור ההורים: base – ההגדרות שמהן ההורה התחיל, next – אחרי השינוי.
+ *  נכתב רק מה ששונה, על גבי ההגדרות העדכניות של הילד (שקוראים מחדש ממש לפני הכתיבה). מחזיר את ההגדרות המלאות אחרי השמירה */
+export async function saveSettingsFrom(childId: string, base: Row, next: Row, a: Pick<AdminApi, 'patchSettings'> = api()): Promise<Row> {
+  lastSaveAt = Date.now();
+  const { set, del } = settingsDiff(base || {}, next || {});
+  const out = await a.patchSettings(childId, set, del);
+  lastSaveAt = Date.now();
+  return settingsOf(out);
+}
 
 /** ניקוד אוטומטי לטקסט שההורה כותב (דרך השרת) */
 export async function vowelize(text: string): Promise<string> {
@@ -206,8 +259,7 @@ export async function flushPendingPicture(childId: string): Promise<boolean> {
   }
   if (Object.keys(set).length) {
     const c = await a.child(childId);
-    const st = { ...(c.settings || {}), ...set, profile: { ...(c.intake || {}), ...(c.settings?.profile || {}), ...(set.profile || {}) } };
-    await a.saveSettings(childId, st);
+    await a.patchSettings(childId, { ...set, profile: { ...(c.intake || {}), ...(c.settings?.profile || {}), ...(set.profile || {}) } }, []);   // רק השינוי – בלי לדרוס מה שהמשחק כתב
   }
   try { localStorage.removeItem(PEND_ROWS); localStorage.removeItem(PEND_SET); } catch {}
   return rows.some(r => r.status === 'done');

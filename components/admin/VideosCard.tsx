@@ -6,7 +6,8 @@ import { VIDEOS, TOPICS as TOPICS0, WORLDS as WORLDS0, videoKey, ytThumb, videoS
 const TOPICS = TOPICS0 as Record<string, { title: string; world?: string }>;
 const WORLDS = WORLDS0 as Record<string, string>;
 
-const plain = (s: string) => String(s || '').replace(/[֑-ׇ]/g, '');
+import { plainHe } from '@/lib/parentTodo.js';
+const plain = (s: string) => plainHe(s);
 
 /* 🎬 סרטונים בסיפור: ההורה רואה כל סרטון (תצוגה מקדימה) ומאשר. ילד רואה רק מה שאושר */
 export default function VideosCard({ settings, save }: { settings: Row; save: (s: Row) => void }) {
@@ -23,9 +24,9 @@ export default function VideosCard({ settings, save }: { settings: Row; save: (s
   const approveMany = (vs: Row[]) => { const ks = vs.map(videoKey); save({ ...settings, videosOk: [...ok.filter(x => !ks.includes(x)), ...ks], videosNo: no.filter(x => !ks.includes(x)) }); };
   return (
     <div className="a-card"><h2>🎬 סרטונים בתוך הסיפור</h2>
-      <p className="a-help">בכל פרק מופיע סרטון קצר על הנושא של הפרק, בתוך חלון במשחק. כל הסרטונים נבחרו מערוצים חינוכיים מוכרים, אבל <b>{G("הילד רואה רק סרטון שאישרת")}</b> {G("– תסתכל ותאשר. רוב הסרטונים באנגלית – וזה מעולה: חשיפה טבעית לאנגלית דרך נושא שהוא כבר מכיר מהסיפור. הנגן נעול: בלי סרטונים מומלצים, בלי כפתורים של יוטיוב, ואי אפשר לצאת ממנו ליוטיוב.")}</p>
+      <p className="a-help">בכל פרק מופיע סרטון קצר על הנושא של הפרק, בתוך חלון במשחק. כל הסרטונים נבחרו מערוצים חינוכיים מוכרים, אבל <b>{G("הילד רואה רק סרטונים שאישרתם")}</b> – תסתכלו ותאשרו. רוב הסרטונים באנגלית – וזה מעולה: חשיפה טבעית לאנגלית דרך נושא {G("שהוא כבר מכיר")} מהסיפור. הנגן נעול: בלי סרטונים מומלצים, בלי כפתורים של יוטיוב, ואי אפשר לצאת ממנו ליוטיוב.</p>
       <label className="a-label"><input type="checkbox" checked={settings.videos !== false} onChange={e => save({ ...settings, videos: e.target.checked })} /> להראות סרטונים (רק מאושרים)</label>
-      {pending > 0 && <div className="a-msg" style={{ background: '#fff3c4', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>⏳ {pending} סרטונים מחכים לאישור שלך
+      {pending > 0 && <div className="a-msg" style={{ background: '#fff3c4', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>⏳ {pending === 1 ? 'סרטון אחד מחכה' : `${pending} סרטונים מחכים`} לאישור שלכם
         <button className="a-chip" onClick={() => { if (confirm(`לאשר את כל ${pending} הסרטונים שמחכים? (אפשר לבטל כל אחד בנפרד אחר כך)`)) approveMany(list.filter(v => videoStatus(v, settings) === 'wait')); }}>✔ לאשר את כולם</button></div>}
       {!list.length && <p className="a-help">עוד אין סרטונים ברשימה.</p>}
       {list.length > 0 && <details className="a-more" style={{ marginTop: 12 }}><summary>🎬 לראות ולאשר כל סרטון בנפרד ({list.length})</summary>
@@ -41,7 +42,7 @@ export default function VideosCard({ settings, save }: { settings: Row; save: (s
                 <div className="a-grow" style={{ minWidth: 0 }}><div style={{ fontWeight: 700, fontSize: 14 }}>{v.title}</div>
                   <div className="a-help">{v.ep ? `פרק ${v.ep} · ` : ''}{v.channel} · {v.lang === 'he' ? 'עברית' : 'אנגלית'}{v.minutes ? ` · ${v.minutes} דק׳` : ''}</div>{v.note && <div className="a-help">{v.note}</div>}</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <button className={'a-chip' + (st === 'ok' ? ' on' : '')} onClick={() => set(v, true)}>✔ מאשר</button>
+                  <button className={'a-chip' + (st === 'ok' ? ' on' : '')} onClick={() => set(v, true)}>✔ מאשרים</button>
                   <button className={'a-chip' + (st === 'no' ? ' on' : '')} onClick={() => set(v, false)}>✖ לא</button>
                 </div>
               </div>
@@ -54,9 +55,9 @@ export default function VideosCard({ settings, save }: { settings: Row; save: (s
             <iframe title="preview" style={{ width: '100%', aspectRatio: '16/9', border: 0, display: 'block' }} allow="autoplay; encrypted-media"
               src={`https://www.youtube-nocookie.com/embed/${preview.id}?rel=0&modestbranding=1&autoplay=1`} />
             <div style={{ display: 'flex', gap: 8, padding: 10, background: '#fff' }}>
-              <button className="a-btn" onClick={() => { set(preview, true); setPreview(null); }}>✔ מאשר</button>
+              <button className="a-btn" onClick={() => { set(preview, true); setPreview(null); }}>✔ מאשרים</button>
               <button className="a-btn light" onClick={() => { set(preview, false); setPreview(null); }}>✖ לא מתאים</button>
-              <button className="a-btn light" onClick={() => setPreview(null)}>סגור</button>
+              <button className="a-btn light" onClick={() => setPreview(null)}>לסגור</button>
             </div>
           </div>
         </div>)}

@@ -1,11 +1,11 @@
 'use client';
-import { pageG as G } from '@/lib/gender.js';
+import { pageG as G, genderOf, gw } from '@/lib/gender.js';
 import { useCallback, useEffect, useState } from 'react';
-import { api, type Row } from '@/lib/admin';
+import { saveSettingsFrom, type Row, api } from '@/lib/admin';
 import { KLETTERS, STICKERS } from '@/lib/game/kinder-data.js';
 
 /* 🐣 אזור הורים לילד בגן חובה: אילו אותיות הוא כבר מכיר, מה רמת החשבון, כמה שיחק היום, והגדרות פשוטות */
-const MATH_TEXT = ['', 'סופר עד 3', 'סופר עד 5', 'סופר עד 7 ומשווה "איפה יותר"', 'סופר עד 10', 'חיבור עד 5 (עם תמונות)', 'חיבור עד 10 (עם תמונות)'];
+const MATH_TEXT = (g: string) => { const c = gw(g, 'סופר', 'סופרת'); return ['', `${c} עד 3`, `${c} עד 5`, `${c} עד 7 ומשווה "איפה יותר"`, `${c} עד 10`, 'חיבור עד 5 (עם תמונות)', 'חיבור עד 10 (עם תמונות)']; };
 const ACT_TEXT: Record<string, string> = {
   balloons: '🎈 בלוני אותיות', first: '🔤 באיזו אות מתחילה המילה', trace: '✍️ ציור אות', memory: '🃏 זוגות אות-תמונה',
   starts: '👂 מה מתחיל כמו', rhyme: '🎵 חרוזים', clap: '👏 מחיאות כף להברות', robot: '🤖 הרובוט מדבר לאט', syll: '🔡 הברות', word: '📖 מילה ראשונה',
@@ -43,7 +43,8 @@ export default function KinderView({ child }: { child: Row }) {
   const k: Row = d.state?.kd || {}, letters: string[] = k.letters || [], stat: Row = k.stat || {};
   const today = k.day && k.day.d === new Date().toDateString() ? k.day : { secs: 0, acts: 0 };
   const acts = (d.events as Row[]).filter(e => e.type === 'kd_act').slice(0, 10);
-  const save = async (s: Row) => { setSettings(s); await api().saveSettings(child.id, s); setMsg('נשמר ✔'); setTimeout(() => setMsg(''), 2500); };
+  const g = genderOf({ ...child, settings });
+  const save = async (s: Row) => { const base = settings; setSettings(s); try { setSettings(await saveSettingsFrom(child.id, base, s)); setMsg('נשמר ✔'); } catch { setMsg('לא הצלחנו לשמור – נסו שוב'); } setTimeout(() => setMsg(''), 2500); };
   const knownN = letters.filter(l => known(stat[l])).length;
   return (
     <>
@@ -70,7 +71,7 @@ export default function KinderView({ child }: { child: Row }) {
       </div>
 
       <div className="a-card"><h2>🔢 חשבון</h2>
-        <div className="a-stats"><div className="a-stat"><b>רמה {k.math || 1}/6</b><span>{MATH_TEXT[k.math || 1]}<br />עולה אחרי שני משחקונים מוצלחים, יורדת כשקשה</span></div></div>
+        <div className="a-stats"><div className="a-stat"><b>רמה {k.math || 1}/6</b><span>{MATH_TEXT(g)[k.math || 1]}<br />עולה אחרי שני משחקונים מוצלחים, יורדת כשקשה</span></div></div>
       </div>
 
       <div className="a-card"><h2>{G("🕹️ מה הוא שיחק לאחרונה")}</h2>
@@ -91,7 +92,8 @@ export default function KinderView({ child }: { child: Row }) {
 }
 
 /** כרטיס "מה הוא לומד" לילד בגן (בתוך מסך הילד הרגיל): אותיות וחשבון */
-export function KinderLearn({ s }: { s: Row }) {
+export function KinderLearn({ s, girl }: { s: Row; girl?: boolean }) {
+  const g = girl ? 'f' : 'm';
   const k: Row = s.kd || {}, letters: string[] = k.letters || [], stat: Row = k.stat || {};
   const knownN = letters.filter(l => known(stat[l])).length;
   return (
@@ -104,7 +106,7 @@ export function KinderLearn({ s }: { s: Row }) {
       })}</div>
       <div className="a-help" style={{ marginTop: 6 }}>{G("🟩 יודע · 🟨 לומד עכשיו · ⬜ עוד לא")}</div>
       <ReadingInfo k={k} />
-      <div className="a-stats" style={{ marginTop: 10 }}><div className="a-stat"><b>🔢 עד {Math.max(1, ...(k.nums || [1]))}</b><span>{MATH_TEXT[k.math || 1]}</span></div></div>
+      <div className="a-stats" style={{ marginTop: 10 }}><div className="a-stat"><b>🔢 רמה {k.math || 1}/6</b><span>{MATH_TEXT(g)[k.math || 1]}<br />עולה אחרי שני משחקונים מוצלחים, יורדת כשקשה</span></div></div>
     </div>
   );
 }

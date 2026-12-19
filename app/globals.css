@@ -32,6 +32,7 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 .a-good{border:2px solid var(--a-green);background:#f3fbf6}
 .a-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .a-grow{flex:1}
+.a-row>.a-grow{min-width:170px}
 .a-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .a-stat{background:var(--a-bg);border-radius:12px;padding:12px;text-align:center}
 .a-stat b{display:block;font-size:26px}
@@ -344,6 +345,8 @@ body{font-family:'Noto Sans Hebrew',Arial,sans-serif;background:var(--night1);co
 @media (max-width:420px){.a-stats.three .a-stat span{font-size:12px}}
 .a-tabs{scrollbar-width:none}.a-tabs::-webkit-scrollbar{display:none}
 .a-tab{font-weight:700}
+/* טלפון צר (אייפון 390px): 4 הלשוניות ברשת 2×2 – כולן נראות, בלי גלילה הצידה */
+@media (max-width:560px){.a-tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible;gap:6px}.a-tab{text-align:center;white-space:nowrap;padding:9px 6px;font-size:14px;border-radius:14px;overflow:hidden;text-overflow:ellipsis}}
 .a-more{margin:4px 0 14px}
 .a-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 14px;border:1px dashed #cfc6f2;border-radius:14px;color:#5b3fd0;font-weight:800;background:#faf8ff;margin-bottom:12px}
 .a-more>summary::-webkit-details-marker{display:none}

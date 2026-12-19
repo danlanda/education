@@ -1,6 +1,7 @@
 'use client';
 import { pageG as G } from '@/lib/gender.js';
 import type { Row } from '@/lib/admin';
+import { challengeProgress } from '@/lib/game/times.js';
 
 /* 🔤 ידע לשוני והבנת הנקרא – לפי תוכנית הלימודים של משרד החינוך לכיתה ג.
    בכל פרק יש 2 שאלות "ידע לשוני" מתוך הטקסט שקרא, והשאלות על הסיפור מתויגות לפי ממדי ההבנה. */
@@ -44,10 +45,10 @@ const fk = (a: number, b: number) => (a <= b ? `${a}x${b}` : `${b}x${a}`);
 export function TimesCard({ s }: { s: Row }) {
   const T: Row = s.times; if (!T) return null;
   const facts: Row = T.facts || {}, cur = ORDER[Math.min(T.at || 0, ORDER.length - 1)];
-  let known = 0; for (let a = 1; a <= 10; a++) for (let b = 1; b <= 10; b++) if ((facts[fk(a, b)]?.streak || 0) >= 2) known++;
+  const known = challengeProgress(T).known;   // כמו באתגר ובסקירה: 45 התרגילים השונים של 2–10 (3×4 ו־4×3 = תרגיל אחד)
   return (
     <div className="a-card"><h2>✖️ לוח הכפל</h2>
-      <p className="a-help">{G("מתאמן עכשיו על לוח ה־")}{cur}. {G('יודע')} {known} מתוך 100 תרגילים. לוח חדש נפתח כש־8 מתוך 10 התרגילים של הלוח יושבים (סדר: 1, 10, 2, 5, 3, 4, 9, 6, 7, 8). {T.rounds || 0} סבבים עד עכשיו.</p>
+      <p className="a-help">{G("מתאמן עכשיו על לוח ה־")}{cur}. {G('יודע')} {known} מתוך 45 התרגילים של לוח הכפל (2–10; 3×4 ו־4×3 נחשבים תרגיל אחד). לוח חדש נפתח כש־8 מתוך 10 התרגילים של הלוח יושבים (סדר: 1, 10, 2, 5, 3, 4, 9, 6, 7, 8). {T.rounds || 0} סבבים עד עכשיו.</p>
       <div dir="ltr" style={{ display: 'grid', gridTemplateColumns: 'repeat(10,1fr)', gap: 3, maxWidth: 360 }}>
         {[...Array(100)].map((_, i) => { const a = Math.floor(i / 10) + 1, b = (i % 10) + 1, f = facts[fk(a, b)], k = (f?.streak || 0) >= 2;
           const fast = k && f?.ms && f.ms <= 4000;

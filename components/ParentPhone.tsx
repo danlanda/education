@@ -8,7 +8,7 @@ import { isStandalone, platform, canPrompt, promptInstall, setDeviceRole } from 
 /* 📱 הטלפון של ההורה: מתקינים את אזור ההורים במסך הבית ומאשרים התראות.
    למה? הילד משחק לבד, וההורה מעורב מרחוק: בקשות עזרה, פרסים, אישורים – ותזכורת בזמן שקבעו יחד.
    במחשב: קוד QR שפותח את אותו עמוד בטלפון (והמסך כאן מתעדכן לבד כשהטלפון מחובר).
-   בטלפון: 1. הוסף למסך הבית  2. הפעל התראות. */
+   בטלפון: 1. הוספה למסך הבית  2. הפעלת התראות. (פונים להורה ברבים – "אתם") */
 export async function familyPhones(): Promise<number> {
   try { const r = await fetch('/api/push/subscribe', { cache: 'no-store' }); if (!r.ok) return -1; return (await r.json()).count ?? -1; } catch { return -1; }
 }
@@ -58,22 +58,22 @@ export default function ParentPhone({ name, girl, onDone, onLater, banner }: { n
     <div className="pp-steps">
       <div className={'pp-step' + (installed ? ' ok' : '')}>
         <i>{installed ? '✓' : 1}</i>
-        <div><b>הוסף למסך הבית</b>
+        <div><b>הוסיפו למסך הבית</b>
           {installed ? <small>נפתח מהאייקון ✔</small>
-            : bip ? <button className="a-btn gold" onClick={async () => { if (await promptInstall()) setInstalled(true); else setBip(canPrompt()); }}>📲 הוסף למסך הבית</button>
-            : os === 'ios' ? <ol><li>בספארי: כפתור השיתוף <b>⬆️</b> (למטה, או ב־<b>•••</b>)</li><li><b>&quot;הוספה למסך הבית&quot;</b> ← <b>הוסף</b></li><li>פתח מהאייקון החדש – ושם שלב 2</li></ol>
+            : bip ? <button className="a-btn gold" onClick={async () => { if (await promptInstall()) setInstalled(true); else setBip(canPrompt()); }}>📲 הוסיפו למסך הבית</button>
+            : os === 'ios' ? <ol><li>בספארי: כפתור השיתוף <b>⬆️</b> (למטה, או ב־<b>•••</b>)</li><li><b>&quot;הוספה למסך הבית&quot;</b> ← <b>הוסף</b></li><li>פתחו מהאייקון החדש – ושם שלב 2</li></ol>
             : <ol><li>בכרום: <b>⋮</b> למעלה</li><li><b>&quot;הוספה למסך הבית&quot;</b> או <b>&quot;התקנת אפליקציה&quot;</b></li></ol>}
         </div>
       </div>
       <div className={'pp-step' + (herePush ? ' ok' : '')}>
         <i>{herePush ? '✓' : 2}</i>
-        <div><b>אשר התראות</b>
-          {herePush ? <><small>ההתראות פעילות ✔</small> <button className="a-btn light" disabled={sent} onClick={async () => { setSent(true); await testPush(); }}>{sent ? 'נשלחה ✔' : 'שלח בדיקה'}</button></>
+        <div><b>אשרו התראות</b>
+          {herePush ? <><small>ההתראות פעילות ✔</small> <button className="a-btn light" disabled={sent} onClick={async () => { setSent(true); await testPush(); }}>{sent ? 'נשלחה ✔' : 'שלחו בדיקה'}</button></>
             : st === 'not-configured' ? <small>ההתראות עוד לא מחוברות בשרת.</small>
             : (st === 'ios-needs-install' || (os === 'ios' && !installed)) ? <small>באייפון ההתראות עובדות רק מהאייקון במסך הבית – קודם שלב 1.</small>
-            : st === 'denied' ? <small>ההתראות חסומות. הגדרות הטלפון ← התראות ← אפשר, ואז רענן.</small>
+            : st === 'denied' ? <small>ההתראות חסומות. הגדרות הטלפון ← התראות ← לאפשר, ואז לרענן.</small>
             : st === 'unsupported' ? <small>הדפדפן הזה לא תומך בהתראות. באנדרואיד – כרום, באייפון – מהאייקון.</small>
-            : <button className="a-btn gold" disabled={busy || st === null} onClick={turnOn}>{busy ? 'רגע…' : '🔔 הפעל התראות'}</button>}
+            : <button className="a-btn gold" disabled={busy || st === null} onClick={turnOn}>{busy ? 'רגע…' : '🔔 הפעילו התראות'}</button>}
         </div>
       </div>
     </div>
@@ -83,7 +83,7 @@ export default function ParentPhone({ name, girl, onDone, onLater, banner }: { n
     <div className="pp-qr">
       {qr ? <img src={qr} alt="קוד QR לפתיחה בטלפון" width={220} height={220} /> : <div className="pp-qr-ph" />}
       <div>
-        <b>סרוק עם המצלמה של הטלפון</b>
+        <b>סרקו עם המצלמה של הטלפון</b>
         <small>ובטלפון: הוספה למסך הבית ואישור התראות. דקה אחת.</small>
         <div className={'pp-wait' + (connected ? ' ok' : '')}>{connected ? '✔ הטלפון מחובר!' : '⏳ מחכים לטלפון…'}</div>
       </div>
@@ -92,7 +92,7 @@ export default function ParentPhone({ name, girl, onDone, onLater, banner }: { n
 
   if (banner) return (
     <div className="a-card pp-banner">
-      <h2>📱 {connected && os === 'other' ? 'הטלפון שלך מחובר ✔' : 'שומרי הזמן בטלפון שלך'}</h2>
+      <h2>📱 {connected && os === 'other' ? 'הטלפון שלכם מחובר ✔' : 'שומרי הזמן בטלפון שלכם'}</h2>
       {!(connected && os === 'other') && <div className="a-help" style={{ marginBottom: 10 }}>בקשות עזרה, פרסים ותזכורות – בהתראה קצרה.</div>}
       {os === 'other' ? (connected ? null : desktop) : phoneSteps}
       {err && <div className="a-msg a-err">{err}</div>}
@@ -104,11 +104,11 @@ export default function ParentPhone({ name, girl, onDone, onLater, banner }: { n
     <div className="pp">
       {!connected && onLater && <button className="pp-skip" onClick={onLater}>אשלים מאוחר יותר ←</button>}
       <div className="w-emoji">📱</div>
-      <h1>{connected ? 'מעולה – הטלפון מחובר!' : 'התראות לטלפון שלך'}</h1>
-      <div className="a-sub">{G(`כש${he} מבקש עזרה או קונה פרס – תקבל התראה קצרה.`)}</div>
+      <h1>{connected ? 'מעולה – הטלפון מחובר!' : 'התראות לטלפון שלכם'}</h1>
+      <div className="a-sub">{G(`כש${he} מבקש עזרה או קונה פרס – תקבלו התראה קצרה.`)}</div>
       {os === 'other' ? desktop : phoneSteps}
       {err && <div className="a-msg a-err">{err}</div>}
-      <button className={'a-btn block w-next ' + (connected ? 'gold' : 'light')} onClick={connected ? onDone : onLater}>{connected ? 'המשך ←' : 'דלג – אשלים מאוחר יותר'}</button>
+      <button className={'a-btn block w-next ' + (connected ? 'gold' : 'light')} onClick={connected ? onDone : onLater}>{connected ? 'המשך ←' : 'דילוג – אשלים מאוחר יותר'}</button>
     </div>
   );
 }

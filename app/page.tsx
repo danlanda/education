@@ -5,7 +5,7 @@ import { DEMO, sb } from '@/lib/supabase/client';
 import { api, type Row } from '@/lib/admin';
 import WhoPlays from '@/components/WhoPlays';
 import { Logo } from '@/components/Art';
-import { PENDING_KEY, createFamilyFromIntake } from '@/components/Wizard';
+import { PENDING_KEY, createFamilyFromIntake, clearWizardDraft } from '@/components/Wizard';
 import { flushPendingPicture } from '@/lib/admin';
 import { keeperSVG } from '@/lib/game/avatar.js';
 import { PACKS, PLAN, FREE_BASE, RATES, BONUS, DIANA, DIANA_PACKS, toMin } from '@/lib/energy.js';
@@ -42,6 +42,7 @@ export default function Home() {
         try {
           const id = await createFamilyFromIntake(intake);
           try { localStorage.removeItem(PENDING_KEY); } catch {}
+          clearWizardDraft();
           await flushPendingPicture(id).catch(() => false);   // השאלון שמולא לפני ההרשמה (שלב 1) עובר לילד
           router.replace('/onboarding?child=' + encodeURIComponent(id)); return;
         } catch {}
@@ -71,8 +72,8 @@ function Phone({ src, alt, className = '' }: { src: string; alt: string; classNa
 const FAQ: [string, React.ReactNode][] = [
   ['לאיזה גיל זה מתאים?', 'מגן חובה ועד כיתה ו׳. התוכן והרמה נקבעים לפי הכיתה של הילד.'],
   ['כמה זה עולה?', <>מתחילים בחינם: {toMin(FREE_BASE)} דקות למידה בכל שבוע, בלי כרטיס אשראי. רוצים יותר? <a href="#price">כל המחירים</a>.</>],
-  ['הילד שלי לא אוהב לקרוא. זה יתאים?', 'בדיוק בשבילו. טקסטים קצרים, ניקוד, והקראה בלחיצה. בגן חובה – הכול בקול.'],
-  ['כמה זמן מסך זה?', 'אתם קובעים. פרק לוקח בערך 10 דקות, ובברירת המחדל נפתחים 3 פרקים חדשים ביום. אחרי זה אפשר להמשיך לתרגל.'],
+  ['הילד שלי לא אוהב לקרוא. זה יתאים?', 'בדיוק בשבילו. טקסטים קצרים וניקוד בכל מסך. כשקשה – ההקראה נפתחת אחרי משימה קטנה, או שקוראים יחד עם הורה. בגן חובה ובכיתה א׳ – הכול מוקרא בקול.'],
+  ['כמה זמן מסך זה?', 'אתם קובעים. דף לוקח בערך 10 דקות, ובברירת המחדל נפתחים 3 דפים חדשים ביום. אחרי זה אפשר להמשיך לתרגל.'],
   ['על איזה מכשיר משחקים?', 'מחשב, טאבלט או טלפון – ישר מהדפדפן, בלי להוריד אפליקציה.'],
   ['מה עם הפרטיות של הילד?', <>בלי פרסומות, ולא מוכרים מידע. הפרטים ב<a href="/privacy">מדיניות הפרטיות</a>.</>],
 ];
@@ -80,6 +81,8 @@ const FAQ: [string, React.ReactNode][] = [
 function Landing({ keeper }: { keeper: string }) {
   return (
     <div className="lx">
+      {/* ניגודיות (WCAG AA): תגיות הכותרת על רקע בהיר – זהב כהה יותר */}
+      <style>{'.lx-light .lx-eyebrow{color:#7a5410;background:rgba(240,195,90,.18);border-color:rgba(200,154,46,.45)}'}</style>
       <header className="lx-nav">
         <div className="lx-in">
           <a href="/" className="lx-logo" aria-label="שומרי הזמן – דף הבית"><img src="/brand/logo-horizontal-ondark.svg" alt="שומרי הזמן" /></a>
@@ -95,7 +98,7 @@ function Landing({ keeper }: { keeper: string }) {
           <div className="lx-hero-copy">
             <span className="lx-eyebrow">מגן חובה עד כיתה ו׳</span>
             <h1>הם לומדים כדי לנצח.<br /><em>אתם קובעים את הפרס.</em></h1>
-            <p className="lx-sub">משחק הרפתקאות בעברית: על כל משימה בקריאה, חשבון או אנגלית מרוויחים כרטיסים – ומחליפים אותם בפרס אמיתי שקבעתם יחד.</p>
+            <p className="lx-sub">משחק הרפתקאות בעברית: לומדים קריאה, חשבון ואנגלית, ועל כל דף שמצליחים בו מרוויחים כרטיס – ומחליפים את הכרטיסים בפרס אמיתי שקבעתם יחד.</p>
             <div className="lx-ctas">
               <a href={CTA} className="lx-btn">להתחיל בחינם</a>
               <a href="#why" className="lx-ghost">מה שונה כאן?</a>
@@ -112,7 +115,7 @@ function Landing({ keeper }: { keeper: string }) {
           </div>
         </div>
         <ul className="lx-trust lx-in" aria-label="למה להורים נוח">
-          <li>לפי תוכנית משרד החינוך</li><li>ניקוד והקראה בכל מסך</li><li>בלי פרסומות</li><li>אתם מאשרים כל פרס</li>
+          <li>לפי תוכנית משרד החינוך</li><li>ניקוד בכל מסך, והקראה אחרי משימה</li><li>בלי פרסומות</li><li>אתם מאשרים כל פרס</li>
         </ul>
       </section>
 
@@ -131,8 +134,8 @@ function Landing({ keeper }: { keeper: string }) {
               ['משחקים קודם, לומדים אולי', 'קודם משימה, ורק אז פרס'],
               ['ההורה מקבל דוח', 'ההורה בתוך המשחק: מאשר פרסים, ועונה כשהילד "מתקשר"'],
               ['מבחן שמלחיץ', 'תחרויות שמתחילות לאט, ומאיצות רק כשמצליחים'],
-              ['תרגיל אחרי תרגיל', 'סיפור בהמשכים – רוצים לדעת מה קורה בפרק הבא'],
-              ['מנוי חודשי קבוע', 'משלמים רק על דקות משחק. 50 דקות בשבוע בחינם']].map(([a, b]) => (
+              ['תרגיל אחרי תרגיל', 'סיפור בהמשכים – רוצים לדעת מה קורה בדף הבא'],
+              ['מנוי חודשי חובה', 'משלמים לפי שימוש – בלי התחייבות. 50 דקות בשבוע בחינם']].map(([a, b]) => (
               <div className="lx-vs-row" role="row" key={a}><span role="cell">{a}</span><span role="cell">{b}</span></div>))}
           </div>
         </div>
@@ -148,22 +151,22 @@ function Landing({ keeper }: { keeper: string }) {
           </ol>
           <div className="lx-mech">
             {[['/landing/prizes.webp', 'פרסים אמיתיים', 'ארוחה אהובה, סרט, זמן מסך. אתם קובעים מה יש ובכמה כרטיסים.'],
-              ['/landing/duel.webp', 'תחרויות', 'קרב בזק, ספרינט כפל ומרוץ בסוף כל פרק. המהירות עולה רק כשמצליחים.'],
-              ['/landing/cards.webp', 'קלפים ואוסף', 'חיות נסתרות וקלפי גיבורים מחכים בכל פרק.'],
+              ['/landing/duel.webp', 'תחרויות', 'קרב בזק, ספרינט כפל ומרוץ – בתוך הדפים. המהירות עולה רק כשמצליחים.'],
+              ['/landing/cards.webp', 'קלפים ואוסף', 'חיות נסתרות וקלפי גיבורים מחכים בדפים.'],
               ['/landing/shop.webp', 'חנות', 'בגדים, כובעים וחיות מחמד לדמות – קונים במטבעות.']].map(([src, t, d]) => (
               <figure key={t}><Phone src={src} alt={t} /><figcaption><b>{t}</b><span>{d}</span></figcaption></figure>
             ))}
           </div>
           <ul className="lx-extras">
-            <li>🧰 תיבת אוצר בסוף כל פרק</li><li>🎡 גלגל מזל</li><li>🔥 רצף ימים</li><li>📞 טלפון להורה כשנתקעים</li><li>🪙 טעות עולה מטבע – חושבים לפני שלוחצים</li>
+            <li>🧰 תיבת אוצר בסוף כל דף</li><li>🎡 גלגל מזל</li><li>🔥 רצף ימים</li><li>📞 טלפון להורה כשנתקעים</li><li>🪙 טעות עולה מטבע – חושבים לפני שלוחצים</li>
           </ul>
         </div>
       </section>
       <section className="lx-sec lx-light alt" id="how">
         <div className="lx-in">
-          <div className="lx-head"><span className="lx-eyebrow">ככה זה נראה</span><h2>כל פרק: סיפור, משימה, ניצחון.</h2></div>
+          <div className="lx-head"><span className="lx-eyebrow">ככה זה נראה</span><h2>כל דף: סיפור, משימה, ניצחון.</h2></div>
           <div className="lx-show">
-            {[['/landing/story.webp', '1', 'סיפור קצר', 'גיבור מההיסטוריה צריך עזרה. קוראים עמוד אחד.'],
+            {[['/landing/story.webp', '1', 'סיפור קצר', 'גיבור מההיסטוריה צריך עזרה. קוראים קטע קצר.'],
               ['/landing/task.webp', '2', 'משימה', 'שאלה בקריאה, בחשבון או באנגלית. טעות? רמז ועוד ניסיון.'],
               ['/landing/win.webp', '3', 'ניצחון', 'הדף ניצל! כוכבים, מטבעות ותיבת אוצר.']].map(([src, n, t, d]) => (
               <figure key={n}><Phone src={src} alt={t} /><figcaption><i>{n}</i><b>{t}</b><span>{d}</span></figcaption></figure>
@@ -234,7 +237,7 @@ function Landing({ keeper }: { keeper: string }) {
             <div><span>🎯</span><p>עמדתם ביעד השבועי? {toMin(BONUS.weekGoal)} דקות מתנה.</p></div>
             <div><span>🔔</span><p>תזכורת לטלפון לפני שהסוללה נגמרת.</p></div>
             <div><span>🛍️</span><p>משחק חופשי (חנות, אוסף) – {RATES.play.rate}⚡ לדקה.</p></div>
-            <div><span>🎙️</span><p>{DIANA.label}: {DIANA.trialLessons} שיעורים במתנה, ואז {DIANA_PACKS[0].lessons} שיעורים ב־{DIANA_PACKS[0].price} ₪.</p></div>
+            <div><span>{DIANA.icon}</span><p>דיאנה, מורה לאנגלית (בינה מלאכותית) שמדברת עם הילד: {DIANA.trialLessons} שיעורים במתנה, ואז {DIANA_PACKS[0].lessons} שיעורים ב־{DIANA_PACKS[0].price} ₪.</p></div>
           </div>
         </div>
       </section>
@@ -243,9 +246,9 @@ function Landing({ keeper }: { keeper: string }) {
         <div className="lx-in">
           <div className="lx-head"><span className="lx-eyebrow">איך מתחילים</span><h2>3 צעדים, כרבע שעה.</h2></div>
           <ol className="lx-steps">
-            <li><i>1</i><b>מספרים על הילד</b><span>שם, כיתה ומה הוא אוהב.</span></li>
-            <li><i>2</i><b>פותחים חשבון</b><span>עם מייל או Google.</span></li>
-            <li><i>3</i><b>בונים יחד עם הילד</b><span>הוא בוחר נושאים, אתם בוחרים פרסים.</span></li>
+            <li><i>1</i><b>מספרים על הילד</b><span>שם וכיתה, ושאלון קצר להורים (5–10 דקות).</span></li>
+            <li><i>2</i><b>פותחים חשבון</b><span>עם מייל או Google, ומחברים את הטלפון להתראות.</span></li>
+            <li><i>3</i><b>בונים יחד עם הילד</b><span>הוא בוחר עולמות שמעניינים אותו, ויחד סוגרים על פרסים וזמני משחק.</span></li>
           </ol>
           <div className="lx-center"><a href={CTA} className="lx-btn">להתחיל בחינם</a></div>
         </div>

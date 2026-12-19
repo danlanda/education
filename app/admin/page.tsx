@@ -7,8 +7,8 @@ import { KeeperHead } from '@/components/Art';
 import PicturePrompt from '@/components/admin/PicturePrompt';
 import ParentPhone, { familyPhones } from '@/components/ParentPhone';
 import { deviceRole } from '@/lib/install';
-import { isGirl } from '@/lib/gender.js';
-import { api, vowelize, type Row } from '@/lib/admin';
+import { isGirl, genderOf, gw, femKid } from '@/lib/gender.js';
+import { api, vowelize, saveSettingsFrom, type Row } from '@/lib/admin';
 import { settingsOf } from '@/lib/game/content.js';
 import { isOwed } from '@/lib/game/rewards.js';
 import { todoItems, ago } from '@/lib/parentTodo.js';
@@ -43,7 +43,7 @@ function Dashboard({ kids }: { kids: Row[] }) {
   return (
     <>
       {lifelines.length > 0 && (
-        <div className="a-card a-urgent"><h2>📞 מבקש עזרה עכשיו!</h2>
+        <div className="a-card a-urgent"><h2>📞 בקשת עזרה – עכשיו!</h2>
           <div className="a-list">{lifelines.map(r => <LifelineCard key={r.id} row={r} childName={nameOf(r.child_id)} girl={isGirl(kids.find(k => k.id === r.child_id))} onDone={load} />)}</div></div>
       )}
       {reds.length > 0 && (
@@ -57,18 +57,19 @@ function Dashboard({ kids }: { kids: Row[] }) {
         const s = info[k.id]?.state || {}, set = settingsOf(k.settings);
         const t = s.today?.date === today ? s.today : { pages: 0, tickets: 0 };
         const acc = s.tasks ? Math.round((s.firstTry / s.tasks) * 100) : 0;
+        const W = (m: string, f: string) => gw(genderOf(k), m, f);
         return (
           <a key={k.id} href={`/admin/${k.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
             <div className="a-card">
               <div className="a-child-card" style={{ marginBottom: 12 }}>
                 <KeeperHead equipped={s.equipped} look={s.look} />
-                <div className="a-grow"><b style={{ fontSize: 20 }}>{k.name}</b><div className="a-help">{s._updated ? 'שיחק לאחרונה ' + new Date(s._updated).toLocaleDateString('he-IL') : 'עוד לא שיחק'}</div></div>
+                <div className="a-grow"><b style={{ fontSize: 20 }}>{k.name}</b><div className="a-help">{s._updated ? W('שיחק', 'שיחקה') + ' לאחרונה ' + new Date(s._updated).toLocaleDateString('he-IL') : W('עוד לא שיחק', 'עוד לא שיחקה')}</div></div>
                 <span style={{ fontSize: 22 }}>←</span>
               </div>
               <div className="a-stats three">
                 <div className="a-stat"><b>{Math.min(t.pages, set.dailyGoal)}/{set.dailyGoal}</b><span>משימת היום</span></div>
                 <div className="a-stat"><b>🔥 {s.streak?.count || 0}</b><span>ימים ברצף</span></div>
-                <div className="a-stat"><b>{acc ? acc + '%' : '–'}</b><span>הצליח בניסיון ראשון</span></div>
+                <div className="a-stat"><b>{s.tasks ? acc + '%' : '–'}</b><span>{W('הצליח', 'הצליחה')} בניסיון ראשון</span></div>
               </div>
             </div>
           </a>
@@ -77,7 +78,7 @@ function Dashboard({ kids }: { kids: Row[] }) {
       <EnergyCard kids={kids} />
       <details className="a-more"><summary>📱 המכשיר הזה והוספת ילד</summary>
         <DeviceCard kids={kids} />
-        <div style={{ textAlign: 'center' }}><a className="a-btn light" style={{ textDecoration: 'none', display: 'inline-block' }} href="/onboarding">➕ הוסף ילד</a></div>
+        <div style={{ textAlign: 'center' }}><a className="a-btn light" style={{ textDecoration: 'none', display: 'inline-block' }} href="/onboarding">➕ להוסיף ילד</a></div>
       </details>
       <div style={{ display: 'flex', justifyContent: 'center', gap: 16, margin: '18px 0 6px', fontSize: 13.5 }}>
         <a href="/privacy" style={{ color: '#888' }}>מדיניות פרטיות</a><a href="/terms" style={{ color: '#888' }}>תנאי שימוש</a>
@@ -115,23 +116,26 @@ function TodayCard({ kids, info, reload }: { kids: Row[]; info: Record<string, R
   const shown = [...items, ...Object.keys(done).filter(k => !items.some((x: Row) => x.key === k)).map(k => ({ key: k, gone: true }))];
   if (!shown.length) return null;
   const run = async (x: Row, f: () => Promise<unknown>, msg: string) => { setBusy(x.key); try { await f(); setDone(d => ({ ...d, [x.key]: msg })); } catch { alert('לא הצלחתי לשמור – נסו שוב'); } setBusy(''); };
-  const saveSet = async (id: string, patch: (s: Row) => Row) => { const cur = kidOf(id).settings, next = patch(cur); await api().saveSettings(id, next); setSets(m => ({ ...m, [id]: next })); };
+  /* שומרים רק את השינוי, על גבי ההגדרות העדכניות במסד – כדי לא למחוק דברים שהמשחק כתב בינתיים */
+  const saveSet = async (id: string, patch: (s: Row) => Row) => { const cur = kidOf(id).settings, next = patch(cur); const out = await saveSettingsFrom(id, cur, next); setSets(m => ({ ...m, [id]: out })); };
+  const gOf = (id: string) => genderOf(kids.find(k => k.id === id));
+  const waits = (id: string) => gw(gOf(id), 'אושר – הפרס מחכה לו במשחק', 'אושר – הפרס מחכה לה במשחק');
   const at = () => new Date().toISOString();
   const day = () => new Date().toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit' });
   const actions = (x: Row) => {
     const a = x.act || {};
-    if (a.lab) return <button className="a-btn gold" disabled={busy === x.key} onClick={() => run(x, () => saveSet(x.childId, s => ({ ...s, labOk: { ...(s.labOk || {}), [a.lab]: { at: at() } } })), 'אושר – הפרס מחכה לו במשחק')}>✔ עשינו – אשר</button>;
-    if (a.joint) return <button className="a-btn gold" disabled={busy === x.key} onClick={() => run(x, () => saveSet(x.childId, s => ({ ...s, jointOk: { id: a.joint, at: at() } })), 'אושר – הפרס מחכה לו במשחק')}>✔ עשינו – אשר</button>;
-    if (a.paper) return <><button className="a-btn gold" disabled={busy === x.key} onClick={() => run(x, () => saveSet(x.childId, s => ({ ...s, paperOk: { id: a.paper, at: at(), fix: [], nophoto: true } })), 'אושר – הפרס מחכה לו במשחק')}>✔ ראיתי – אשר</button>
+    if (a.lab) return <button className="a-btn gold" disabled={busy === x.key} onClick={() => run(x, () => saveSet(x.childId, s => ({ ...s, labOk: { ...(s.labOk || {}), [a.lab]: { at: at() } } })), waits(x.childId))}>✔ עשינו – לאשר</button>;
+    if (a.joint) return <button className="a-btn gold" disabled={busy === x.key} onClick={() => run(x, () => saveSet(x.childId, s => ({ ...s, jointOk: { id: a.joint, at: at() } })), waits(x.childId))}>✔ עשינו – לאשר</button>;
+    if (a.paper) return <><button className="a-btn gold" disabled={busy === x.key} onClick={() => run(x, () => saveSet(x.childId, s => ({ ...s, paperOk: { id: a.paper, at: at(), fix: [], nophoto: true } })), waits(x.childId))}>✔ ראינו – לאשר</button>
       <a className="a-btn light" href={x.href} style={{ textDecoration: 'none' }}>📸 לצלם</a></>;
-    if (x.row) return <button className="a-btn green" disabled={busy === x.key} onClick={() => run(x, async () => { await api().markLedger(x.row.id, `${x.row.reason} · ✅ ניתן ${day()}`); reload(); }, 'סומן ✓')}>✅ נתתי</button>;
-    if (x.letter) return <span className="a-chips">{LETTER_QUICK.map(q => <button key={q} className="a-chip" disabled={busy === x.key} onClick={() => run(x, async () => { const n = await vowelize(q).catch(() => ''); await api().reply(x.letter.id, q, n || q); }, 'נשלחה תשובה ✉️')}>{q}</button>)}</span>;
-    return <a className="a-btn light" href={x.href} style={{ textDecoration: 'none' }}>פתח ←</a>;
+    if (x.row) return <button className="a-btn green" disabled={busy === x.key} onClick={() => run(x, async () => { await api().markLedger(x.row.id, `${x.row.reason} · ✅ ניתן ${day()}`); reload(); }, 'סומן ✓')}>✅ נתנו</button>;
+    if (x.letter) return <span className="a-chips">{LETTER_QUICK.map(q => <button key={q} className="a-chip" disabled={busy === x.key} onClick={() => run(x, async () => { const n0 = await vowelize(q).catch(() => ''), n = n0 && gOf(x.childId) === 'f' ? femKid(n0) : n0; await api().reply(x.letter.id, q, n || q); }, 'נשלחה תשובה ✉️')}>{q}</button>)}</span>;
+    return <a className="a-btn light" href={x.href} style={{ textDecoration: 'none' }}>לפתוח ←</a>;
   };
   const open = items.filter((x: Row) => !done[x.key] && x.kind !== 'setup' && !x.optional).length;
   return (
     <div className={'a-card wait-card' + (open ? ' a-urgent' : '')}>
-      <h2>{open ? `☀️ היום (${open})` : '☀️ היום – הכול סגור 🙂'}</h2>
+      <h2>{open ? `☀️ היום (${open})` : '☀️ היום – אין משהו דחוף 🙂'}</h2>
       {open > 0 && <p className="a-help" style={{ marginTop: -4 }}>כל דבר – קליק אחד. אין צורך לחפש בעמודים.</p>}
       <div className="wait-list">{shown.map((x: Row) => x.gone || done[x.key] ? (
         <div key={x.key} className="wait-row soft"><span className="wait-ic">✅</span><span className="wait-txt"><b>{done[x.key]}</b></span></div>

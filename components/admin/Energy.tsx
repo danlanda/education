@@ -27,9 +27,14 @@ export function Battery({ s, big }: { s: EnergySummary; big?: boolean }) {
 
 function statusLine(s: EnergySummary) {
   if (s.empty) return s.enforced ? 'הדקות נגמרו – אחרי הפעילות הנוכחית המשחק ייעצר עד שתטעינו' : 'הדקות של השבוע נגמרו (בינתיים לא חוסמים)';
-  const pace = s.daysLeft >= 60 ? '' : ` · בקצב שלכם – לעוד כ־${fmt(s.daysLeft)} ימים`;
+  // "בקצב שלכם" – רק כשיש שימוש אמיתי למדוד (בלי שימוש זו הערכת ברירת מחדל, לא הקצב שלכם)
+  const paced = (s as EnergySummary & { paced?: boolean }).paced;
+  const pace = !paced || s.daysLeft >= 60 ? '' : ` · בקצב שלכם – לעוד ${s.daysLeft <= 1 ? 'יום אחד בערך' : `כ־${fmt(s.daysLeft)} ימים`}`;
   return `נשארו ${fmt(s.minutes)} דקות למידה${pace}`;
 }
+
+/** "מחר" / "היום" / "בעוד 3 ימים" */
+const refillWhen = (n: number) => (n <= 0 ? 'היום' : n === 1 ? 'מחר' : `בעוד ${fmt(n)} ימים`);
 
 /** הכרטיס בלוח הבקרה */
 export function EnergyCard({ kids }: { kids: Row[] }) {
@@ -39,7 +44,7 @@ export function EnergyCard({ kids }: { kids: Row[] }) {
     <div className="en-head"><h2>⚡ דקות משחק</h2><span className="en-more">{s.empty || s.low ? 'להטעין ←' : 'פרטים ←'}</span></div>
     <Battery s={s} />
     <div className="en-line"><b>{statusLine(s)}</b></div>
-    <div className="a-help">בעוד {fmt(s.refillIn)} ימים (ביום ראשון) – עוד {fmt(toMin(s.weekly))} דקות חינם{s.paid > 0 ? ` · מתוכן ${fmt(toMin(s.paid))} דקות שטענתם` : ''}</div>
+    <div className="a-help">{refillWhen(s.refillIn)} (ביום ראשון) – עוד {fmt(toMin(s.weekly))} דקות חינם{s.paid > 0 ? ` · מתוכן ${fmt(toMin(s.paid))} דקות שטענתם` : ''}</div>
   </a>;
 }
 

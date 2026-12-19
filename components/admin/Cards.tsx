@@ -21,7 +21,7 @@ export function ReplyBox({ quick = [], placeholder, button, onSend }: {
   return (
     <div>
       {quick.length > 0 && <div className="a-chips">{quick.map(q => <button key={q} type="button" className="a-chip" disabled={busy} onClick={() => send(q)}>{q}</button>)}</div>}
-      <textarea className="a-textarea" value={text} placeholder={placeholder || 'כתוב כאן (בלי ניקוד – נוסיף אוטומטית)'} onChange={e => { setText(e.target.value); setPreview(''); }} />
+      <textarea className="a-textarea" value={text} placeholder={placeholder || 'כתבו כאן (בלי ניקוד – נוסיף אוטומטית)'} onChange={e => { setText(e.target.value); setPreview(''); }} />
       {preview && <div className="a-nikud">{preview}</div>}
       <div className="a-row" style={{ marginTop: 8 }}>
         <button className="a-btn" disabled={busy || !text.trim()} onClick={() => send()}>{busy ? 'שולח...' : button}</button>
@@ -32,7 +32,11 @@ export function ReplyBox({ quick = [], placeholder, button, onSend }: {
 }
 
 /* ---------- גלגל הצלה: בקשת עזרה פתוחה ---------- */
-const QUICK_HELP = ['תקרא שוב את הסיפור, לאט 😊', 'התשובה נמצאת בשורה האחרונה', 'תקרא את השאלה עוד פעם, מילה אחרי מילה', 'אתה כמעט שם! תחשוב עוד רגע'];
+/** תשובות מהירות – הודעה ישירה לילד, ולכן בלשון שלו/שלה */
+const QUICK_HELP = {
+  m: ['תקרא שוב את הסיפור, לאט 😊', 'התשובה נמצאת בשורה האחרונה', 'תקרא את השאלה עוד פעם, מילה אחרי מילה', 'אתה כמעט שם! תחשוב עוד רגע'],
+  f: ['תקראי שוב את הסיפור, לאט 😊', 'התשובה נמצאת בשורה האחרונה', 'תקראי את השאלה עוד פעם, מילה אחרי מילה', 'את כמעט שם! תחשבי עוד רגע'],
+};
 export function LifelineCard({ row, childName, girl, onDone }: { row: Row; childName?: string; girl?: boolean; onDone: () => void }) {
   const G = girl === undefined ? pageG : gAdult(girl ? 'f' : 'm', childName);   // בעמוד של ילד – לפי הילד; בלוח המשפחתי – לפי girl
   const p = row.payload || {};
@@ -48,7 +52,7 @@ export function LifelineCard({ row, childName, girl, onDone }: { row: Row; child
         {open && <div className="a-kid">{p.story.join('\n')}</div>}</div>}
       {p.hint && <div className="a-help">רמז מובנה: {p.hint}</div>}
       <div style={{ marginTop: 8 }}>
-        <ReplyBox quick={QUICK_HELP} button={G("שלח לו 📞")} placeholder={G("תן לו רמז – עדיף לא את התשובה עצמה 😉")}
+        <ReplyBox quick={QUICK_HELP[girl ? 'f' : 'm']} button={G("לשלוח לו 📞")} placeholder={G("תנו לו רמז – עדיף לא את התשובה עצמה 😉")}
           onSend={async (t, n) => { await api().answerLifeline(row.id, t, n); onDone(); }} />
       </div>
     </div>
@@ -64,7 +68,7 @@ export function RedemptionCard({ row, childName, onDone }: { row: Row; childName
       <div className="a-meta">{childName ? childName + ' · ' : ''}{fmtTime(row.created_at)}</div>
       <div className="a-q">🎟️ {row.tickets} כרטיסים = {row.minutes} דקות מסך</div>
       <div className="a-row" style={{ marginTop: 8 }}>
-        <button className="a-btn green" disabled={busy} onClick={() => decide(true)}>✔ מאשר</button>
+        <button className="a-btn green" disabled={busy} onClick={() => decide(true)}>✔ מאשרים</button>
         <button className="a-btn light" disabled={busy} onClick={() => decide(false)}>לא עכשיו</button>
       </div>
     </div>
@@ -77,18 +81,18 @@ export function PushCard() {
   const [err, setErr] = useState('');
   useEffect(() => { pushStatus().then(setSt).catch(() => setSt('unsupported')); }, []);
   if (!st || st === 'on') return st === 'on' ? (
-    <div className="a-card a-good"><div className="a-row"><span className="a-grow">🔔 ההתראות פעילות במכשיר הזה</span><button className="a-btn light" onClick={() => testPush()}>שלח התראת בדיקה</button></div></div>
+    <div className="a-card a-good"><div className="a-row"><span className="a-grow">🔔 ההתראות פעילות במכשיר הזה</span><button className="a-btn light" onClick={() => testPush()}>לשלוח התראת בדיקה</button></div></div>
   ) : null;
   return (
     <div className="a-card">
       <h2>🔔 התראות לטלפון</h2>
       {st === 'not-configured' && <div className="a-help">ההתראות יופעלו אחרי החיבור לשרת (Vercel + Supabase).</div>}
-      {st === 'ios-needs-install' && <div className="a-help">באייפון: לחץ על כפתור השיתוף ⬆️ ← &quot;הוסף למסך הבית&quot;, פתח את האפליקציה מהאייקון, וחזור לכאן.</div>}
-      {st === 'unsupported' && <div className="a-help">הדפדפן הזה לא תומך בהתראות. נסה מכרום באנדרואיד, או מאייפון אחרי &quot;הוסף למסך הבית&quot;.</div>}
+      {st === 'ios-needs-install' && <div className="a-help">באייפון: לחצו על כפתור השיתוף ⬆️ ← &quot;הוסף למסך הבית&quot;, פתחו את האפליקציה מהאייקון, וחזרו לכאן.</div>}
+      {st === 'unsupported' && <div className="a-help">הדפדפן הזה לא תומך בהתראות. נסו מכרום באנדרואיד, או מאייפון אחרי &quot;הוסף למסך הבית&quot;.</div>}
       {st === 'denied' && <div className="a-help">ההתראות חסומות. צריך לאפשר אותן בהגדרות הדפדפן לאתר הזה.</div>}
       {st === 'off' && <>
         <div className="a-help" style={{ marginBottom: 10 }}>תקבלו הודעה כשהילדים מבקשים עזרה, רוצים לממש כרטיסים, כותבים מכתב ועוד.</div>
-        <button className="a-btn gold" onClick={async () => { try { setSt(await enablePush()); } catch (e) { setErr((e as Error).message); } }}>הפעל התראות במכשיר הזה</button>
+        <button className="a-btn gold" onClick={async () => { try { setSt(await enablePush()); } catch (e) { setErr((e as Error).message); } }}>להפעיל התראות במכשיר הזה</button>
       </>}
       {err && <div className="a-msg a-err">{err}</div>}
     </div>

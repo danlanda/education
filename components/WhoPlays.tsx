@@ -26,7 +26,7 @@ export default function WhoPlays({ kids }: { kids: Row[] }) {
           <button key={k.id} type="button" className={'wp-kid' + (k.id === last ? ' last' : '')} onClick={() => play(k.id)}>
             <span className="wp-av">{isGan(k) ? <span className="wp-owl">🦉</span> : <KeeperHead look={lookFor(k.settings?.gender)} />}</span>
             <b>{k.name}</b><small>{gradeName(k)}</small>
-            <span className="wp-go">▶ לשחק</span>
+            <span className="wp-go" style={{ fontSize: 19, padding: '10px 26px', marginTop: 8, boxShadow: '0 3px 0 #8a5d12' }}>▶ לשחק</span>
           </button>))}
         </div>
         <PicturePrompt kids={kids} compact />

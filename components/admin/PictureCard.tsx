@@ -107,7 +107,7 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
       <div className="dg-big">🧩</div>
       {embed && <div className="dg-kicker">{embed.kicker || 'שלב אחרון בהרשמה · מומלץ'}</div>}
       <h2>התמונה של {name}</h2>
-      <p>כמה שאלות קצרות, כדי לדעת איפה לשים דגש. ⏱️ 5 דקות, ואפשר לעצור באמצע.</p>
+      <p>כמה שאלות קצרות, כדי לדעת איפה לשים דגש. ⏱️ 5–10 דקות, ואפשר לעצור באמצע.</p>
       <div className="dg-steps">{doms.map(d => <span key={d.id}>{d.e} {d.name}</span>)}</div>
       <div className="a-row" style={{ gap: 8, flexWrap: 'wrap' }}>
         <button className="a-btn gold" onClick={() => { setMode('ask'); setPage(0); }}>{draftId ? 'להמשיך מאיפה שעצרנו' : 'מתחילים'} ←</button>
@@ -123,7 +123,7 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
       <div className={'dg-opts' + (cols ? ' cols' : '')}>{opts.map((o, i) => { const t = G(typeof o === 'string' ? o : o.t);
         return <button key={i} type="button" className={'dg-opt' + (ans[k] === i ? ' on' : '')} onClick={() => set(k, i)}>{t}</button>; })}</div>);
     const Multi = ({ k, opts }: { k: string; opts: string[] }) => { const cur = (Array.isArray(ans[k]) ? ans[k] : []) as string[];
-      return <div className="dg-opts">{opts.map(o => <button key={o} type="button" className={'dg-opt' + (cur.includes(o) ? ' on' : '')} onClick={() => set(k, cur.includes(o) ? cur.filter(x => x !== o) : [...cur, o])}>{o}</button>)}</div>; };
+      return <div className="dg-opts">{opts.map(o => <button key={o} type="button" className={'dg-opt' + (cur.includes(o) ? ' on' : '')} onClick={() => set(k, cur.includes(o) ? cur.filter(x => x !== o) : [...cur, o])}>{G(o)}</button>)}</div>; };
     const deepOn = d && openDeep(d, ans);
     const ready = pid === 'bg' || ans[pid] != null;
     return (
@@ -180,8 +180,9 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
           {x.signs.length > 0 && <><h3>מה עלה מהתשובות</h3><ul className="dg-list">{x.signs.map((s: string) => <li key={s}>{G(s)}</li>)}</ul></>}
           {x.game && <div className="dg-game">🎮 <b>מה המשחק עושה:</b> {G(x.game)}</div>}
           {x.consult && <div className="dg-consult">🩺 <b>כדאי לבדוק:</b> {x.consultText}</div>}
+          {x.tip && <div className="dg-game">💡 <b>מה עושים:</b> {x.tip}</div>}
         </div>; })}
-      {pic.helps.length > 0 && <div className="a-card"><h2>🗝️ {G('מה עוזר לו ללמוד')}</h2><div className="a-help">{pic.helps.join(' · ')}</div></div>}
+      {pic.helps.length > 0 && <div className="a-card"><h2>🗝️ {G('מה עוזר לו ללמוד')}</h2><div className="a-help">{pic.helps.map((h: string) => G(h)).join(' · ')}</div></div>}
       {pic.recs.length > 0 && <div className="a-card dg-recs"><h2>🩺 מה כדאי לבדוק עם איש מקצוע</h2><ul className="dg-list">{pic.recs.map((r: string) => <li key={r}>{r}</li>)}</ul></div>}
       {!embed && <div className="a-card dg-next"><h2>🎨 השלב הבא: לבנות את המשחק יחד עם {name}</h2>
         <p>{G('שבו יחד ולחצו על')} <b>״🎨 המשחק שלי״</b> בתחתית מסך הבית.</p>
@@ -196,13 +197,13 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
 
 /** ⏳ בין השאלון לתוכנית: שעון חול מתהפך, פס התקדמות של 10 שניות ושורות שמספרות מה קורה עכשיו */
 function BuildingPlan({ name }: { name: string }) {
-  const lines = ['קוראים את התשובות…', 'מתאימים את רמת הקריאה והחשבון…', `בוחרים עולמות לפי מה שמעניין את ${name || 'הילד'}…`, 'מכוונים את הקצב וההפסקות…', `מכינים את התוכנית של ${name || 'הילד'}…`];
+  const lines = ['קוראים את התשובות…', 'מתאימים את רמת הקריאה והחשבון…', 'מתאימים את הדפים הראשונים…', 'מכוונים את הקצב וההפסקות…', `מכינים את התמונה של ${name || 'הילד'}…`];
   const [i, setI] = useState(0);
   useEffect(() => { const t = setInterval(() => setI(x => Math.min(x + 1, lines.length - 1)), 2000); return () => clearInterval(t); }, [lines.length]);
   return (
     <div className="a-card dg-build" role="status" aria-live="polite">
       <div className="dg-hg" aria-hidden="true">⏳</div>
-      <h2>בונים את התוכנית של {name || 'הילד'}</h2>
+      <h2>בונים את התמונה של {name || 'הילד'}</h2>
       <p key={i} className="dg-build-line">{lines[i]}</p>
       <div className="dg-build-bar"><i /></div>
     </div>);
