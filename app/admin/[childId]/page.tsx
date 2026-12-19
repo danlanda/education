@@ -708,7 +708,7 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
         <div className="a-chips">{([['m', '👦 ילד'], ['f', '👧 ילדה']] as const).map(([g, l]) => <button key={g} data-raw className={'a-chip' + ((s.gender === 'f' ? 'f' : 'm') === g ? ' on' : '')} onClick={() => setS({ ...s, gender: g })}>{l}</button>)}</div>
       </div>
       <div className="a-card"><h2>🎯 משימת היום</h2>
-        {num('dailyGoal', 'משימת היום: כמה דפים', 'השלמת המשימה = כרטיס בונוס')}
+        {num('dailyGoal', 'משימת היום: כמה דפים', +s.econ >= 2 ? 'השלמת המשימה = סיבוב בגלגל המזל' : 'השלמת המשימה = כרטיס בונוס')}
         {goalTooBig && <div className="a-msg" style={{ background: '#fff3c4' }}>⚠️ משימת היום סופרת רק דפים חדשים, וכל יום נפתחים {+s.pagesPerDay === 1 ? 'רק דף חדש אחד' : `רק ${s.pagesPerDay} דפים חדשים`}. בשמירה משימת היום תהיה {s.pagesPerDay}.</div>}
         {!ramp && num('dailyTicketCap', 'מקסימום כרטיסים ביום', G('כמה כרטיסים הוא יכול להרוויח ביום.') + ' יעד שבועי שעמדתם בו נותן עוד 2, מחוץ למכסה.')}
         {!ramp && !kinder && <><label className="a-label">כרטיס על דף – מכמה כוכבים?</label>

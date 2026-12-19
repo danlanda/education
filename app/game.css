@@ -2554,3 +2554,16 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 @media (max-width:560px){.iconbtn.exitbtn{width:40px;padding:0}.iconbtn.exitbtn .lbl{display:none}}
 .exit-opts{display:flex;flex-direction:column;gap:10px;align-items:stretch;max-width:320px;margin:14px auto 0}
 .exit-opts .btn{width:100%;justify-content:center}
+.kg.kids [data-say]{cursor:pointer}
+.kg.kids .k-said{outline:4px solid var(--gold);outline-offset:2px}
+.kg.kids.bare .pdoor{width:48px;height:48px;font-size:22px}
+/* 🐣 גן: מטרות נגיעה של 44px לפחות */
+.kg.kids #helpBtn,.kg.kids #lvlClose{min-width:44px;min-height:44px}
+.kg.kids.focus #helpBtn{display:flex;order:8}
+.kg.kids #exitBtn{min-width:44px;min-height:44px}
+.kg.kids #streakPill,.kg.kids #ticketsBtn{min-height:44px}
+.kg.kids .wtab{min-height:44px}
+.kg.kids .sw{width:48px;height:48px}
+/* בזמן מסך הניצחון – הודעת התג יורדת למטה, כדי לא לכסות את "הַדַּף נִצַּל!" */
+.kg:has(#overlay:not(.hidden) .vbanner) .btoast{top:auto;bottom:calc(20px + env(safe-area-inset-bottom))}
+.kg:has(#overlay:not(.hidden) .vbanner) .btoast.out{transform:translate(-50%,30px)}
