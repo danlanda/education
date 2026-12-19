@@ -373,3 +373,13 @@
 /* 🤖 תג "דמות במשחק" ליריבים בתחרויות (הוגנות לילדים: לא מציגים בוט כילד אמיתי) */
 .bot-tag{display:inline-block;font-size:12px!important;font-weight:600;line-height:1.5;color:#5e4a86!important;background:#efe8fb;border-radius:999px;padding:0 8px;opacity:1!important;white-space:nowrap;vertical-align:middle}
 .ar-join .bot-tag{margin-inline-start:4px}
+
+/* 🔊 הדפדפן חסם את הקול – כפתור רמקול גדול ומהבהב; נגיעה בו ממשיכה את ההקראה */
+.k-hear{position:fixed;z-index:200;left:16px;bottom:calc(96px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;border:4px solid #fff;
+  background:linear-gradient(180deg,#ffd84d,#ffb020);box-shadow:0 8px 0 #c97f00,0 12px 26px rgba(0,0,0,.28);font-size:38px;line-height:1;cursor:pointer;
+  animation:kHearPulse 1.1s ease-in-out infinite}
+.k-hear:active{transform:translateY(4px);box-shadow:0 4px 0 #c97f00}
+@keyframes kHearPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+/* 🔊 כיתה א: לשמוע שוב את השאלה */
+.question .q-say{float:inline-start;margin-inline-end:10px;width:44px;height:44px;border-radius:50%;border:0;background:#efe7ff;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 3px 0 #cbbcf0}
+.question .q-say:active{transform:translateY(2px);box-shadow:0 1px 0 #cbbcf0}

@@ -707,7 +707,8 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
         <label className="a-label"><input type="checkbox" checked={s.jointTasks !== false} onChange={e => setS({ ...s, jointTasks: e.target.checked })} /> משימות משותפות איתך (בלי מסך) מדי כמה ימים – אתה מאשר כשסיימתם</label>
         <label className="a-label"><input type="checkbox" checked={s.paperTasks !== false} onChange={e => setS({ ...s, paperTasks: e.target.checked })} /> {G("משימת דף כל יום – מצייר/כותב על דף, אתם מצלמים ומעלים (ובודקים את הכתיבה)")}</label>
         <div className="a-help">{s.nikudBy === 'parent' ? 'בחרתם בעצמכם – השאלון לא ישנה את זה.' : 'נקבע לפי הכיתה ורמת הקריאה (עד כיתה ב׳ – עם ניקוד). אפשר לשנות כאן.'}</div>
-        <label className="a-label"><input type="checkbox" checked={s.readAloud !== false} onChange={e => setS({ ...s, readAloud: e.target.checked })} /> כפתור הקראה בדפי הסיפור (נפתח אחרי משימה קטנה – בלי מטבעות)</label>
+        <label className="a-label"><input type="checkbox" checked={!!(s.narrate ?? (+child.grade === 1))} onChange={e => setS({ ...s, narrate: e.target.checked })} /> 🔊 {G("הקראה מלאה: הסיפור, השאלות והתשובות מוקראים בקול (מומלץ לכיתה א׳ ולמי שעוד מתקשה בקריאה)")}</label>
+        {!(s.narrate ?? (+child.grade === 1)) && <label className="a-label"><input type="checkbox" checked={s.readAloud !== false} onChange={e => setS({ ...s, readAloud: e.target.checked })} /> כפתור הקראה בדפי הסיפור (נפתח אחרי משימה קטנה – בלי מטבעות)</label>}
         {s.readAloud !== false && voice !== null && <div className="a-help" style={{ marginTop: -4, color: voice ? '#19a85a' : '#b25d00' }}>{voice ? '✔ קול מספר הסיפורים פעיל' : '⚠ עוד לא חובר שירות קול טבעי, ולכן כפתור ההקראה מוסתר במשחק'}</div>}
         {s.readAloud !== false && num('readAloudEvery', 'הקראה פעם אחת בכל כמה דפים', G('למשל 3: אחרי דף מוקרא, הוא קורא לבד עוד 2 דפים לפני שההקראה חוזרת'), 1, 10)}
       </div>
