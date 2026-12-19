@@ -26,6 +26,7 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
   const [draftId, setDraftId] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [building, setBuilding] = useState(false);   // ⏳ 10 שניות "בונים את התוכנית" – שהמעבר מהתשובות לתוכנית ירגיש אמיתי
   const name = child.name || 'הילד', band = bandOf(child.grade ?? 3);
   const G = gAdult(genderOf({ ...child, settings: { ...(child.settings || {}), ...(settings || {}) } }), child.name);   // 👧 בת – הכול בלשון נקבה
   const doms = useMemo(() => domainsFor(band) as Row[], [band]);
@@ -62,7 +63,8 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
     catch (e) { setErr(noTable(e) ? 'table' : 'לא הצלחנו לשמור – בדקו את החיבור לאינטרנט.'); }
   };
   const finish = async () => {
-    setBusy(true);
+    setBusy(true); setBuilding(true); window.scrollTo(0, 0);
+    const minWait = new Promise(r => setTimeout(r, 10000));
     try {
       const a = cleanAnswers(ans), p: Row = buildPicture(a, child.grade, name);
       await db().saveAssessment(child.id, { id: draftId, version: DIAG_V, grade: child.grade, status: 'done', answers: a, result: resultOf(p) });
@@ -70,9 +72,9 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
       const next: Row = { ...settings, profile, diagFocus: gameView(p), ...(p.sessionMin ? { sessionMin: p.sessionMin } : {}),
         ...(settings.nikudBy === 'parent' ? {} : { nikud: nikudDefault(child.grade, p.reading) }) }; delete next.diag;
       await db().saveSettings(child.id, next); setSettings(next);
-      setDraftId(null); await load(); window.scrollTo(0, 0);
+      setDraftId(null); await minWait; await load(); window.scrollTo(0, 0);
     } catch (e) { setErr(noTable(e) ? 'table' : 'לא הצלחנו לשמור – נסו שוב.'); }
-    setBusy(false);
+    setBuilding(false); setBusy(false);
   };
   const remove = async () => {
     if (!confirm(`למחוק את כל התשובות של ${name}? (המשחק ימשיך לעבוד כרגיל)`)) return;
@@ -96,6 +98,7 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
   if (err === 'table') return (
     <div className="a-card a-urgent"><h2>🧩 צריך להפעיל את השאלון במסד הנתונים</h2>
       <p>השאלון נשמר בטבלה מוגנת חדשה, שעוד לא נוצרה. צריך להריץ פעם אחת את הקובץ <code>supabase/migrations/0002_child_assessments.sql</code> ב־Supabase (SQL Editor). אחרי זה – לרענן את הדף.</p></div>);
+  if (building) return <BuildingPlan name={name} />;
   if (!rows) return <div className="a-card">טוען…</div>;
 
   if (mode === 'intro') return (
@@ -189,4 +192,18 @@ export default function PictureCard({ child, settings, setSettings, embed, io }:
       {embed && <button className="a-btn block gold" onClick={embed.onNext}>המשך ←</button>}
     </>
   );
+}
+
+/** ⏳ בין השאלון לתוכנית: שעון חול מתהפך, פס התקדמות של 10 שניות ושורות שמספרות מה קורה עכשיו */
+function BuildingPlan({ name }: { name: string }) {
+  const lines = ['קוראים את התשובות…', 'מתאימים את רמת הקריאה והחשבון…', `בוחרים עולמות לפי מה שמעניין את ${name || 'הילד'}…`, 'מכוונים את הקצב וההפסקות…', `מכינים את התוכנית של ${name || 'הילד'}…`];
+  const [i, setI] = useState(0);
+  useEffect(() => { const t = setInterval(() => setI(x => Math.min(x + 1, lines.length - 1)), 2000); return () => clearInterval(t); }, [lines.length]);
+  return (
+    <div className="a-card dg-build" role="status" aria-live="polite">
+      <div className="dg-hg" aria-hidden="true">⏳</div>
+      <h2>בונים את התוכנית של {name || 'הילד'}</h2>
+      <p key={i} className="dg-build-line">{lines[i]}</p>
+      <div className="dg-build-bar"><i /></div>
+    </div>);
 }
