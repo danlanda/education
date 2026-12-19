@@ -9,7 +9,7 @@ import ParentPhone, { familyPhones } from '@/components/ParentPhone';
 import { deviceRole } from '@/lib/install';
 import { isGirl } from '@/lib/gender.js';
 import { api, vowelize, type Row } from '@/lib/admin';
-import { DEFAULT_SETTINGS } from '@/lib/game/content.js';
+import { settingsOf } from '@/lib/game/content.js';
 import { isOwed } from '@/lib/game/rewards.js';
 import { todoItems, ago } from '@/lib/parentTodo.js';
 import { EnergyCard } from '@/components/admin/Energy';
@@ -54,7 +54,7 @@ function Dashboard({ kids }: { kids: Row[] }) {
       <PhoneAsk />
       <PicturePrompt kids={kids} />
       {kids.map(k => {
-        const s = info[k.id]?.state || {}, set = { ...DEFAULT_SETTINGS, ...(k.settings || {}) };
+        const s = info[k.id]?.state || {}, set = settingsOf(k.settings);
         const t = s.today?.date === today ? s.today : { pages: 0, tickets: 0 };
         const acc = s.tasks ? Math.round((s.firstTry / s.tasks) * 100) : 0;
         return (

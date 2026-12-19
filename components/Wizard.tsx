@@ -37,7 +37,7 @@ type Data = { name: string; gender?: 'm' | 'f'; grade: number; interests: string
 export async function createFamilyFromIntake(d: Data): Promise<string> {
   const g = d.gender === 'f' ? 'f' : 'm', reading = d.grade === 0 ? 'עוד לומד את האותיות' : d.reading || readingFor(d.grade);
   // בן/בת + ניקוד לפי הגיל והקריאה – בהגדרות הילד (ההורה יכול לשנות באזור ההורים)
-  const base = { gender: g, nikud: nikudDefault(d.grade, reading) };
+  const base = { gender: g, nikud: nikudDefault(d.grade, reading), econ: 2 };
   const { data, error } = await sb().rpc('create_family_with_child', {
     p_family_name: '', p_child_name: d.name.trim(), p_grade: d.grade,
     p_intake: d.grade === 0 ? { stage: 'gan', reading: 'עוד לומד את האותיות', interests: d.interests, notes: d.notes, filled_at: new Date().toISOString() }

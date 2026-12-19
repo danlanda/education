@@ -369,3 +369,7 @@
 .alb.more span,.ccard.more .e{font:800 26px Rubik,Heebo,sans-serif;color:#ffd96a;filter:none;opacity:1}
 .ccard.more .e{display:grid;place-items:center;background:rgba(255,255,255,.08)}
 @media (prefers-reduced-motion:reduce){.sitem.r-L::after{animation:none}}
+
+/* 🤖 תג "דמות במשחק" ליריבים בתחרויות (הוגנות לילדים: לא מציגים בוט כילד אמיתי) */
+.bot-tag{display:inline-block;font-size:12px!important;font-weight:600;line-height:1.5;color:#5e4a86!important;background:#efe8fb;border-radius:999px;padding:0 8px;opacity:1!important;white-space:nowrap;vertical-align:middle}
+.ar-join .bot-tag{margin-inline-start:4px}
