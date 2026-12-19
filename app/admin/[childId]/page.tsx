@@ -788,7 +788,7 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
           <div className="a-help" style={{ marginTop: -4 }}>בגן הכול מוקרא בקול, תמיד – הסיפור, השאלות והתשובות. אין צורך לשנות כאן.</div></>
         : <>
         <label className="a-label"><input type="checkbox" checked={narrateOn} onChange={e => setS({ ...s, narrate: e.target.checked })} /> 🔊 הקראה מלאה: הסיפור, השאלות והתשובות מוקראים בקול (מומלץ לכיתה א׳ ולמי שעוד מתקשה בקריאה)</label>
-        {!narrateOn && <label className="a-label"><input type="checkbox" checked={s.readAloud !== false} onChange={e => setS({ ...s, readAloud: e.target.checked })} /> כפתור הקראה בדפי הסיפור (בחינם – נפתח אחרי משימה קטנה, או בקריאה משותפת איתכם)</label>}
+        {!narrateOn && <label className="a-label"><input type="checkbox" checked={s.readAloud !== false} onChange={e => setS({ ...s, readAloud: e.target.checked })} /> כפתור הקראה בדפי הסיפור {G('(בחינם – נפתח אחרי משימה קטנה, או בקריאה בתורות: שורה הקריין, שורה הילד)')}</label>}
         {!narrateOn && s.readAloud !== false && voice !== null && <div className="a-help" style={{ marginTop: -4, color: voice ? '#19a85a' : '#b25d00' }}>{voice ? '✔ קול מספר הסיפורים פעיל' : '⚠ עוד לא חובר שירות קול טבעי, ולכן כפתור ההקראה מוסתר במשחק'}</div>}
         {!narrateOn && s.readAloud !== false && num('readAloudEvery', 'הקראה פעם אחת בכל כמה דפים', G('למשל 3: אחרי דף מוקרא, הוא קורא לבד עוד 2 דפים לפני שההקראה חוזרת'))}
         </>}
