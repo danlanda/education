@@ -10,6 +10,7 @@ import { authErrorHe } from '@/lib/authErrors';
 import { gAdult } from '@/lib/gender.js';
 import GoogleButton from '@/components/GoogleButton';
 import { nikudDefault } from '@/lib/game/diagnose.js';
+import { LADDER_REWARDS } from '@/lib/game/rewards.js';
 
 /* הרשמה בארבעה שלבים (אותם ארבעה בדף הנחיתה ובפס ההתקדמות):
    1. על הילד – ההורה לבד: פרטים בסיסיים (שם, בן/בת, כיתה, מי עוזר) + "התמונה של הילד" (שאלון לפי הגיל, אפשר "אמשיך אחר כך").
@@ -69,7 +70,7 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
   // בלי כפילויות: רמת הקריאה והקשיים – בשאלון "התמונה של הילד"; מה מעניין אותו – הילד בוחר בעצמו בשלב המשותף
   // חזרה מאישור המייל (resume): אותם ארבעה שלבים – שני הראשונים כבר מסומנים ✓, וממשיכים ל"הטלפון שלך"
   const signup = (withAccount || !!resume) && !DEMO;
-  const stepsFor = (_g: number) => ['child', 'helper', 'picture', ...(signup ? ['account', 'phone'] : []), 'done'];
+  const stepsFor = (_g: number) => ['child', 'helper', 'prizes', 'picture', ...(signup ? ['account', 'phone'] : []), 'done'];
   const steps = stepsFor(d.grade);
   const cur = steps[step];
   const PHASES = (signup ? ['על הילד', 'חשבון הורה', 'הטלפון שלך', 'בונים יחד'] : ['על הילד', 'בונים יחד']).map(x => G(x));
@@ -196,8 +197,25 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
           <h1>כש{he} {G('נתקע, למי הוא מתקשר?')}</h1>
           <div className="a-sub">במשחק יש &quot;טלפון&quot;: {G('הוא שולח שאלה, ואתם מקבלים התראה ושולחים לו רמז.')}</div>
           <div className="w-grades">{Object.keys(HELPERS).map(h => <button key={h} type="button" className={'w-grade wide' + (d.helper === h ? ' on' : '')} onClick={() => set({ helper: h })}>{h}</button>)}</div>
-          <div className="w-deal">🤝 <span><b>ומה עם הפרסים?</b> את זה סוגרים יחד עם {he}, בכניסה הראשונה למשחק.</span></div>
-          <div className="w-nav"><button className="a-btn light" onClick={back}>→ חזרה</button><button className="a-btn gold" onClick={next}>{d.grade === 0 ? 'המשך ←' : 'המשך לשאלון ←'}</button></div>
+          <div className="w-nav"><button className="a-btn light" onClick={back}>→ חזרה</button><button className="a-btn gold" onClick={next}>המשך ←</button></div>
+        </>}
+
+        {cur === 'prizes' && <>
+          <div className="w-emoji">🎟️</div>
+          <h1>איך {he} {G('מרוויח')} פרסים?</h1>
+          <div className="a-sub">{G('הוא לומד במשחק, ומקבל פרסים אמיתיים מכם.')}</div>
+          <div className="w-flow">
+            <div><span>📖</span><b>{G('מצליח בדף')}</b><small>{d.grade === 0 ? G('משחק ועונה נכון') : G('קורא ועונה נכון')}</small></div>
+            <em>←</em>
+            <div><span>🎟️</span><b>{G('מקבל כרטיס')}</b><small>עד 3 ביום</small></div>
+            <em>←</em>
+            <div><span>🎁</span><b>{G('מחליף בפרס')}</b><small>שאתם קבעתם</small></div>
+          </div>
+          <label className="a-label">לדוגמה – כמה כרטיסים עולה כל פרס:</label>
+          <div className="w-ladder">{LADDER_REWARDS.filter(r => ['story', 'board', 'icecream', 'movie'].includes(r.id)).map(r =>
+            <div key={r.id}><span>{r.e}</span><b>{({ story: 'סיפור לפני השינה', board: 'משחק קופסה איתכם', icecream: 'יוצאים לגלידה', movie: 'סרט בקולנוע' } as Record<string, string>)[r.id]}</b><i>{r.price} 🎟️</i></div>)}</div>
+          <div className="w-deal">🤝 <span><b>את הרשימה האמיתית סוגרים ביחד</b> – {he} ואתם, בכניסה הראשונה למשחק. כל פרס עובר דרככם, ואפשר לשנות מתי שרוצים.</span></div>
+          <div className="w-nav"><button className="a-btn light" onClick={back}>→ חזרה</button><button className="a-btn gold" onClick={next}>{d.grade === 0 ? 'הבנתי, המשך ←' : 'הבנתי, לשאלון ←'}</button></div>
         </>}
 
         {cur === 'account' && (waitEmail ? <>
