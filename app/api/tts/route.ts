@@ -28,8 +28,21 @@ const silence = () => { const n = 8000, b = new ArrayBuffer(44 + n), v = new Dat
 type Step = { t: string; lines?: string[]; reveal?: string[]; explain?: string[]; kid?: string[] | { how?: string[]; why?: string }; kq?: { q: string; hint?: string; opts?: { w: string }[] }; title?: string; how?: string[]; why?: string[] };
 type Episode = { steps?: Step[] };
 let allowed: Promise<Set<string>> | null = null;
+/* 🎧 דרמה קולית: כל השורות שנשמעות בפרק (קריין, דמויות, משימות, בחירות, מוזיאון) */
+type DLine = string | { s?: string; fx?: string };
+type DStep = { t: string; lines?: DLine[]; kid?: unknown; ask?: string; q?: string; ok?: string; bad?: string; hint?: string; note?: string;
+  options?: (string | { w?: string; res?: DLine[] })[]; opts?: { w?: string }[] };
+const dl = (set: Set<string>, ls: unknown) => { if (Array.isArray(ls)) for (const l of ls as DLine[]) { if (typeof l === 'string') set.add(l); else if (l && l.s) set.add(l.s); } };
+const dramaStep = (set: Set<string>, s: DStep) => {
+  if (s.t === 'scene') { dl(set, s.lines); dl(set, s.kid); return; }
+  for (const k of ['ask', 'q', 'ok', 'bad', 'hint', 'note'] as const) if (s[k]) set.add(s[k] as string);
+  for (const o of s.options || []) { if (typeof o === 'string') set.add(o); else { if (o.w) set.add(o.w); dl(set, o.res); } }
+  for (const o of s.opts || []) if (o.w) set.add(o.w);
+  if (s.kid && typeof s.kid === 'object' && !Array.isArray(s.kid)) dramaStep(set, { t: s.t, ...(s.kid as object) } as DStep);
+};
 const collect = (set: Set<string>, steps: Step[] = []) => {
   for (const s of steps) {
+    if (s.t === 'scene' || s.t === 'mission' || s.t === 'pick') { dramaStep(set, s as unknown as DStep); continue; }
     for (const l of [...(s.t === 'read' ? s.lines || [] : []), ...(s.reveal || []), ...(s.explain || [])]) set.add(l);
     if (Array.isArray(s.kid)) for (const l of s.kid) set.add(l);   // 🧪 הגרסה לקטנים
     if (s.kq) { set.add(s.kq.q); if (s.kq.hint) set.add(s.kq.hint); }
@@ -53,7 +66,11 @@ function allowedLines() {
     const prof = (await import('@/lib/game/profile.js')) as unknown as { profileKidLines: () => string[] };
     for (const l of prof.profileKidLines()) set.add(l);   // 🎨 בונים יחד את המשחק (ינאי)
     for (const l of Object.values(content.LEVELS).flat()) collect(set, l.steps);
-    for (const f of seasons.SEASON_FILES) for (const ep of (await f.load())[f.exp] || []) collect(set, ep.steps);
+    for (const f of seasons.SEASON_FILES) for (const ep of (await f.load())[f.exp] || []) {
+      collect(set, ep.steps);
+      const e = ep as Episode & { drama?: boolean; end?: string; museum?: { name?: string; fact?: string }; title?: string };
+      if (e.drama) { if (e.end) set.add(e.end); if (e.title) set.add(e.title); if (e.museum) { if (e.museum.name) set.add(e.museum.name); if (e.museum.fact) set.add(e.museum.fact); } }
+    }
     for (const b of bonus.BONUS_STORIES) collect(set, b.steps);
     // 👧 לבנות המשחק אומר את אותן שורות בלשון נקבה – גם הן מותרות
     const gen = (await import('@/lib/gender.js')) as unknown as { femKid: (s: string) => string };
@@ -72,6 +89,16 @@ let enAllowed: Promise<Set<string>> | null = null;
 const enLines = () => (enAllowed = enAllowed || import('@/lib/game/english.js').then(m => (m as unknown as { enLines: () => Set<string> }).enLines()));
 // הקריין בעברית: ויקטור (Viktor M, ספריית ElevenLabs) – נבחר ע"י ההורה. אפשר להחליף ב־ELEVENLABS_NARRATOR_ID
 const HE_VOICE = () => process.env.ELEVENLABS_NARRATOR_ID || '8sZ9Z3Jy28CGLLCmKEHn';
+/* 🎭 קולות הדמויות בדרמה הקולית (קולות עבריים מספריית ElevenLabs). אם קול לא עובד – הקריין מקריא במקומו */
+const CAST: Record<string, string> = {
+  boy: 'PBHwEnXdzx0yfhIO2UCH',      // Dorian – צעיר ואקספרסיבי
+  girl: '2WzFZnTxgIBsEmadaRfT',     // Maya – קלה וצעירה
+  woman: 'Tbj9UQjXon5RB9MPEyc2',    // Zina – צעירה ורגשית
+  mom: '96ghu3vHmoT2J9c2zbaw',      // Orly – אישה בוגרת וחמה
+  man: 'ZiofZHcEBTn5sRySe5h8',      // Nimrod – גבר חם ובטוח
+  old: 'FcArrS8ZZHdIAMTJZWfp',      // David – מספר סיפורים מבוגר
+  villain: 'z5wIv4R2Cvw5uEVAmBV1',  // Eitan – קול דרמטי
+};
 const EN_VOICE = () => process.env.ELEVENLABS_EN_VOICE_ID || 'XrExE9yKIg1WjnnlVkGX';   // Matilda – קול אמריקאי ברור של מורה
 async function speakEn(text: string, slow: boolean): Promise<ArrayBuffer> {
   const p = provider();
@@ -119,8 +146,20 @@ async function speakEn(text: string, slow: boolean): Promise<ArrayBuffer> {
   return r.arrayBuffer();
 }
 
-async function speak(text: string, voiceOverride = ''): Promise<ArrayBuffer> {
+async function speak(text: string, voiceOverride = '', cast = ''): Promise<ArrayBuffer> {
   if (provider() === 'mock') return silence();
+  if (provider() === 'eleven' && cast && CAST[cast]) {
+    try {
+      const model = process.env.ELEVENLABS_MODEL || 'eleven_v4';
+      const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${CAST[cast]}?output_format=mp3_44100_64`, {
+        method: 'POST', headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY as string, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+        body: JSON.stringify({ text, model_id: model, language_code: 'he', voice_settings: { stability: 0.45, similarity_boost: 0.9 } }),
+        signal: AbortSignal.timeout(30000),
+      });
+      if (r.ok) return r.arrayBuffer();
+      console.error('tts-cast', cast, r.status, (await r.text()).slice(0, 200));
+    } catch (e) { console.error('tts-cast', cast, e); }
+  }
   if (provider() === 'eleven') {
     // קול משוכפל. ELEVENLABS_NIKUD=0 → שולחים בלי ניקוד (אם יתברר שזה נשמע טוב יותר)
     const model = process.env.ELEVENLABS_MODEL || 'eleven_v4';
@@ -208,7 +247,8 @@ export async function GET(req: Request) {
   try {
     // השוואת קולות: ?v=he-IL-… (רק קולות עבריים של Google)
     const v = (u.searchParams.get('v') || '').match(/^he-IL-[A-Za-z0-9-]{2,40}$/)?.[0] || '';
-    const audio = await speak(clean(line, name), provider() === 'google' ? v : '');
+    const cast = (u.searchParams.get('vo') || '').match(/^[a-z]{2,8}$/)?.[0] || '';
+    const audio = await speak(clean(line, name), provider() === 'google' ? v : '', cast);
     return new NextResponse(audio, { headers: { 'Content-Type': provider() === 'mock' ? 'audio/wav' : 'audio/mpeg', 'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable' } });
   } catch (e) {
     console.error('tts', e);

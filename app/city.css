@@ -1,0 +1,443 @@
+/* ==========================================================================
+   🏙️ עִיר מִשֶּׁלִּי – עיצוב. הכול תחום תחת .cy וכל המחלקות מתחילות ב־cy-
+   אי ירוק מרחף בשמיים בהירים, כפתורים עבים עם צל תחתון, דבר אחד שמהבהב בכל רגע.
+   ========================================================================== */
+.cy{
+  --ink:#2b1838; --ink2:#6b5a7b; --gold:#ffc928; --gold2:#e8920a; --green:#3ddc84; --green2:#19a85a;
+  --blue:#4a9bff; --blue2:#2363d6; --purple:#a06bff; --purple2:#6d36d6; --red:#ff6157; --red2:#d23b32;
+  --cream:#fffaf0; --tap:48px; --navh:72px; --toph:60px;
+  position:fixed; inset:0; z-index:40; display:flex; flex-direction:column; overflow:hidden;
+  direction:rtl; color:var(--ink); font-family:var(--body,'Rubik','Noto Sans Hebrew',sans-serif);
+  background:linear-gradient(180deg,#7fd0ff 0%,#bfeaff 45%,#e6f8ff 100%);
+  user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+.cy *{box-sizing:border-box}
+.cy.cy-gan{--tap:64px; --navh:86px; --toph:78px}
+.cy.cy-night{background:linear-gradient(180deg,#25336e 0%,#4b5ea8 55%,#8a9bd6 100%)}
+.cy.cy-night .cy-clouds{opacity:.35}
+.cy button{font:inherit; color:inherit; -webkit-tap-highlight-color:transparent}
+.cy h2,.cy h3{font-family:var(--display,'Fredoka','Rubik',sans-serif); margin:0}
+.cy-hide,.cy [hidden]{display:none!important}
+.cy-muted{color:var(--ink2); font-size:14px}
+.cy-center{text-align:center}
+
+/* ---------- כפתורים עבים ---------- */
+.cy-btn{font-family:var(--display,'Fredoka','Rubik',sans-serif)!important; font-weight:700; font-size:18px; border:0; border-radius:16px;
+  min-height:var(--tap); min-width:var(--tap); padding:8px 16px; background:#fff; color:var(--ink); cursor:pointer;
+  box-shadow:0 4px 0 rgba(43,24,56,.22),0 6px 14px rgba(43,24,56,.12); transition:transform .08s, box-shadow .08s; display:inline-flex; align-items:center; justify-content:center; gap:6px; line-height:1.15}
+.cy-btn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(43,24,56,.22)}
+.cy-btn:disabled{opacity:.5}
+.cy-go{background:linear-gradient(#6af5a8,#3ddc84); color:#0d3b22; box-shadow:0 5px 0 var(--green2),0 8px 16px rgba(25,168,90,.25)}
+.cy-go:active{box-shadow:0 2px 0 var(--green2)}
+.cy-blue{background:linear-gradient(#7db8ff,#4a9bff); color:#fff; box-shadow:0 5px 0 var(--blue2)}
+.cy-ghost{background:rgba(255,255,255,.85)}
+.cy-big{font-size:22px; min-height:60px; padding:10px 26px; border-radius:20px}
+.cy-gan .cy-btn{font-size:22px}
+.cy-gan .cy-big{min-height:72px; font-size:26px}
+.cy-btn small{font-family:var(--body,'Rubik',sans-serif); font-size:13px; font-weight:600; opacity:.8}
+
+/* ---------- סרגל עליון ---------- */
+.cy-top{flex:none; height:var(--toph); display:flex; align-items:center; gap:8px; padding:6px 10px; padding-top:max(6px,env(safe-area-inset-top));
+  background:rgba(255,255,255,.72); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:0 2px 0 rgba(43,24,56,.08); z-index:5}
+.cy-home{flex:none; font-size:24px; padding:0; width:var(--tap); background:linear-gradient(#ffe27a,#ffc928); box-shadow:0 4px 0 var(--gold2)}
+.cy-lvl{flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:8px; background:none; border:0; padding:0; cursor:pointer; min-height:44px}
+.cy-lvn{flex:none; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font:700 22px/1 var(--display,'Fredoka',sans-serif); color:#fff;
+  background:radial-gradient(circle at 35% 30%,#c49bff,#6d36d6); box-shadow:0 3px 0 #4b1fa8, inset 0 -3px 0 rgba(0,0,0,.15); border:3px solid #fff}
+.cy-xpw{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; align-items:stretch}
+.cy-xp{height:14px; border-radius:9px; background:rgba(43,24,56,.14); overflow:hidden; box-shadow:inset 0 2px 3px rgba(0,0,0,.15)}
+.cy-xp i{display:block; height:100%; width:0; background:linear-gradient(90deg,#ffc928,#ffe27a); border-radius:9px; transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+.cy-xpt{font:600 12px/1 var(--body,'Rubik',sans-serif); color:var(--ink2); text-align:start; white-space:nowrap}
+.cy-pills{flex:none; display:flex; gap:5px}
+.cy-pill{display:inline-flex; align-items:center; gap:3px; min-height:44px; min-width:44px; padding:0 9px; border:0; border-radius:14px; background:#fff; box-shadow:0 3px 0 rgba(43,24,56,.15); cursor:pointer;
+  font:700 16px/1 var(--display,'Fredoka',sans-serif)}
+.cy-pill span{font-size:18px}
+.cy-gan .cy-pill{min-height:64px; min-width:64px; font-size:20px; justify-content:center}
+.cy-gan .cy-lvl{min-height:64px}
+.cy-gan .cy-pills{gap:4px}
+@media (max-width:420px){ .cy-gan .cy-pill{padding:0 4px; font-size:17px; min-width:64px} .cy-gan .cy-pill span{font-size:17px} .cy-gan .cy-xpt{display:none} }
+@media (max-width:420px){ .cy-pill{padding:0 6px; font-size:15px} .cy-pill span{font-size:16px} .cy-lvn{width:38px;height:38px;font-size:19px} .cy-top{gap:6px; padding-inline:8px} }
+
+/* ---------- הבמה והמפה ---------- */
+.cy .cy-stage{position:relative; flex:1 1 auto; min-height:0; min-width:0; width:100%; max-width:none; margin:0; padding:0; overflow:hidden; z-index:auto}
+.cy-mapwrap{position:absolute; inset:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain}
+.cy-mapwrap::-webkit-scrollbar{display:none}
+.cy-map{display:block; width:100%; height:100%; overflow:visible}
+.cy-map .cy-tile.free{cursor:pointer}
+.cy-map .cy-tile.ok{fill:#b8f59d; stroke:#fff; stroke-width:1.5; stroke-dasharray:4 3}
+.cy-map [data-act]{cursor:pointer}
+.cy-map .cy-bld,.cy-map .cy-plot,.cy-map .cy-ruin,.cy-map .cy-spot,.cy-map .cy-walker,.cy-map .cy-tree{transform-box:fill-box; transform-origin:50% 100%}
+.cy-map .cy-new{animation:cy-grow .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes cy-grow{from{transform:scale(.15); opacity:0} 60%{opacity:1}}
+.cy-map .cy-smoke circle{animation:cy-smoke 2.6s ease-out infinite; transform-box:fill-box; transform-origin:center; opacity:0}
+.cy-map .cy-smoke circle:nth-child(2){animation-delay:.9s} .cy-map .cy-smoke circle:nth-child(3){animation-delay:1.7s}
+@keyframes cy-smoke{0%{transform:translate(0,0) scale(.6); opacity:.9} 100%{transform:translate(6px,-30px) scale(1.8); opacity:0}}
+.cy-map .cy-spin{animation:cy-spin 3s linear infinite} .cy-map .cy-spin.slow{animation-duration:9s}
+@keyframes cy-spin{to{transform:rotate(360deg)}}
+.cy-map .cy-bob{animation:cy-bob 2.4s ease-in-out infinite}
+@keyframes cy-bob{50%{transform:translateY(-2px) rotate(-2deg)}}
+.cy-map .cy-spray circle{animation:cy-spray 1.2s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+.cy-map .cy-spray circle:nth-child(2){animation-delay:.3s} .cy-map .cy-spray circle:nth-child(3){animation-delay:.6s}
+@keyframes cy-spray{50%{transform:translateY(-4px); opacity:.5}}
+.cy-map .cy-blinkdot{animation:cy-dot 1s steps(2) infinite} @keyframes cy-dot{50%{opacity:.2}}
+.cy-map .cy-mbub{animation:cy-float 2.2s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+@keyframes cy-float{50%{transform:translateY(-3px)}}
+.cy-map .cy-site{opacity:.92}
+.cy-map .cy-jump > g{animation:cy-jump .45s ease}
+@keyframes cy-jump{40%{transform:translateY(-10px)}}
+.cy-map .cy-spot circle{filter:drop-shadow(0 2px 0 rgba(232,146,10,.9))}
+.cy-map .cy-spot.first circle{animation:cy-spotp 1s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+@keyframes cy-spotp{50%{transform:scale(1.12)}}
+
+/* מה שצריך לגעת בו עכשיו */
+.cy .cy-blink:not(g){animation:cy-pulse 1.1s ease-in-out infinite; position:relative; z-index:2}
+@keyframes cy-pulse{0%,100%{box-shadow:0 4px 0 rgba(43,24,56,.22),0 0 0 0 rgba(255,201,40,.9)} 50%{box-shadow:0 4px 0 rgba(43,24,56,.22),0 0 0 10px rgba(255,201,40,0)}}
+.cy-map g.cy-blink{animation:cy-gpulse 1.1s ease-in-out infinite}
+@keyframes cy-gpulse{0%,100%{filter:drop-shadow(0 0 0 #ffc928)} 50%{filter:drop-shadow(0 0 7px #ffc928) drop-shadow(0 0 3px #fff); transform:scale(1.05)}}
+.cy-hand{position:absolute; z-index:90; left:0; top:0; font-size:44px; line-height:1; pointer-events:none; opacity:0; transform:translate(-35%,0); transition:opacity .25s, left .35s ease, top .35s ease;
+  filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.cy-hand.on{opacity:1; animation:cy-handbob 1.1s ease-in-out infinite}
+@keyframes cy-handbob{50%{transform:translate(-35%,-12px)}}
+.cy-gan .cy-hand{font-size:54px}
+
+/* ---------- מטרות, פעולות ---------- */
+.cy-goals[hidden]{display:none}
+.cy-goals{position:absolute; top:10px; right:10px; width:min(310px,calc(100% - 20px)); background:rgba(255,255,255,.9); border-radius:18px; padding:8px 10px 6px;
+  box-shadow:0 4px 0 rgba(43,24,56,.12),0 8px 20px rgba(43,24,56,.1); z-index:3}
+.cy-gh{font:700 15px/1.2 var(--display,'Fredoka',sans-serif); margin-bottom:4px}
+.cy-goal{display:flex; align-items:center; gap:8px; width:100%; min-height:30px; border:0; background:none; padding:2px 0; text-align:start; font-size:14px; cursor:pointer}
+.cy-goal i{flex:none; width:24px; height:24px; border-radius:8px; display:grid; place-items:center; font-style:normal; background:#f1ecf6; font-size:14px}
+.cy-goal span{flex:1}
+.cy-goal small{flex:none; font-weight:700; color:var(--ink2)}
+.cy-goal.done{color:var(--ink2); text-decoration:line-through}
+.cy-goal.done i{background:var(--green); color:#fff; font-weight:900}
+.cy-gan .cy-goals{width:auto; display:flex; align-items:center; gap:6px; padding:6px 8px}
+.cy-gan .cy-gh{display:none}
+.cy-gan .cy-goal{width:auto; min-height:56px; padding:0}
+.cy-gan .cy-goal span,.cy-gan .cy-goal small{display:none}
+.cy-gan .cy-goal i{width:52px; height:52px; font-size:28px; border-radius:14px}
+@media (max-height:620px){ .cy-goals:not(.open) .cy-goal{display:none} .cy-goals:not(.open){width:auto} }
+.cy-actions{position:absolute; bottom:10px; left:10px; right:10px; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; pointer-events:none; z-index:3}
+.cy-actions > *{pointer-events:auto}
+.cy-orders{background:linear-gradient(#ffe27a,#ffc928); box-shadow:0 5px 0 var(--gold2); font-size:19px; padding:8px 16px}
+.cy-cnt{min-width:28px; height:28px; border-radius:14px; display:inline-grid; place-items:center; background:var(--ink); color:#fff; font-size:16px; padding:0 6px}
+.cy-cnt:empty{display:none}
+.cy-cnt.ready{background:var(--green2); animation:cy-badge 1.4s ease-in-out infinite}
+@keyframes cy-badge{50%{transform:scale(1.18)}}
+.cy-gan .cy-orders span{display:none}
+.cy-jobs{display:inline-flex; align-items:center; gap:4px; background:rgba(255,255,255,.88); border-radius:14px; padding:6px 10px; font:700 16px/1 var(--display,'Fredoka',sans-serif); box-shadow:0 3px 0 rgba(43,24,56,.12)}
+.cy-jobs:empty{display:none}
+.cy-jobs small{font-size:12px; color:var(--ink2)}
+.cy-jobs .cy-muted{font-family:var(--body,'Rubik',sans-serif); font-weight:500; font-size:12px}
+.cy-jobs.sleep{background:#2b1838; color:#fff}
+.cy-trainp{margin-inline-start:6px; padding-inline-start:8px; border-inline-start:2px solid rgba(43,24,56,.12)}
+.cy-placebar{position:absolute; top:10px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:10px; background:#fff; border-radius:18px; padding:6px 6px 6px 14px;
+  box-shadow:0 5px 0 rgba(43,24,56,.15); z-index:4; font:700 17px/1 var(--display,'Fredoka',sans-serif); white-space:nowrap}
+.cy-placebar[hidden]{display:none}
+.cy-say{position:absolute; transform:translate(-50%,-100%); max-width:min(300px,80%); background:#fff; border-radius:16px; padding:10px 14px; font-size:15px; line-height:1.35;
+  box-shadow:0 4px 0 rgba(43,24,56,.15),0 8px 20px rgba(43,24,56,.15); z-index:6; pointer-events:none; animation:cy-pop .3s cubic-bezier(.3,1.6,.5,1)}
+.cy-say::after{content:''; position:absolute; bottom:-8px; left:50%; margin-left:-8px; border:8px solid transparent; border-bottom:0; border-top-color:#fff}
+@keyframes cy-pop{from{transform:translate(-50%,-100%) scale(.6); opacity:0}}
+.cy-trainrun{position:absolute; bottom:58px; left:-220px; font-size:34px; z-index:2; animation:cy-train 4.6s linear forwards; pointer-events:none; transform:scaleX(-1)}
+@keyframes cy-train{to{left:110%}}
+.cy-bird{position:absolute; font-size:26px; z-index:8; pointer-events:none; animation:cy-bird 2.2s ease-in forwards}
+@keyframes cy-bird{to{transform:translate(-140px,-220px) rotate(-12deg) scale(.7); opacity:0}}
+
+/* ---------- ניווט תחתון ---------- */
+.cy-nav{flex:none; height:calc(var(--navh) + env(safe-area-inset-bottom)); padding:6px 6px calc(6px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(5,1fr); gap:6px;
+  background:#fff; box-shadow:0 -3px 0 rgba(43,24,56,.07); z-index:5}
+.cy-navb{border:0; border-radius:16px; background:#f4eefa; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:pointer; min-height:var(--tap); min-width:0;
+  box-shadow:0 3px 0 rgba(43,24,56,.12); transition:transform .08s}
+.cy-navb:active{transform:translateY(2px)}
+.cy-navb span{font-size:24px; line-height:1}
+.cy-navb small{font:700 13px/1.1 var(--display,'Fredoka',sans-serif); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.cy-navb.on{background:linear-gradient(#c49bff,#a06bff); color:#fff; box-shadow:0 3px 0 var(--purple2)}
+.cy-gan .cy-navb span{font-size:34px}
+.cy-gan .cy-navb small{display:none}
+.cy-bump{animation:cy-bumpk .4s cubic-bezier(.3,1.8,.5,1)}
+@keyframes cy-bumpk{40%{transform:scale(1.25)}}
+
+/* ---------- שכבה: גיליונות, חלונות, הודעות ---------- */
+.cy-layer{position:absolute; inset:0; pointer-events:none; z-index:20}
+.cy-layer > *{pointer-events:auto}
+.cy-back{position:absolute; inset:0; background:rgba(43,24,56,.28); animation:cy-fade .2s}
+@keyframes cy-fade{from{opacity:0}}
+.cy-sheet{position:absolute; left:0; right:0; bottom:0; max-height:calc(100% - var(--toph) - 64px); display:flex; flex-direction:column; background:var(--cream); border-radius:26px 26px 0 0;
+  box-shadow:0 -6px 30px rgba(43,24,56,.25); animation:cy-up .28s cubic-bezier(.3,1.2,.5,1); padding-bottom:env(safe-area-inset-bottom)}
+@media (min-width:760px){ .cy-sheet{left:50%; right:auto; width:720px; transform:translateX(-50%); animation:cy-upc .28s cubic-bezier(.3,1.2,.5,1)} }
+@keyframes cy-up{from{transform:translateY(100%)}}
+@keyframes cy-upc{from{transform:translate(-50%,100%)}}
+.cy-sheet header{flex:none; display:flex; align-items:center; justify-content:space-between; padding:12px 14px 6px 12px}
+.cy-sheet h2{font-size:22px}
+.cy-x{font-size:20px; padding:0; width:var(--tap); background:#f1ecf6}
+.cy-sbody{overflow-y:auto; padding:4px 14px 18px; -webkit-overflow-scrolling:touch}
+.cy-sbody h3{font-size:17px; margin:14px 0 8px}
+.cy-empty{text-align:center; color:var(--ink2); padding:24px 10px}
+/* הזמנות */
+.cy-trainbar{display:flex; align-items:center; gap:6px; flex-wrap:wrap; background:#eef6ff; border-radius:14px; padding:8px 12px; font:700 15px/1.2 var(--display,'Fredoka',sans-serif); margin-bottom:10px}
+.cy-trainbar i{font-style:normal; opacity:.3; font-size:20px} .cy-trainbar i.on{opacity:1}
+.cy-trainbar small{font-family:var(--body,'Rubik',sans-serif); font-weight:500; color:var(--ink2)}
+.cy-order{display:flex; align-items:center; gap:10px; background:#fff; border-radius:18px; padding:10px; margin-bottom:10px; box-shadow:0 3px 0 rgba(43,24,56,.1)}
+.cy-order.ready{box-shadow:0 0 0 3px var(--green),0 3px 0 rgba(43,24,56,.1)}
+.cy-oface{flex:none; border:0; background:none; padding:0; border-radius:50%; cursor:pointer; min-width:44px; min-height:44px}
+.cy-obody{flex:1; min-width:0}
+.cy-obody b{font-family:var(--display,'Fredoka',sans-serif); font-size:16px}
+.cy-obody p{margin:2px 0 6px; font-size:14px; line-height:1.35; color:var(--ink2)}
+.cy-needs{display:flex; gap:6px; flex-wrap:wrap}
+.cy-needs.big{justify-content:center; margin-top:8px}
+.cy-need{display:inline-flex; align-items:center; gap:3px; background:#fff3d6; border-radius:12px; padding:3px 9px; font-size:20px}
+.cy-need b{font:700 17px/1 var(--display,'Fredoka',sans-serif)}
+.cy-need small{font-size:12px; color:var(--ink2); margin-inline-start:2px}
+.cy-need.ok{background:#d8f8e6}
+.cy-orw{font-size:13px; color:var(--ink2); margin-top:5px; font-weight:600}
+.cy-give,.cy-make{flex:none; font-size:18px}
+.cy-make{background:#fff3d6}
+.cy-gan .cy-order{padding:12px}
+.cy-gan .cy-need{font-size:30px; padding:6px 12px} .cy-gan .cy-need b{font-size:24px}
+.cy-gan .cy-give,.cy-gan .cy-make{font-size:30px; min-width:76px}
+/* בנייה */
+.cy-cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px}
+.cy-cards.deco{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+.cy-bcard{display:flex; flex-direction:column; align-items:center; gap:3px; border:0; border-radius:18px; background:#fff; padding:10px 8px; cursor:pointer; min-height:110px; box-shadow:0 4px 0 rgba(43,24,56,.12); text-align:center}
+.cy-bcard:active{transform:translateY(2px)}
+.cy-bic{font-size:38px; line-height:1.1}
+.cy-bcard b{font-family:var(--display,'Fredoka',sans-serif); font-size:17px}
+.cy-bcard small{font-weight:700; font-size:14px}
+.cy-bcard em{font-style:normal; font-size:12px; color:var(--ink2); line-height:1.25}
+.cy-bcard.lock{background:#ece7f1; color:var(--ink2)} .cy-bcard.lock .cy-bic{filter:grayscale(1); opacity:.7}
+.cy-bcard.built{background:#eafbf1}
+.cy-bcard.poor small{color:var(--red2)}
+.cy-gan .cy-bcard{min-height:120px} .cy-gan .cy-bic{font-size:50px} .cy-gan .cy-bcard em{display:none}
+/* תושבים, מחסן */
+.cy-people{display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px}
+.cy-person{display:flex; flex-direction:column; align-items:center; gap:4px; border:0; background:#fff; border-radius:18px; padding:10px 4px; cursor:pointer; box-shadow:0 3px 0 rgba(43,24,56,.1)}
+.cy-person b{font-family:var(--display,'Fredoka',sans-serif); font-size:15px}
+.cy-person small{font-size:14px}
+.cy-capbar{position:relative; height:28px; border-radius:14px; background:#ece7f1; overflow:hidden; margin-bottom:12px}
+.cy-capbar i{position:absolute; inset:0 auto 0 0; background:linear-gradient(90deg,#ffc928,#ffe27a)}
+[dir=rtl] .cy-capbar i{inset:0 0 0 auto}
+.cy-capbar span{position:relative; z-index:1; display:block; text-align:center; font:700 15px/28px var(--display,'Fredoka',sans-serif)}
+.cy-stock{display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px}
+.cy-sitem{display:flex; flex-direction:column; align-items:center; border:0; border-radius:18px; background:#fff; padding:10px 4px; box-shadow:0 3px 0 rgba(43,24,56,.1); cursor:pointer}
+.cy-sitem span{font-size:34px} .cy-sitem b{font:700 22px/1.1 var(--display,'Fredoka',sans-serif)} .cy-sitem small{font-size:13px; color:var(--ink2)}
+/* כרטיס מבנה */
+.cy-pcard{display:flex; flex-direction:column; gap:12px; align-items:stretch; padding-bottom:4px}
+.cy-pinfo{display:flex; align-items:center; gap:12px; background:#fff; border-radius:18px; padding:12px}
+.cy-pbig{font-size:46px}
+.cy-pinfo b{display:block; font-family:var(--display,'Fredoka',sans-serif); font-size:19px}
+.cy-pinfo small{display:block; color:var(--ink2); font-size:14px; margin:2px 0}
+.cy-lvstars i{font-style:normal; color:#ddd3e6; font-size:18px} .cy-lvstars i.on{color:var(--gold)}
+.cy-sleepmsg{background:#2b1838; color:#fff; border-radius:16px; padding:12px 14px; margin:0; line-height:1.4}
+.cy-hcard{display:flex; align-items:center; gap:12px}
+.cy-hcard p{margin:0 0 8px; font-size:16px; line-height:1.4}
+.cy-colors{display:flex; gap:10px; flex-wrap:wrap}
+.cy-col{width:52px; height:52px; border-radius:14px; border:3px solid #fff; cursor:pointer; background:linear-gradient(135deg,var(--r) 0 50%,var(--w) 50%); box-shadow:0 3px 0 rgba(43,24,56,.18)}
+.cy-col.on{outline:3px solid var(--ink); outline-offset:1px}
+.cy-gan .cy-col{width:64px; height:64px}
+/* חלון */
+.cy-modal{position:absolute; inset:0; display:grid; place-items:center; padding:16px; background:rgba(43,24,56,.45); animation:cy-fade .2s; z-index:40}
+.cy-mcard{width:min(400px,100%); background:var(--cream); border-radius:26px; padding:20px 20px 22px; text-align:center; box-shadow:0 10px 0 rgba(43,24,56,.18),0 20px 40px rgba(0,0,0,.25);
+  animation:cy-popc .35s cubic-bezier(.3,1.6,.5,1); display:flex; flex-direction:column; align-items:center; gap:10px}
+@keyframes cy-popc{from{transform:scale(.7); opacity:0}}
+.cy-mcard h2{font-size:24px; line-height:1.2}
+.cy-mcard p{margin:0; font-size:17px; line-height:1.45}
+.cy-mface{margin-top:-60px; border-radius:50%; background:#fff; padding:4px; box-shadow:0 4px 0 rgba(43,24,56,.15)}
+.cy-mbtn{margin-top:6px}
+.cy-burst{font-size:64px; animation:cy-spinin .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes cy-spinin{from{transform:scale(.2) rotate(-90deg)}}
+.cy-lvup h2{font-size:34px; color:var(--purple2)}
+.cy-chip{display:inline-flex; align-items:center; gap:4px; background:#fff; border-radius:14px; padding:6px 12px; font:700 18px/1.1 var(--display,'Fredoka',sans-serif); box-shadow:0 3px 0 rgba(43,24,56,.12)}
+.cy-chip.big{font-size:22px; background:#fff3d6}
+.cy-toasts{position:absolute; top:calc(var(--toph) + 8px); left:50%; transform:translateX(-50%); width:min(440px,calc(100% - 20px)); display:flex; flex-direction:column; gap:6px; z-index:80; pointer-events:none}
+.cy-toast{display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:#fff; border-radius:16px; padding:8px 14px; font-size:15px; line-height:1.35; box-shadow:0 4px 0 rgba(43,24,56,.12),0 8px 20px rgba(43,24,56,.15);
+  animation:cy-tin .3s cubic-bezier(.3,1.5,.5,1)}
+.cy-toast.out{opacity:0; transform:translateY(-10px); transition:.35s}
+@keyframes cy-tin{from{transform:translateY(-16px); opacity:0}}
+.cy-layer:has(.cy-game) ~ .cy-toasts{display:none}
+.cy-fly{position:absolute; z-index:95; font-size:26px; pointer-events:none; line-height:1}
+
+/* ======================================================================
+   משחקונים
+   ====================================================================== */
+.cy-game{position:absolute; inset:0; z-index:50; display:flex; flex-direction:column; background:linear-gradient(180deg,#ffe9b8,#fff6e0 60%,#fffaf0); pointer-events:auto; animation:cy-fade .2s}
+.cy-g-saw{background:linear-gradient(180deg,#d8f0c8,#f4fbe9 60%,#fffaf0)}
+.cy-g-shelf{background:linear-gradient(180deg,#e7dcff,#f6f1ff 60%,#fffaf0)}
+.cy-g-garden{background:linear-gradient(180deg,#bff0ff,#e7fbff 50%,#e9f9df)}
+.cy-g-post{background:linear-gradient(180deg,#ffe0d6,#fff3ee 60%,#fffaf0)}
+.cy-gtop{flex:none; display:flex; align-items:center; gap:10px; padding:8px 10px; padding-top:max(8px,env(safe-area-inset-top))}
+.cy-gtitle{flex:1; min-width:0; font:700 20px/1.1 var(--display,'Fredoka',sans-serif); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.cy-gprog{flex:none; display:flex; gap:2px}
+.cy-gprog i{font-style:normal; font-size:20px; filter:grayscale(1); opacity:.28; transition:.3s}
+.cy-gprog i.ok,.cy-gprog i.gold{filter:none; opacity:1; animation:cy-bumpk .4s}
+.cy-gprog i.gold{filter:drop-shadow(0 0 4px #ffc928)}
+.cy-gprog i.meh{filter:grayscale(.3); opacity:.7}
+@media (max-width:420px){ .cy-gprog i{font-size:16px} .cy-gtitle{font-size:17px} }
+.cy-timer{flex:none; height:10px; margin:0 12px; border-radius:6px; background:rgba(43,24,56,.12); overflow:hidden}
+.cy-timer i{display:block; height:100%; width:100%; background:linear-gradient(90deg,#3ddc84,#a8f0c6); border-radius:6px; transition:width .25s linear}
+.cy-timer i.low{background:linear-gradient(90deg,#ff6157,#ffa39d)}
+.cy-gbody{position:relative; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; width:100%; max-width:760px; margin:0 auto; padding:10px 12px 16px; overflow:hidden}
+.cy-combo{position:absolute; top:110px; left:50%; transform:translateX(-50%); font:700 26px/1 var(--display,'Fredoka',sans-serif); color:#fff; background:linear-gradient(#ff8a5b,#ff6157); padding:8px 16px; border-radius:16px;
+  box-shadow:0 4px 0 var(--red2); opacity:0; pointer-events:none; z-index:10}
+.cy-combo.on{animation:cy-combo 1.1s ease forwards}
+@keyframes cy-combo{0%{opacity:0; transform:translateX(-50%) scale(.5)} 20%{opacity:1; transform:translateX(-50%) scale(1.15)} 70%{opacity:1; transform:translateX(-50%) scale(1)} 100%{opacity:0; transform:translateX(-50%) translateY(-20px)}}
+.cy-shake{animation:cy-shk .35s}
+@keyframes cy-shk{25%{transform:translateX(-6px)} 75%{transform:translateX(6px)}}
+.cy-intro{margin:auto; text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px; max-width:460px}
+.cy-intro-ic{font-size:84px; animation:cy-float 2s ease-in-out infinite}
+.cy-intro h2{font-size:30px}
+.cy-intro p{margin:0; font-size:19px; line-height:1.45}
+.cy-q{flex:none; align-self:center; background:#fff; border-radius:22px; padding:12px 22px; font:700 30px/1.25 var(--display,'Fredoka',sans-serif); text-align:center; box-shadow:0 5px 0 rgba(43,24,56,.12); max-width:100%;
+  display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap}
+.cy-q b{color:var(--purple2)}
+.cy-q.ok{background:#d8f8e6}
+.cy-eq{font-size:40px; letter-spacing:.5px}
+.cy-kq{font-size:44px; padding:8px 14px 8px 22px}
+.cy-kq b{font-size:56px; color:var(--ink)}
+.cy-ear{font-size:26px; padding:0; width:56px; min-height:56px; background:#eef6ff}
+.cy-gan .cy-ear{width:64px; min-height:64px; font-size:30px}
+.cy-dots{display:inline-flex; flex-wrap:wrap; gap:5px; max-width:130px; justify-content:center}
+.cy-dots i{width:14px; height:14px; border-radius:50%; background:var(--gold2)}
+.cy-choices{flex:none; display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:auto; padding-top:10px}
+.cy-choice{min-width:86px; min-height:76px; font-size:32px; flex-direction:column; padding:8px 14px; border-radius:20px}
+.cy-choice .cy-dots{max-width:90px} .cy-choice .cy-dots i{width:10px; height:10px}
+.cy-choice.right{background:linear-gradient(#6af5a8,#3ddc84); box-shadow:0 4px 0 var(--green2); animation:cy-bumpk .4s}
+.cy-choice.reveal{animation:cy-pulse 1s infinite}
+.cy-choice.wrong{background:#ffd9d6; opacity:.6}
+.cy-pic{font-size:62px; line-height:1}
+.cy-pic.big{font-size:84px}
+.cy-gfly{position:absolute; z-index:20; pointer-events:none; font-size:34px}
+.cy-gfly .cy-loaf-ic{font-size:44px}
+/* תוצאה */
+.cy-result{margin:auto; text-align:center; display:flex; flex-direction:column; align-items:center; gap:14px; max-width:480px}
+.cy-stars{display:flex; gap:6px; font-size:58px}
+.cy-stars span{filter:grayscale(1); opacity:.3}
+.cy-stars span.on{filter:none; opacity:1; animation:cy-starin .5s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes cy-starin{from{transform:scale(.2) rotate(-40deg); opacity:0}}
+.cy-result h2{font-size:26px}
+.cy-rw{display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
+.cy-rline{margin:0; font-size:17px; line-height:1.4; color:var(--ink2)}
+
+/* 🍞 מרוץ התנור */
+.cy-bk{display:flex; flex-direction:column; flex:1; min-height:0; gap:10px}
+.cy-bk-scene{position:relative; flex:none; height:260px; margin:auto 0; direction:ltr}
+.cy-bk-scene.cy-center{display:grid; place-items:center}
+.cy-oven{position:absolute; left:2px; bottom:14px; width:112px; height:176px; z-index:3}
+.cy-center .cy-oven{position:relative; left:auto; bottom:auto; width:200px; height:200px}
+.cy-oven-top{position:absolute; left:20%; top:0; width:22%; height:24%; background:#8a3a22; border-radius:4px 4px 0 0}
+.cy-oven-door{position:absolute; inset:20% 0 0 0; background:linear-gradient(#e2553f,#c8452f); border-radius:40px 40px 14px 14px; box-shadow:0 6px 0 #8a3a22; display:grid; place-items:center}
+.cy-oven-in{width:72%; height:60%; background:radial-gradient(circle at 50% 80%,#ffb347,#5a2410 70%); border-radius:30px 30px 8px 8px; display:grid; place-items:center; overflow:hidden; box-shadow:inset 0 4px 10px rgba(0,0,0,.5)}
+.cy-oven-loaves{font-size:20px; line-height:1.05; text-align:center; padding:4px}
+.cy-oven-loaves.big{font-size:30px}
+.cy-fire{position:absolute; bottom:10px; width:40%; height:8px; border-radius:4px; background:linear-gradient(90deg,#ffc928,#ff6157,#ffc928); animation:cy-fire .5s ease-in-out infinite alternate}
+@keyframes cy-fire{to{opacity:.6; transform:scaleX(.9)}}
+.cy-oven.glow .cy-oven-in{animation:cy-ovglow .6s ease 2}
+@keyframes cy-ovglow{50%{box-shadow:inset 0 0 30px #ffe27a, 0 0 30px #ffc928}}
+.cy-belt{position:absolute; left:0; right:0; bottom:18px; height:104px; overflow:hidden; border-radius:16px; z-index:1;
+  background:repeating-linear-gradient(90deg,#6b5a7b 0 22px,#5a4a6a 22px 44px); box-shadow:inset 0 -10px 0 rgba(0,0,0,.2), 0 5px 0 #3d2f4a}
+.cy-belt-track{display:flex; gap:16px; padding:12px 0 0 120px; width:max-content; animation:cy-beltmv 12s linear infinite}
+@keyframes cy-beltmv{to{transform:translateX(-50%)}}
+.cy-loaf{flex:none; width:96px; height:74px; border:0; cursor:pointer; border-radius:50% 50% 40% 40% / 60% 60% 40% 40%; position:relative;
+  background:radial-gradient(ellipse at 50% 30%,#f7c27a,#d98a3a 70%,#b86a25); box-shadow:0 5px 0 #8a4a1a; display:grid; place-items:center}
+.cy-loaf::before{content:''; position:absolute; top:16%; left:22%; right:22%; height:10px; border-top:3px solid #fbe0b0; border-radius:50%; opacity:.8}
+.cy-loaf span{font:700 26px/1 var(--display,'Fredoka',sans-serif); background:#fff; border-radius:12px; padding:3px 8px; min-width:40px; color:var(--ink); box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.cy-loaf span:empty{display:none}
+.cy-loaf.burnt{background:radial-gradient(ellipse,#5a4a40,#2b1f1a); box-shadow:0 5px 0 #000; animation:cy-shk .3s}
+.cy-loaf.burnt span{opacity:.5}
+.cy-loaf.reveal{animation:cy-pulse 1s infinite; background:radial-gradient(ellipse at 50% 30%,#fff1a8,#ffc928 70%)}
+.cy-loaf.picked{visibility:hidden}
+.cy-kid .cy-belt-track{padding-left:150px}
+.cy-ready{align-self:center}
+.cy-kid .cy-bk-scene{margin:auto 0 10px}
+
+/* 🪚 המסור */
+.cy-sw{display:flex; flex-direction:column; flex:1; gap:10px; min-height:0}
+.cy-sw-line{position:relative; margin:auto 30px 0; padding-top:84px; padding-bottom:10px; direction:ltr; cursor:pointer}
+.cy-sw-line .cy-sawbox{top:4px}
+.cy-log{position:relative; height:66px; border-radius:33px; background:repeating-linear-gradient(90deg,#c88a50 0 36px,#b87a42 36px 40px); box-shadow:inset 0 -9px 0 rgba(0,0,0,.18),0 5px 0 #7a4f2e}
+.cy-log-end{position:absolute; left:-14px; top:0; width:30px; height:66px; border-radius:50%; background:radial-gradient(circle,#f3d29a 30%,#c88a50 32%,#e2b97a 50%,#b07a45 70%)}
+.cy-log-end.r{left:auto; right:-14px}
+.cy-ticks{position:relative; height:30px}
+.cy-tick{position:absolute; top:0; width:2px; height:10px; background:var(--ink); transform:translateX(-50%); opacity:.55}
+.cy-tick.lab{height:16px; opacity:1; width:3px}
+.cy-tick em{position:absolute; top:18px; left:50%; transform:translateX(-50%); font:700 17px/1 var(--display,'Fredoka',sans-serif); font-style:normal; white-space:nowrap}
+.cy-sawbox{position:absolute; top:-80px; left:0; width:58px; height:80px; transform:translateX(-50%); pointer-events:none; z-index:3}
+.cy-saw svg{width:58px; height:80px; display:block}
+.cy-mark{position:absolute; top:-10px; bottom:-10px; width:5px; border-radius:3px; transform:translateX(-50%); display:none; z-index:2}
+.cy-mark.on{display:block; background:var(--red)}
+.cy-mark.good{background:var(--green2)} .cy-mark.gold{background:var(--gold); box-shadow:0 0 12px var(--gold)}
+.cy-mark em,.cy-target em{position:absolute; bottom:100%; left:50%; transform:translate(-50%,-4px); font:700 16px/1 var(--display,'Fredoka',sans-serif); font-style:normal; background:#fff; color:var(--red2); border-radius:8px; padding:3px 6px; white-space:nowrap; box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.cy-mark.good em{color:var(--green2)}
+.cy-target{position:absolute; top:-10px; bottom:-10px; width:5px; transform:translateX(-50%); background:var(--green); display:none; border-radius:3px; z-index:2}
+.cy-target em{bottom:auto; top:100%; transform:translate(-50%,4px); color:var(--green2)}
+.cy-target.on{display:block; animation:cy-dot .5s steps(2) 3}
+.cy-sw-line.cut .cy-log{animation:cy-cut .5s ease}
+@keyframes cy-cut{40%{transform:translateY(4px)}}
+.cy-stop{align-self:center; margin-top:auto; min-width:200px}
+.cy-sw > .cy-q{margin-bottom:0}
+.cy-piles,.cy-logs{flex:1; align-items:center; margin-top:0}
+.cy-piles .cy-choice,.cy-logs .cy-choice{min-width:150px; min-height:150px; background:#fff8ea; flex:1; max-width:260px}
+.cy-pile{display:flex; flex-direction:column-reverse; align-items:center; gap:2px}
+.cy-pile-row{display:flex; gap:2px}
+.cy-pile-row i{width:30px; height:30px; border-radius:50%; background:radial-gradient(circle,#f3d29a 25%,#c88a50 28%,#e2b97a 48%,#b07a45 70%); box-shadow:0 2px 0 #7a4f2e}
+.cy-klog{display:block; height:40px; min-width:30px; border-radius:20px; background:repeating-linear-gradient(90deg,#c88a50 0 20px,#b87a42 20px 23px); box-shadow:0 4px 0 #7a4f2e}
+.cy-logs .cy-choice{flex-basis:100%; max-width:none; min-height:96px; justify-content:center}
+.cy-logs{flex-direction:column; align-items:stretch}
+.cy-choice.sawing{animation:cy-cut .4s ease 2}
+
+/* 📚 המדפים / ✉️ הדואר */
+.cy-ct{display:flex; flex-direction:column; flex:1; min-height:0; gap:8px}
+.cy-ctq{min-height:84px}
+.cy-clue{font-family:var(--body,'Rubik',sans-serif); font-weight:600; font-size:22px; line-height:1.4}
+.cy-word{font-size:44px; letter-spacing:1px}
+.cy-blank{display:inline-block; min-width:38px; padding:0 6px; border-bottom:4px solid var(--red); color:var(--red); margin:0 2px}
+.cy-fam{display:block; width:100%; font:500 15px/1.3 var(--body,'Rubik',sans-serif); color:var(--ink2)}
+.cy-sign{display:inline-flex; align-items:center; gap:8px}
+.cy-sign span{font-size:56px}
+.cy-sign b{font-size:58px; background:#fff3d6; border:4px solid #b07a45; border-radius:12px; padding:0 14px; color:var(--ink)}
+.cy-fall{position:relative; flex:1; min-height:240px; overflow:hidden; border-radius:18px; background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0))}
+.cy-faller{position:absolute; top:-140px; transform:translateX(-50%); border:0; cursor:pointer; padding:0; animation:cy-fall 8s linear forwards; display:grid; place-items:center}
+@keyframes cy-fall{from{top:-140px} to{top:100%}}
+.cy-book{width:min(118px,28vw); height:132px; border-radius:6px 14px 14px 6px; box-shadow:inset 10px 0 0 rgba(0,0,0,.18),0 5px 0 rgba(43,24,56,.25)}
+.cy-book span{background:#fffaf0; border-radius:8px; padding:6px 6px; font:700 21px/1.2 var(--body,'Rubik',sans-serif); color:var(--ink); max-width:88%; word-break:break-word}
+.cy-gan .cy-book span{font:700 46px/1 var(--display,'Fredoka',sans-serif); padding:6px 12px}
+.cy-book.c0{background:linear-gradient(90deg,#d23b32,#ff6157)} .cy-book.c1{background:linear-gradient(90deg,#2363d6,#4a9bff)} .cy-book.c2{background:linear-gradient(90deg,#19a85a,#3ddc84)}
+.cy-book.c3{background:linear-gradient(90deg,#6d36d6,#a06bff)} .cy-book.c4{background:linear-gradient(90deg,#e8920a,#ffc928)}
+.cy-env{width:min(120px,28vw); height:86px; border-radius:8px; background:#fff; box-shadow:0 5px 0 rgba(43,24,56,.25); position:relative; overflow:hidden}
+.cy-env::before{content:''; position:absolute; inset:0; background:linear-gradient(155deg,transparent 49%,#e9dfd0 50%,transparent 52%),linear-gradient(-155deg,transparent 49%,#e9dfd0 50%,transparent 52%)}
+.cy-env::after{content:''; position:absolute; top:6px; left:6px; width:18px; height:22px; background:var(--red); border:2px dashed #fff; border-radius:3px}
+.cy-env span{position:relative; z-index:1; font:700 44px/1 var(--display,'Fredoka',sans-serif); color:var(--ink)}
+.cy-faller.wrong{filter:grayscale(1); opacity:.45}
+.cy-faller.reveal{animation:none; box-shadow:0 0 0 6px var(--gold),0 0 22px var(--gold); z-index:3}
+.cy-faller.dim{animation:none; opacity:.2}
+.cy-faller.caught{animation:none}
+.cy-shelfbar{flex:none; height:52px; border-radius:10px; background:linear-gradient(#c88a50,#9a6332); box-shadow:0 6px 0 #6e4426; display:flex; align-items:flex-end; gap:3px; padding:0 10px 6px; overflow:hidden}
+.cy-onshelf{display:block; width:18px; height:40px; border-radius:3px; background:linear-gradient(90deg,#6d36d6,#a06bff); animation:cy-grow .4s; font-style:normal}
+.cy-onshelf:nth-child(2n){background:linear-gradient(90deg,#d23b32,#ff6157); height:36px} .cy-onshelf:nth-child(3n){background:linear-gradient(90deg,#19a85a,#3ddc84); height:42px}
+.cy-onshelf.env{width:auto; height:auto; background:none; font-size:26px}
+.cy-mailbox{font-size:34px; margin-inline-end:auto}
+
+/* 🥕 הגינה */
+.cy-gd{display:flex; flex-direction:column; flex:1; min-height:0; gap:10px; align-items:center}
+.cy-grid{--cell:min(44px,calc((100vw - 60px) / var(--C)),calc((100vh - 330px) / var(--R))); display:grid; grid-template-columns:repeat(var(--C),var(--cell)); gap:5px; padding:10px; border-radius:18px;
+  background:#8b5a34; box-shadow:0 6px 0 #6e4426; direction:rtl}
+.cy-cell{width:var(--cell); height:var(--cell); min-width:0; min-height:0; border:0; border-radius:10px; background:radial-gradient(circle,#5e3c22 30%,#a9744a 34%); cursor:pointer; padding:0; display:grid; place-items:center; font-size:calc(var(--cell) * .62)}
+.cy-cell.sprout::after{content:'🌱'; animation:cy-grow .3s}
+.cy-cell.grown::after{content:'🥕'; animation:cy-grow .4s}
+.cy-eqline{min-height:36px; font:700 28px/1.2 var(--display,'Fredoka',sans-serif)}
+.cy-bad{color:var(--red2)}
+.cy-holes{display:grid; grid-template-columns:repeat(5,minmax(64px,72px)); gap:8px; padding:10px; border-radius:20px; background:#8b5a34; box-shadow:0 6px 0 #6e4426; margin:auto 0}
+@media (max-width:400px){ .cy-holes{grid-template-columns:repeat(4,64px)} }
+.cy-hole{aspect-ratio:1; min-height:64px; border:0; border-radius:50%; background:radial-gradient(circle,#4a2e18 40%,#a9744a 44%); cursor:pointer; font-size:36px; display:grid; place-items:center}
+.cy-hole.seed::after{content:'🌰'; animation:cy-grow .3s}
+.cy-hole.grown::after{content:'🌱'}
+.cy-flowers{font-size:48px; line-height:1.2; text-align:center; max-width:420px; margin:auto 0; letter-spacing:4px}
+.cy-pattern{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:auto 0; font-size:46px}
+.cy-slot{display:inline-grid; place-items:center; width:64px; height:64px; border-radius:16px; border:4px dashed var(--gold2); font:700 34px/1 var(--display,'Fredoka',sans-serif); color:var(--gold2)}
+.cy-slot.ok{border-style:solid; border-color:var(--green)}
+
+/* גן: הכול גדול יותר */
+.cy-gan .cy-choice{min-width:110px; min-height:100px; font-size:44px}
+.cy-gan .cy-loaf{width:120px; height:88px}
+.cy-gan .cy-belt{height:116px}
+
+@media (max-height:700px){ .cy-sw-line{padding-top:76px} .cy-bk-scene{min-height:200px} .cy-oven{height:150px; width:116px} .cy-q{font-size:26px} .cy-eq{font-size:34px} }
+@media (prefers-reduced-motion:reduce){ .cy *{animation-duration:.01ms!important; animation-iteration-count:1!important} .cy-belt-track{animation-duration:40s!important; animation-iteration-count:infinite!important} .cy-faller{animation-duration:14s!important} }

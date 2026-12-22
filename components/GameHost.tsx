@@ -6,6 +6,7 @@ import '@/app/kinder.css';
 import '@/app/arcade.css';
 import '@/app/kplay.css';
 import '@/app/theme.css';
+import '@/app/city.css';
 import { createGame } from '@/lib/game/engine.js';
 import { supabaseStore, demoStore, setDemoKey } from '@/lib/game/store.js';
 import { DEMO, sb } from '@/lib/supabase/client';
