@@ -1,0 +1,203 @@
+/* ==========================================================================
+   ♞ בית ספר לשחמט – עיצוב. הכול תחום תחת .ch וכל המחלקות מתחילות ב־ch-
+   שמיים בהירים, לוח גדול בצבעי שמנת ותכלת, כפתורים עבים עם צל תחתון.
+   השורש הוא div ברוחב מלא שמכסה את המסך (לא תלוי ב־main ובשוליים שלו).
+   ========================================================================== */
+.ch{
+  --ink:#2b1838; --ink2:#6b5a7b; --gold:#ffc928; --gold2:#e8920a; --green:#3ddc84; --green2:#19a85a;
+  --blue:#4a9bff; --blue2:#2363d6; --purple:#a06bff; --purple2:#6d36d6; --red:#ff6157; --red2:#d23b32;
+  --sql:#fff3dc; --sqd:#8fbbe6; --tap:48px; --toph:62px;
+  position:fixed; inset:0; z-index:40; width:100%; max-width:none; margin:0; padding:0;
+  display:flex; flex-direction:column; overflow:hidden; direction:rtl; color:var(--ink);
+  font-family:var(--body,'Rubik','Noto Sans Hebrew',sans-serif);
+  background:linear-gradient(180deg,#8fd6ff 0%,#c9eeff 40%,#f2fbff 100%);
+  user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+.ch *{box-sizing:border-box}
+.ch.ch-kids{--tap:64px; --toph:78px}
+.ch button{font:inherit; color:inherit; -webkit-tap-highlight-color:transparent}
+.ch h2{font-family:var(--display,'Fredoka','Rubik',sans-serif); margin:0; font-size:26px; line-height:1.2}
+
+/* ---------- כפתורים ---------- */
+.ch-btn{font-family:var(--display,'Fredoka','Rubik',sans-serif); font-weight:700; font-size:18px; border:0; border-radius:16px;
+  min-height:var(--tap); min-width:var(--tap); padding:8px 14px; background:#fff; color:var(--ink); cursor:pointer;
+  box-shadow:0 4px 0 rgba(43,24,56,.22),0 6px 14px rgba(43,24,56,.12); transition:transform .08s, box-shadow .08s;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; line-height:1.15}
+.ch-btn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(43,24,56,.22)}
+.ch-btn:disabled{opacity:.5}
+.ch-go{background:linear-gradient(#6af5a8,#3ddc84); color:#0d3b22; box-shadow:0 5px 0 var(--green2),0 8px 16px rgba(25,168,90,.25)}
+.ch-go:active{box-shadow:0 2px 0 var(--green2)}
+.ch-big{font-size:26px; min-height:64px; min-width:72px; padding:10px 22px; border-radius:20px}
+.ch-kids .ch-btn{font-size:24px}
+.ch-chip{display:inline-flex; align-items:center; gap:4px; min-height:38px; padding:0 12px; border-radius:14px; background:#fff;
+  box-shadow:0 3px 0 rgba(43,24,56,.15); font:700 17px/1 var(--display,'Fredoka',sans-serif); white-space:nowrap}
+.ch-chip small{font-weight:600; color:var(--ink2); font-size:14px}
+.ch-chip.big{min-height:52px; font-size:24px; padding:0 18px}
+.ch-chip.soft{background:#fff7d6; font-size:15px}
+
+/* ---------- סרגל עליון ---------- */
+.ch-top{flex:none; height:var(--toph); display:flex; align-items:center; gap:8px; padding:6px 16px; padding-top:max(6px,env(safe-area-inset-top));
+  background:rgba(255,255,255,.75); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:0 2px 0 rgba(43,24,56,.08); z-index:5}
+.ch-home{flex:none; font-size:24px; padding:0; width:var(--tap); background:linear-gradient(#ffe27a,#ffc928); box-shadow:0 4px 0 var(--gold2)}
+.ch-back{flex:none; font-size:24px; padding:0; width:var(--tap)}
+.ch-title{flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:8px; font:700 22px/1.1 var(--display,'Fredoka',sans-serif);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ch-title .ch-bot{flex:none}
+.ch-logo{display:inline-flex; width:36px; height:36px; flex:none}
+.ch-logo svg{width:100%; height:100%}
+.ch-topr{flex:none; display:flex; align-items:center; gap:6px}
+.ch-dots{display:flex; gap:5px; align-items:center; flex-wrap:wrap; max-width:160px; justify-content:flex-end}
+.ch-dots i{width:12px; height:12px; border-radius:50%; background:rgba(43,24,56,.16); transition:background .3s, transform .3s}
+.ch-dots i.on{background:var(--green); box-shadow:0 2px 0 var(--green2)}
+.ch-dots i.cur{background:var(--gold); transform:scale(1.25)}
+@media (max-width:420px){ .ch-title{font-size:19px} .ch-top{gap:6px} .ch-dots i{width:10px; height:10px} }
+
+/* ---------- גוף גולל ---------- */
+.ch-body{flex:1 1 auto; min-height:0; width:100%; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior:contain}
+
+/* ---------- מפה ---------- */
+.ch-map{width:100%; max-width:560px; margin:0 auto; padding:14px 16px 60px}
+.ch-cards{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px}
+.ch-card{border:0; border-radius:22px; padding:14px 10px; min-height:112px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  font-family:var(--display,'Fredoka',sans-serif); color:var(--ink); box-shadow:0 5px 0 rgba(43,24,56,.2),0 10px 20px rgba(43,24,56,.1); transition:transform .08s}
+.ch-card:active{transform:translateY(3px)}
+.ch-card b{font-size:19px} .ch-card small{font:600 14px/1.2 var(--body,'Rubik',sans-serif); color:var(--ink2)}
+.ch-ce{font-size:36px; line-height:1}
+.ch-cbot{background:linear-gradient(160deg,#e9dcff,#c9b0ff)}
+.ch-cday{background:linear-gradient(160deg,#fff2c4,#ffd76a)}
+.ch-cday.done{background:linear-gradient(160deg,#dcfbe9,#9eebc1)}
+.ch-unit{display:flex; align-items:center; justify-content:center; gap:8px; margin:10px auto 4px; width:max-content; max-width:100%; padding:8px 18px; border-radius:999px;
+  background:#fff; box-shadow:0 3px 0 rgba(43,24,56,.14); font:700 18px/1.1 var(--display,'Fredoka',sans-serif)}
+.ch-unit.done{background:#e2fbe9}
+.ch-path{position:relative; width:100%}
+.ch-road{position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+.ch-road path{fill:none; stroke:#fff; stroke-width:12; stroke-linecap:round; stroke-dasharray:2 18; vector-effect:non-scaling-stroke}
+.ch-road path.ch-road-b{stroke:rgba(255,255,255,.55); stroke-width:26; stroke-dasharray:none}
+.ch-deco{position:absolute; top:50%; width:150px; height:170px; transform:translateY(-50%) rotate(-8deg); opacity:.13; pointer-events:none}
+.ch-deco.l{left:-12px} .ch-deco.r{right:-12px; transform:translateY(-50%) rotate(8deg)}
+.ch-deco .ch-pcs{width:100%; height:100%}
+.ch-map{background:radial-gradient(circle at 15% 8%,rgba(255,255,255,.7) 0 40px,transparent 41px),radial-gradient(circle at 88% 30%,rgba(255,255,255,.6) 0 30px,transparent 31px)}
+.ch-node{position:absolute; transform:translate(-50%,-50%); width:84px; border:0; background:none; padding:0; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px}
+.ch-nb{width:76px; height:76px; border-radius:50%; display:grid; place-items:center; background:radial-gradient(circle at 35% 30%,#ffffff,#e6efff);
+  border:4px solid #fff; box-shadow:0 5px 0 #9fb6d6,0 10px 18px rgba(43,24,56,.16); transition:transform .1s}
+.ch-nb svg{width:56px; height:56px}
+.ch-ne{font-size:36px; line-height:1}
+.ch-node:active .ch-nb{transform:translateY(3px)}
+.ch-node.done .ch-nb{background:radial-gradient(circle at 35% 30%,#fff7d0,#ffd34d); box-shadow:0 5px 0 var(--gold2),0 10px 18px rgba(232,146,10,.25)}
+.ch-node.cur .ch-nb{background:radial-gradient(circle at 35% 30%,#d6ffe6,#6af5a8); box-shadow:0 5px 0 var(--green2),0 0 0 6px rgba(61,220,132,.35); animation:ch-pulse 1.6s ease-in-out infinite}
+.ch-nb{position:relative}
+.ch-node.lock .ch-nb{background:#ece8f1; box-shadow:0 5px 0 #b9aec6}
+.ch-node.lock .ch-nb > svg,.ch-node.lock .ch-nb > .ch-ne{opacity:.35; filter:grayscale(1)}
+.ch-lk{position:absolute; bottom:-4px; left:-4px; width:30px; height:30px; border-radius:50%; background:#fff; display:grid; place-items:center; font-size:16px; box-shadow:0 2px 0 rgba(43,24,56,.2)}
+.ch-node.no .ch-nb{animation:ch-shake .35s}
+@keyframes ch-pulse{50%{transform:scale(1.07)}}
+@keyframes ch-shake{25%{transform:translateX(-6px)} 75%{transform:translateX(6px)}}
+.ch-ns{display:flex; gap:1px; font-size:17px; line-height:1; color:rgba(43,24,56,.2); text-shadow:0 1px 0 #fff}
+.ch-ns i{font-style:normal} .ch-ns i.on{color:var(--gold); text-shadow:0 1px 0 var(--gold2)}
+.ch-nl{font:700 14px/1.1 var(--display,'Fredoka',sans-serif); background:rgba(255,255,255,.85); padding:3px 8px; border-radius:10px; white-space:nowrap; max-width:150px; overflow:hidden; text-overflow:ellipsis}
+.ch-kids .ch-node{width:112px} .ch-kids .ch-nb{width:104px; height:104px} .ch-kids .ch-nb svg{width:80px; height:80px} .ch-kids .ch-ns{font-size:22px}
+
+/* ---------- מסך משחק / שיעור ---------- */
+.ch-play{width:100%; max-width:1100px; margin:0 auto; padding:10px 16px 24px; display:flex; flex-direction:column; align-items:center; gap:12px}
+.ch-bwrap{position:relative; width:100%; display:flex; justify-content:center}
+.ch-board{width:min(100%,560px,calc(100vh - 270px)); width:min(100%,560px,calc(100dvh - 270px)); min-width:min(100%,280px); aspect-ratio:1/1;
+  display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr); direction:ltr;
+  border-radius:14px; overflow:hidden; border:6px solid #fff; box-shadow:0 6px 0 #9fb6d6,0 14px 30px rgba(43,24,56,.18); background:var(--sqd)}
+.ch-kids .ch-board{width:min(100%,560px,calc(100vh - 230px)); width:min(100%,560px,calc(100dvh - 230px))}
+.ch-board.ch-win{animation:ch-winb .7s}
+@keyframes ch-winb{30%{box-shadow:0 6px 0 var(--green2),0 0 0 10px rgba(61,220,132,.45)}}
+.ch-sq{position:relative; border:0; padding:0; margin:0; border-radius:0; min-width:0; min-height:0; cursor:pointer; display:block; overflow:visible}
+.ch-sq.l{background:var(--sql)} .ch-sq.d{background:var(--sqd)}
+.ch-sq.last.l{background:#ffe9a8} .ch-sq.last.d{background:#d9cf8a}
+.ch-sq.sel{box-shadow:inset 0 0 0 4px var(--gold)} .ch-sq.sel.l{background:#fff0a0} .ch-sq.sel.d{background:#e6d771}
+.ch-sq.tgt::after{content:''; position:absolute; left:50%; top:50%; width:30%; height:30%; transform:translate(-50%,-50%); border-radius:50%; background:rgba(25,168,90,.7); box-shadow:0 2px 0 rgba(0,0,0,.12); pointer-events:none}
+.ch-sq.cap::after{content:''; position:absolute; inset:5%; border-radius:50%; border:5px solid rgba(25,168,90,.75); pointer-events:none}
+.ch-sq.chk{background:radial-gradient(circle,#ff6157 0%,#ff9a8f 45%,transparent 75%) !important}
+.ch-sq.hintf{box-shadow:inset 0 0 0 5px var(--purple)} .ch-sq.hintf .ch-pc{animation:ch-hop 1s ease-in-out infinite}
+.ch-sq.hintt::before{content:''; position:absolute; inset:8%; border-radius:50%; border:5px dashed var(--purple); animation:ch-spin 3s linear infinite; pointer-events:none}
+.ch-sq.no{animation:ch-flash .4s}
+@keyframes ch-flash{50%{background:#ffb4ad}}
+@keyframes ch-hop{50%{transform:translateY(-8%)}}
+@keyframes ch-spin{to{transform:rotate(360deg)}}
+.ch-cf,.ch-cr{position:absolute; font:700 11px/1 var(--body,'Rubik',sans-serif); font-style:normal; color:rgba(43,24,56,.45); pointer-events:none; z-index:1}
+.ch-cf{right:3px; bottom:2px} .ch-cr{left:3px; top:3px}
+.ch-pc{position:absolute; inset:0; display:block; pointer-events:none; z-index:2; will-change:transform}
+.ch-pcs{width:100%; height:100%; display:block; overflow:visible}
+.ch-pc .ch-pcs{width:92%; height:92%; margin:4%; filter:drop-shadow(0 2px 0 rgba(43,24,56,.28))}
+.ch-pcs path,.ch-pcs rect,.ch-pcs circle{stroke-width:4.5; stroke-linejoin:round; stroke-linecap:round}
+.ch-pcs.w path,.ch-pcs.w rect,.ch-pcs.w circle{fill:#fffdf5; stroke:#2b1838}
+.ch-pcs.b path,.ch-pcs.b rect,.ch-pcs.b circle{fill:#3b2752; stroke:#1a0f26}
+.ch-pcs .ln{fill:none !important; stroke-width:3.5}
+.ch-pcs.w .ln{stroke:#b9a9c9} .ch-pcs.b .ln{stroke:#a58fc4}
+.ch-pcs.w .eye{fill:#2b1838; stroke:none} .ch-pcs.b .eye{fill:#fff; stroke:none}
+.ch-star{position:absolute; inset:14%; width:72%; height:72%; z-index:1; pointer-events:none; animation:ch-tw 1.6s ease-in-out infinite; filter:drop-shadow(0 2px 0 rgba(232,146,10,.6))}
+.ch-star path{fill:var(--gold); stroke:#fff; stroke-width:5; stroke-linejoin:round}
+@keyframes ch-tw{50%{transform:scale(1.1) rotate(8deg)}}
+.ch-pop{position:absolute; left:50%; top:20%; transform:translate(-50%,0); font-size:28px; z-index:5; pointer-events:none; animation:ch-up .9s ease-out forwards}
+@keyframes ch-up{to{transform:translate(-50%,-120%); opacity:0}}
+
+/* ---------- לוח צד ---------- */
+.ch-side{width:100%; max-width:560px; display:flex; flex-direction:column; gap:10px}
+.ch-bubble{display:flex; align-items:center; gap:10px; background:#fff; border-radius:20px; padding:10px 12px; min-height:68px; box-shadow:0 4px 0 rgba(43,24,56,.14)}
+.ch-spk{flex:none; font-size:24px; padding:0; width:var(--tap); background:linear-gradient(#cfe6ff,#9cc9ff); box-shadow:0 4px 0 var(--blue2)}
+.ch-msg{flex:1; margin:0; font:600 18px/1.35 var(--body,'Rubik',sans-serif)}
+.ch-kids .ch-msg{font-size:20px}
+.ch-kids .ch-spk{width:72px; height:72px; font-size:34px}
+.ch-meta{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; min-height:0}
+.ch-meta:empty{display:none}
+.ch-tools{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+.ch-tools:empty{display:none}
+.ch-tools .ch-btn{flex:1 1 0; max-width:200px; font-size:18px}
+.ch-kids .ch-tools .ch-btn span{display:none}
+.ch-hb,.ch-ub{font-size:15px; min-width:18px}
+.ch-caps{flex-direction:column; align-items:stretch; gap:4px}
+.ch-capr{display:flex; align-items:center; gap:0; min-height:26px; flex-wrap:wrap; justify-content:flex-start}
+.ch-capr .ch-pcs{width:24px; height:24px}
+.ch-capr b{margin-left:6px; font:700 15px/1 var(--display,'Fredoka',sans-serif); color:var(--green2)}
+.ch-thinking i{display:inline-block; width:6px; height:6px; margin:0 2px; border-radius:50%; background:var(--ink2); animation:ch-dot 1s infinite}
+.ch-thinking i:nth-child(2){animation-delay:.15s} .ch-thinking i:nth-child(3){animation-delay:.3s}
+@keyframes ch-dot{50%{transform:translateY(-5px); opacity:.4}}
+
+/* מחשב נייד / מסך רחב: הלוח והצד זה ליד זה */
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+  .ch-play{flex-direction:row; align-items:flex-start; justify-content:center; gap:24px; padding-top:18px}
+  .ch-bwrap{width:auto; flex:none}
+  .ch-board,.ch-kids .ch-board{width:min(560px,calc(100vh - 120px),calc(100vw - 440px)); width:min(560px,calc(100dvh - 120px),calc(100vw - 440px))}
+  .ch-side{width:340px; flex:none; padding-top:6px}
+  .ch-tools{flex-direction:column; align-items:stretch} .ch-tools .ch-btn{max-width:none}
+}
+
+/* ---------- בחירת רובוט ---------- */
+.ch-bots{width:100%; max-width:560px; margin:0 auto; padding:16px 16px 40px; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px}
+.ch-botc{border:0; border-radius:22px; background:#fff; padding:14px 8px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px;
+  box-shadow:0 5px 0 rgba(43,24,56,.18),0 10px 18px rgba(43,24,56,.08); font-family:var(--display,'Fredoka',sans-serif); transition:transform .08s}
+.ch-botc:active{transform:translateY(3px)}
+.ch-botc b{font-size:20px} .ch-botc small{font:600 14px/1 var(--body,'Rubik',sans-serif); color:var(--ink2)}
+.ch-botc.cur{box-shadow:0 5px 0 var(--green2),0 0 0 4px var(--green)}
+.ch-botc.lock{filter:grayscale(.8); opacity:.7}
+.ch-bw{min-height:22px; font:700 16px/1 var(--display,'Fredoka',sans-serif)}
+.ch-bot{display:block}
+
+/* ---------- הכתרה ---------- */
+.ch-promo{position:absolute; inset:0; z-index:20; display:grid; place-items:center; background:rgba(43,24,56,.35); border-radius:14px}
+.ch-promo-in{background:#fff; border-radius:22px; padding:14px; display:flex; flex-direction:column; align-items:center; gap:10px; box-shadow:0 8px 24px rgba(0,0,0,.25); font:700 18px/1.2 var(--display,'Fredoka',sans-serif); max-width:92%}
+.ch-promo-row{display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
+.ch-promo-row .ch-btn{width:68px; height:68px; padding:6px}
+.ch-promo-row .ch-pcs{width:100%; height:100%}
+
+/* ---------- חלון ---------- */
+.ch-layer:empty{display:none}
+.ch-modal{position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:16px; background:rgba(43,24,56,.4); animation:ch-fade .2s}
+.ch-mcard{width:min(100%,400px); background:#fff; border-radius:28px; padding:22px 18px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px;
+  box-shadow:0 8px 0 rgba(43,24,56,.2),0 20px 40px rgba(0,0,0,.25); animation:ch-popin .35s cubic-bezier(.3,1.6,.5,1)}
+.ch-burst{font-size:54px; line-height:1; letter-spacing:4px; color:var(--gold)}
+.ch-prize{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+.ch-prize:empty{display:none}
+.ch-mbtns{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+.ch-mbtns .ch-bot{width:34px; height:34px}
+@keyframes ch-fade{from{opacity:0}}
+@keyframes ch-popin{from{transform:scale(.6); opacity:0}}
+@media (prefers-reduced-motion:reduce){ .ch *{animation:none !important; transition:none !important} }
+
+/* המשחק מעצב את המחלקות w/b ככרטיס לבן – הכלים כאן הם רק ציור */
+svg.ch-pcs.w, svg.ch-pcs.b{padding:0 !important; background:none !important; box-shadow:none !important; border:0 !important; border-radius:0 !important; min-width:0 !important; min-height:0 !important}

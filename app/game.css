@@ -2613,6 +2613,10 @@ div.hs{cursor:default}
 .hub-small{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .sdoor{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:18px;border:3px solid rgba(255,255,255,.7);background:rgba(255,255,255,.12);color:#fff;font-family:inherit;cursor:pointer;min-height:84px;justify-content:center}
 .sdoor span{font-size:30px;line-height:1}
+.sdoor{position:relative}
+.sdoor-new{position:absolute;top:-8px;inset-inline-start:-6px;background:#ff6157;color:#fff;font-style:normal;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.sdoor.new{border-color:#ffc928;animation:sdPulse 1.6s ease-in-out infinite}
+@keyframes sdPulse{50%{transform:scale(1.05)}}
 .sdoor b{font-size:16px;font-weight:700}
 .sdoor:active{transform:translateY(3px)}
 .hub-bye{align-self:center;color:#fff;border-color:rgba(255,255,255,.6)}

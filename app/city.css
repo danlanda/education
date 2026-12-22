@@ -57,29 +57,39 @@
 @media (max-width:420px){ .cy-gan .cy-pill{padding:0 4px; font-size:17px; min-width:64px} .cy-gan .cy-pill span{font-size:17px} .cy-gan .cy-xpt{display:none} }
 @media (max-width:420px){ .cy-pill{padding:0 6px; font-size:15px} .cy-pill span{font-size:16px} .cy-lvn{width:38px;height:38px;font-size:19px} .cy-top{gap:6px; padding-inline:8px} }
 
-/* ---------- הבמה והמפה ---------- */
+/* ---------- הבמה והעולם: מצלמה שגוררים באצבע ---------- */
 .cy .cy-stage{position:relative; flex:1 1 auto; min-height:0; min-width:0; width:100%; max-width:none; margin:0; padding:0; overflow:hidden; z-index:auto}
-.cy-mapwrap{position:absolute; inset:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain}
-.cy-mapwrap::-webkit-scrollbar{display:none}
-.cy-map{display:block; width:100%; height:100%; overflow:visible}
-.cy-map .cy-tile.free{cursor:pointer}
-.cy-map .cy-tile.ok{fill:#b8f59d; stroke:#fff; stroke-width:1.5; stroke-dasharray:4 3}
-.cy-map [data-act]{cursor:pointer}
-.cy-map .cy-bld,.cy-map .cy-plot,.cy-map .cy-ruin,.cy-map .cy-spot,.cy-map .cy-walker,.cy-map .cy-tree{transform-box:fill-box; transform-origin:50% 100%}
+.cy-view{position:absolute; inset:0; overflow:hidden; touch-action:none; cursor:grab; background:#8fd36a; overscroll-behavior:none; contain:strict}
+.cy-panning .cy-view{cursor:grabbing}
+.cy-world{position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform}
+.cy-world > svg{position:absolute; left:0; top:0; display:block; overflow:visible}
+.cy-terrain{pointer-events:none}
+.cy-map{pointer-events:none}
+.cy-map [data-act]{pointer-events:auto; cursor:pointer}
+.cy-map .cy-fogged{pointer-events:none; opacity:.5}
+.cy-tint{position:absolute; inset:0; pointer-events:none; transition:background 2s; z-index:1}
+.cy-morn .cy-tint{background:linear-gradient(160deg,rgba(255,190,120,.16),rgba(255,230,180,0) 60%)}
+.cy-eve .cy-tint{background:linear-gradient(160deg,rgba(255,140,60,.22),rgba(160,80,160,.12))}
+.cy-night .cy-tint{background:radial-gradient(ellipse at 50% 40%,rgba(20,30,90,.22),rgba(15,20,70,.5))}
+/* מונפשים: מושהים בזמן גרירה כדי שהכול יזוז חלק */
+.cy-panning .cy-world *{animation-play-state:paused!important}
+.cy-map .cy-bld,.cy-map .cy-plot,.cy-map .cy-ruin,.cy-map .cy-spot,.cy-map .cy-tree,.cy-map .cy-deco,.cy-map .cy-lsign{transform-box:fill-box; transform-origin:50% 100%}
 .cy-map .cy-new{animation:cy-grow .7s cubic-bezier(.3,1.6,.5,1)}
 @keyframes cy-grow{from{transform:scale(.15); opacity:0} 60%{opacity:1}}
 .cy-map .cy-smoke circle{animation:cy-smoke 2.6s ease-out infinite; transform-box:fill-box; transform-origin:center; opacity:0}
 .cy-map .cy-smoke circle:nth-child(2){animation-delay:.9s} .cy-map .cy-smoke circle:nth-child(3){animation-delay:1.7s}
 @keyframes cy-smoke{0%{transform:translate(0,0) scale(.6); opacity:.9} 100%{transform:translate(6px,-30px) scale(1.8); opacity:0}}
-.cy-map .cy-spin{animation:cy-spin 3s linear infinite} .cy-map .cy-spin.slow{animation-duration:9s}
+.cy-world .cy-spin{animation:cy-spin 3s linear infinite} .cy-world .cy-spin.slow{animation-duration:9s}
+.cy-world .cy-graze{animation:cy-graze 5s ease-in-out infinite}
 @keyframes cy-spin{to{transform:rotate(360deg)}}
-.cy-map .cy-bob{animation:cy-bob 2.4s ease-in-out infinite}
+.cy-world .cy-bob{animation:cy-bob 2.4s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
 @keyframes cy-bob{50%{transform:translateY(-2px) rotate(-2deg)}}
 .cy-map .cy-spray circle{animation:cy-spray 1.2s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
 .cy-map .cy-spray circle:nth-child(2){animation-delay:.3s} .cy-map .cy-spray circle:nth-child(3){animation-delay:.6s}
 @keyframes cy-spray{50%{transform:translateY(-4px); opacity:.5}}
 .cy-map .cy-blinkdot{animation:cy-dot 1s steps(2) infinite} @keyframes cy-dot{50%{opacity:.2}}
 .cy-map .cy-mbub{animation:cy-float 2.2s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+.cy-map .cy-mbub.dim{opacity:.7}
 @keyframes cy-float{50%{transform:translateY(-3px)}}
 .cy-map .cy-site{opacity:.92}
 .cy-map .cy-jump > g{animation:cy-jump .45s ease}
@@ -87,6 +97,83 @@
 .cy-map .cy-spot circle{filter:drop-shadow(0 2px 0 rgba(232,146,10,.9))}
 .cy-map .cy-spot.first circle{animation:cy-spotp 1s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
 @keyframes cy-spotp{50%{transform:scale(1.12)}}
+.cy-map .cy-sway{animation:cy-sway 3.2s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 100%}
+@keyframes cy-sway{50%{transform:skewX(-3deg)}}
+.cy-map .cy-hen{animation:cy-peck 2.4s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 100%}
+@keyframes cy-peck{0%,60%,100%{transform:none} 70%{transform:translate(1px,2px) rotate(8deg)} 80%{transform:none} 88%{transform:translateX(-3px)}}
+.cy-map .cy-cow{animation:cy-graze 5s ease-in-out infinite}
+@keyframes cy-graze{50%{translate:4px 1px}}
+.cy-map .cy-swing{animation:cy-swingk 2.2s ease-in-out infinite}
+@keyframes cy-swingk{0%,100%{transform:rotate(14deg)} 50%{transform:rotate(-14deg)}}
+.cy-map .cy-walker{cursor:pointer}
+.cy-map .cy-birds{animation:cy-flyby 26s linear infinite}
+@keyframes cy-flyby{0%{transform:translate(1700px,200px)} 100%{transform:translate(-1900px,-260px)}}
+.cy-map .cy-wing{animation:cy-flap .5s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center}
+@keyframes cy-flap{to{transform:scaleY(.4)}}
+.cy-world .cy-shim{animation:cy-shim 3.4s ease-in-out infinite}
+@keyframes cy-shim{50%{opacity:.25}}
+.cy-world .cy-flow{animation:cy-flowk 2.8s linear infinite}
+@keyframes cy-flowk{to{stroke-dashoffset:-60}}
+.cy-world .cy-wave{animation:cy-wavek 4s ease-in-out infinite}
+@keyframes cy-wavek{50%{transform:translate(-10px,4px)}}
+.cy-world .cy-fogc{animation:cy-drift 30s ease-in-out infinite alternate}
+@keyframes cy-drift{to{transform:translateX(70px)}}
+.cy-world .cy-edge{animation:cy-dash 1.6s linear infinite}
+@keyframes cy-dash{to{stroke-dashoffset:-24}}
+.cy-map .cy-lsign{filter:drop-shadow(0 3px 0 rgba(43,24,56,.25))}
+.cy-map .cy-lsign.ok{animation:cy-signp 1.4s ease-in-out infinite}
+@keyframes cy-signp{50%{transform:translateY(-6px)}}
+.cy-map .cy-free{fill:#fffbe0; fill-opacity:.32; stroke:#fff; stroke-width:1.2; stroke-opacity:.6}
+.cy-map .cy-ghost{animation:cy-float 1.4s ease-in-out infinite}
+.cy-map .cy-okbtn{animation:cy-spotp 1s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+.cy-map .cy-moving-src{opacity:.35}
+.cy-cart{pointer-events:none}
+
+/* זום וחזרה למרכז */
+.cy-zoom{position:absolute; left:10px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:8px; z-index:3}
+.cy-zb{width:var(--tap); padding:0; font-size:24px; background:rgba(255,255,255,.92); border-radius:14px}
+.cy-gan .cy-zb{font-size:30px}
+@media (max-height:560px){ .cy-zoom{top:auto; bottom:80px; transform:none; flex-direction:row} }
+
+/* 👉 מה עכשיו – פס גדול ומדבר */
+.cy-next{flex:0 1 auto; min-width:0; max-width:min(560px,calc(100% - 150px)); display:flex; align-items:center; gap:8px; border:0; border-radius:20px; cursor:pointer; padding:8px 12px 8px 10px; min-height:52px; text-align:start;
+  background:linear-gradient(#ffffff,#fff6d8); box-shadow:0 5px 0 rgba(232,146,10,.55),0 8px 18px rgba(43,24,56,.16); font:700 16px/1.25 var(--display,'Fredoka','Rubik',sans-serif)}
+.cy-next .cy-nexti{flex:none; font-size:26px; animation:cy-nudge 1.2s ease-in-out infinite}
+@keyframes cy-nudge{50%{transform:translateX(-5px)}}
+.cy-next .cy-nextt{flex:1; min-width:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.cy-next i{flex:none; font-style:normal; font-size:20px; width:38px; height:38px; display:grid; place-items:center; border-radius:12px; background:#eef6ff}
+.cy-next.cy-pop{animation:cy-popn .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes cy-popn{from{transform:scale(.8); opacity:.2}}
+.cy-gan .cy-next{min-height:68px; font-size:19px}
+.cy-gan .cy-next i{width:52px; height:52px; font-size:26px}
+.cy-gan .cy-gh span{display:none}
+@media (max-width:520px){ .cy-gh span{display:none} .cy-next{font-size:14px; padding:6px 8px; max-width:calc(100% - 64px)} .cy-orders span{display:none} }
+
+/* כרטיסי בנייה עם ציור */
+.cy-prev{display:block; width:100%; height:100%}
+.cy-bic{position:relative; width:110px; height:84px; display:grid; place-items:center; font-size:38px; line-height:1.1}
+.cy-cards.deco .cy-bic{width:74px; height:64px}
+.cy-lockic{position:absolute; top:0; right:0; font-size:22px; z-index:1}
+.cy-bcard .cy-makes{font-size:16px; letter-spacing:1px}
+.cy-h3first{margin-top:2px!important}
+.cy-prevbig{width:140px; height:120px; margin:0 auto}
+.cy-row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+/* זריעה */
+.cy-crops{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px}
+.cy-crop{display:flex; flex-direction:column; align-items:center; gap:2px; border:0; border-radius:18px; background:#fff; padding:10px 6px; cursor:pointer; min-height:110px; box-shadow:0 4px 0 rgba(43,24,56,.12)}
+.cy-crop:active{transform:translateY(2px)}
+.cy-cic{font-size:40px; line-height:1.1}
+.cy-crop b{font-family:var(--display,'Fredoka',sans-serif); font-size:16px}
+.cy-crop small{font-weight:700; font-size:13px; color:var(--ink2)}
+.cy-crop em{font-style:normal; font-size:13px; font-weight:700}
+.cy-crop.lock{background:#ece7f1; color:var(--ink2)} .cy-crop.lock .cy-cic{filter:grayscale(1); opacity:.6}
+.cy-gan .cy-crop{min-height:128px} .cy-gan .cy-cic{font-size:54px}
+.cy-grow{position:relative; height:34px; border-radius:17px; background:#ece7f1; overflow:hidden}
+.cy-grow i{position:absolute; inset:0 0 0 auto; background:linear-gradient(90deg,#a8f0c6,#3ddc84); transition:width 1s linear}
+.cy-grow span{position:relative; z-index:1; display:block; text-align:center; font:700 17px/34px var(--display,'Fredoka',sans-serif)}
+.cy-landc{display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; padding:6px 0 10px}
+.cy-landart{font-size:54px; letter-spacing:6px}
+.cy-landc p{margin:0; font-size:17px}
 
 /* מה שצריך לגעת בו עכשיו */
 .cy .cy-blink:not(g){animation:cy-pulse 1.1s ease-in-out infinite; position:relative; z-index:2}
@@ -101,21 +188,27 @@
 
 /* ---------- מטרות, פעולות ---------- */
 .cy-goals[hidden]{display:none}
-.cy-goals{position:absolute; top:10px; right:10px; width:min(310px,calc(100% - 20px)); background:rgba(255,255,255,.9); border-radius:18px; padding:8px 10px 6px;
+.cy-goals{position:absolute; top:10px; right:10px; width:min(340px,calc(100% - 20px)); background:rgba(255,255,255,.9); border-radius:18px; padding:8px 10px 6px;
   box-shadow:0 4px 0 rgba(43,24,56,.12),0 8px 20px rgba(43,24,56,.1); z-index:3}
-.cy-gh{font:700 15px/1.2 var(--display,'Fredoka',sans-serif); margin-bottom:4px}
+.cy-gh{display:flex; align-items:center; gap:8px; width:100%; border:0; background:none; padding:0; min-height:40px; cursor:pointer; font:700 15px/1.2 var(--display,'Fredoka',sans-serif); text-align:start}
+.cy-gh span{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.cy-gh i{font-style:normal; color:var(--ink2)}
+.cy-tj{display:inline-flex; align-items:center; gap:3px; background:#f4eefa; border-radius:10px; padding:3px 7px; font-size:14px}
+.cy-tj.sleep{background:var(--ink); color:#fff}
+.cy-glist{padding-top:2px}
+.cy-tjobs{margin:6px 0 2px; padding-top:6px; border-top:2px dashed #eee4f2; font-size:13px; line-height:1.5; color:var(--ink2)}
 .cy-goal{display:flex; align-items:center; gap:8px; width:100%; min-height:30px; border:0; background:none; padding:2px 0; text-align:start; font-size:14px; cursor:pointer}
 .cy-goal i{flex:none; width:24px; height:24px; border-radius:8px; display:grid; place-items:center; font-style:normal; background:#f1ecf6; font-size:14px}
 .cy-goal span{flex:1}
 .cy-goal small{flex:none; font-weight:700; color:var(--ink2)}
 .cy-goal.done{color:var(--ink2); text-decoration:line-through}
 .cy-goal.done i{background:var(--green); color:#fff; font-weight:900}
-.cy-gan .cy-goals{width:auto; display:flex; align-items:center; gap:6px; padding:6px 8px}
-.cy-gan .cy-gh{display:none}
+.cy-goals:not(.open){width:auto; padding:2px 10px}
+.cy-gan .cy-goals.open .cy-glist{display:flex; gap:6px}
+.cy-gan .cy-gh{min-height:60px; font-size:20px}
 .cy-gan .cy-goal{width:auto; min-height:56px; padding:0}
 .cy-gan .cy-goal span,.cy-gan .cy-goal small{display:none}
 .cy-gan .cy-goal i{width:52px; height:52px; font-size:28px; border-radius:14px}
-@media (max-height:620px){ .cy-goals:not(.open) .cy-goal{display:none} .cy-goals:not(.open){width:auto} }
 .cy-actions{position:absolute; bottom:10px; left:10px; right:10px; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; pointer-events:none; z-index:3}
 .cy-actions > *{pointer-events:auto}
 .cy-orders{background:linear-gradient(#ffe27a,#ffc928); box-shadow:0 5px 0 var(--gold2); font-size:19px; padding:8px 16px}
@@ -433,6 +526,32 @@
 .cy-pattern{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:auto 0; font-size:46px}
 .cy-slot{display:inline-grid; place-items:center; width:64px; height:64px; border-radius:16px; border:4px dashed var(--gold2); font:700 34px/1 var(--display,'Fredoka',sans-serif); color:var(--gold2)}
 .cy-slot.ok{border-style:solid; border-color:var(--green)}
+
+/* 🧮 שאלה מילולית (נקראת בקול) */
+.cy-q.cy-wq{font:600 21px/1.45 var(--body,'Rubik',sans-serif); text-align:start; flex-wrap:nowrap; max-width:640px; padding:12px 14px 12px 18px}
+.cy-q.cy-wq span{flex:1}
+.cy-q.cy-wq .cy-ear{flex:none}
+@media (max-width:420px){ .cy-q.cy-wq{font-size:18px} }
+/* חיבור וחיסור בתמונות (גן) */
+.cy-addrow{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin:auto 0; font-size:40px; position:relative}
+.cy-addrow b{font:700 48px/1 var(--display,'Fredoka',sans-serif); color:var(--purple2)}
+.cy-addp{display:inline-flex; flex-wrap:wrap; gap:4px; max-width:250px; justify-content:center}
+.cy-addp i{font-style:normal}
+.cy-addp i.gone{opacity:.18; filter:grayscale(1); animation:cy-gone 1.4s ease}
+@keyframes cy-gone{0%{opacity:1; filter:none} 60%{opacity:1; transform:translateY(-10px)} 100%{opacity:.18}}
+.cy-bird2{font-size:44px; animation:cy-float 1.6s ease-in-out infinite}
+.cy-bignum{font:700 64px/1 var(--display,'Fredoka',sans-serif)}
+.cy-flowers.rows{display:grid; grid-template-columns:repeat(5,auto); justify-content:center; gap:2px 10px; letter-spacing:0; font-size:40px}
+/* 💧 השקיה */
+.cy-g-water{background:linear-gradient(180deg,#bfe8ff,#e7f7ff 55%,#e9f9df)}
+.cy-wt{display:flex; flex-direction:column; flex:1; min-height:0; gap:12px; align-items:center}
+.cy-drops{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; font-size:40px; max-width:360px}
+.cy-sprout{margin:auto 0; width:140px; height:110px; border-radius:0 0 60px 60px; background:linear-gradient(#a9744a,#7d5230); display:grid; place-items:end center; box-shadow:0 6px 0 #5e3c22}
+.cy-sprout span{font-size:56px; transform-origin:50% 100%; transform:translateY(-40px) scale(.7); transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.cy-sprout.up span{transform:translateY(-62px) scale(1.25)}
+.cy-wdrops .cy-choice{background:linear-gradient(#e6f4ff,#cfe8ff)}
+.cy-drop{font-size:22px; line-height:1}
+.cy-gan .cy-drops{font-size:48px}
 
 /* גן: הכול גדול יותר */
 .cy-gan .cy-choice{min-width:110px; min-height:100px; font-size:44px}
