@@ -560,3 +560,40 @@
 
 @media (max-height:700px){ .cy-sw-line{padding-top:76px} .cy-bk-scene{min-height:200px} .cy-oven{height:150px; width:116px} .cy-q{font-size:26px} .cy-eq{font-size:34px} }
 @media (prefers-reduced-motion:reduce){ .cy *{animation-duration:.01ms!important; animation-iteration-count:1!important} .cy-belt-track{animation-duration:40s!important; animation-iteration-count:infinite!important} .cy-faller{animation-duration:14s!important} }
+
+/* ---------- 📖 ספרייה: הבנת הנקרא (כיתה ב׳ ומעלה) – רגוע, גדול, בלי שעון ---------- */
+.cy-rd{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; display:flex; flex-direction:column; gap:12px; width:100%; max-width:700px; margin:0 auto; padding:2px 2px 8px; user-select:text; -webkit-user-select:text}
+.cy-rnote{background:#fffdf5; border-radius:20px; padding:16px 20px 18px; box-shadow:0 5px 0 rgba(43,24,56,.12),0 0 0 2px #f1e6c8 inset; position:relative}
+.cy-rnote::before{content:'📖'; position:absolute; top:-12px; inset-inline-start:14px; font-size:22px}
+.cy-rtext{margin:0; font:500 26px/1.75 var(--body,'Rubik','Noto Sans Hebrew',sans-serif); color:var(--ink); text-align:start; word-spacing:.06em}
+.cy-rs{border-radius:8px; padding:1px 2px; transition:background .3s; -webkit-box-decoration-break:clone; box-decoration-break:clone}
+.cy-rs.hl{background:#fff09a; box-shadow:0 0 0 2px #ffd34a}
+.cy-rs.ok{background:#d8f8e6; box-shadow:none}
+.cy-rq{display:flex; align-items:center; gap:10px; background:#f1e9ff; border-radius:18px; padding:10px 14px; font:700 22px/1.45 var(--body,'Rubik',sans-serif); color:var(--purple2)}
+.cy-rq.ok{background:#d8f8e6; color:#0d3b22}
+.cy-rqi{flex:none; font-size:22px}
+.cy-rqt{flex:1}
+.cy-rq .cy-ear{flex:none; width:48px; min-height:48px; font-size:22px}
+.cy-rhint{margin:-4px 4px 0; font-size:17px; font-weight:600; color:#8a5a00}
+.cy-rd > .cy-rchoices{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px; padding-top:0}
+.cy-rd > :first-child{margin-top:auto} .cy-rd > :last-child{margin-bottom:auto}   /* מרוכז כשיש מקום, גולל בלי לחתוך כשאין */
+.cy-rchoices .cy-choice{min-width:0; min-height:60px; font:600 20px/1.35 var(--body,'Rubik',sans-serif)!important; flex-direction:row; justify-content:flex-start; text-align:start; white-space:normal; padding:10px 16px; border-radius:16px}
+.cy-rchoices .cy-choice.wrong{opacity:.45; text-decoration:line-through; text-decoration-thickness:2px}
+@media (max-width:560px){
+  .cy-rd > .cy-rchoices{grid-template-columns:1fr}
+  .cy-rtext{font-size:22px; line-height:1.7}
+  .cy-rnote{padding:14px 14px 14px}
+  .cy-rq{font-size:19px; padding:8px 12px}
+  .cy-rchoices .cy-choice{font-size:18px!important; min-height:54px; padding:8px 14px}
+}
+@media (max-height:700px){ .cy-rtext{font-size:22px; line-height:1.65} .cy-rchoices .cy-choice{min-height:50px} }
+
+/* ---------- 📝 פתק הזמנה (כיתה ב׳ ומעלה): קוראים מה התושב צריך ---------- */
+.cy-obody p.cy-note,.cy-hcard p.cy-note,.cy-note{margin:4px 0 6px; background:#fffbe6; border-radius:12px; border-inline-start:5px solid var(--gold); padding:8px 12px; font:500 18px/1.6 var(--body,'Rubik','Noto Sans Hebrew',sans-serif); color:var(--ink); user-select:text; -webkit-user-select:text}
+.cy-orw{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.cy-peek{min-width:44px; min-height:44px; padding:0 8px; font-size:20px; background:#eef6ff; margin-inline-start:auto}
+.cy-peek.on{background:#ffe9a8}
+.cy-peekbox{margin-bottom:4px}
+.cy-intro .cy-ear-in{width:48px; min-height:48px; font-size:22px; vertical-align:middle; margin-inline-start:6px}
+@media (max-width:420px){ .cy-obody p.cy-note,.cy-note{font-size:17px} }
+@media (max-height:660px){ .cy-rtext{font-size:20px; line-height:1.6} .cy-rnote{padding:10px 12px} .cy-rq{font-size:18px} }
