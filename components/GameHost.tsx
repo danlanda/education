@@ -34,7 +34,7 @@ export default function GameHost({ childId }: { childId: string }) {
     const cloud = !(DEMO || childId === 'demo' || ganDemo);
     const store = cloud ? supabaseStore(sb(), childId) : demoStore();
     const opts = {
-      onExit: () => router.push('/admin'),   // 👨‍👩‍👧 אזור ההורים – בלי קוד
+      onExit: () => { try { sessionStorage.setItem('adminFromGame', '1'); sessionStorage.removeItem('adminUnlocked'); } catch {} router.push('/admin'); },   // 👨‍👩‍👧 אזור ההורים – דרך מסך קוד ההורים (ברירת מחדל 1234)
       onSwitch: () => { try { sessionStorage.removeItem(PLAYING_KEY); } catch {} router.push('/'); },   // 🔄 החלפת שחקן → "מי משחק עכשיו?"
       energy: energyHost(childId, cloud),   // ⚡ דקות שימוש
     };

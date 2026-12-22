@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { speakNumbers } from '@/lib/game/hebnum.js';
 
 /* 🔊 הקראה בקול טבעי של מספר סיפורים (במקום הקול הרובוטי של המכשיר).
    GET /api/tts?t=<שורה מהסיפור>&n=<שם הילד>  →  קובץ שמע (mp3).
@@ -81,7 +82,7 @@ function allowedLines() {
 }
 
 /* ניקוי לפני ההקראה: בלי אימוג'י, שם הילד במקום {name} */
-const clean = (line: string, name: string) => line.replace(/\{name\}/g, name).replace(/[\p{Extended_Pictographic}‍️]/gu, '').replace(/\s+/g, ' ').trim();
+const clean = (line: string, name: string, nm = false) => (nm ? speakNumbers(line) : line).replace(/\{name\}/g, name).replace(/[\p{Extended_Pictographic}‍️]/gu, '').replace(/\s+/g, ' ').trim();
 const esc = (s: string) => s.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c] as string));
 
 /* 🇬🇧 אנגלית: קול אנגלי טבעי, לאט וברור (slow = עוד יותר לאט, לכפתור 🐢). מקריא רק מילים ושאלות מתרגולי האנגלית */
@@ -248,7 +249,7 @@ export async function GET(req: Request) {
     // השוואת קולות: ?v=he-IL-… (רק קולות עבריים של Google)
     const v = (u.searchParams.get('v') || '').match(/^he-IL-[A-Za-z0-9-]{2,40}$/)?.[0] || '';
     const cast = (u.searchParams.get('vo') || '').match(/^[a-z]{2,8}$/)?.[0] || '';
-    const audio = await speak(clean(line, name), provider() === 'google' ? v : '', cast);
+    const audio = await speak(clean(line, name, u.searchParams.get('nm') === '1'), provider() === 'google' ? v : '', cast);
     return new NextResponse(audio, { headers: { 'Content-Type': provider() === 'mock' ? 'audio/wav' : 'audio/mpeg', 'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable' } });
   } catch (e) {
     console.error('tts', e);

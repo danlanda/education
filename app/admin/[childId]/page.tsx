@@ -749,6 +749,8 @@ function Settings({ child, settings, setSettings }: { child: Row; settings: Row;
         <p className="a-help">{G("כשמשהו מחכה לכם (אישור ניסוי, דף לראות, תשובה למכתב, פרס שקנה) – תזכורת עדינה לטלפון שלכם: בערב, או קצת לפני הזמן שקבעתם שהוא משחק. לכל היותר אחת ביום, ועד 3 פעמים על כל דבר. בקשת עזרה – תזכורת אחרי 20 דקות.")}</p>
         <label className="a-label"><input type="checkbox" checked={!!s.nikud} onChange={e => setS({ ...s, nikud: e.target.checked, nikudBy: 'parent' })} /> ניקוד בכל המשחק</label>
         <div className="a-help" style={{ marginTop: -4 }}>{s.nikudBy === 'parent' ? 'בחרתם בעצמכם – השאלון לא ישנה את זה.' : 'נקבע לפי הכיתה ורמת הקריאה (עד כיתה ב׳ – עם ניקוד). אפשר לשנות כאן.'}</div>
+        <label className="a-label">🔒 קוד הורים (לכניסה לאזור ההורים מתוך המשחק)</label><input className="a-input" value={s.pin ?? '1234'} onChange={e => setS({ ...s, pin: e.target.value.replace(/\D/g, '').slice(0, 8) })} inputMode="numeric" dir="ltr" style={{ maxWidth: 160 }} />
+        <div className="a-help">ברירת המחדל: 1234.</div>
       </div>
       <details className="a-more"><summary>🛠️ הגדרות מתקדמות</summary>
       <div className="a-card"><h2>📞 גלגל הצלה</h2>
