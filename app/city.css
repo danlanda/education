@@ -597,3 +597,5 @@
 .cy-intro .cy-ear-in{width:48px; min-height:48px; font-size:22px; vertical-align:middle; margin-inline-start:6px}
 @media (max-width:420px){ .cy-obody p.cy-note,.cy-note{font-size:17px} }
 @media (max-height:660px){ .cy-rtext{font-size:20px; line-height:1.6} .cy-rnote{padding:10px 12px} .cy-rq{font-size:18px} }
+/* ❓ סיור "מה זה מה" בעיר */
+.cy-help{flex:none; width:var(--tap); padding:0; font-size:22px; font-weight:900; background:linear-gradient(#fff,#e9e2ff); color:#5a3fb0; box-shadow:0 4px 0 #b9a8f0}
