@@ -2707,3 +2707,5 @@ div.hs{cursor:default}
 #tabbar .tab span{text-align:center;line-height:1.1}
 @media (max-width:600px){#topbar .player{flex:none!important}}
 @media (max-width:420px){.kg .hubbtn{padding:0 6px;gap:3px}.kg .hubbtn .hb-l{font-size:12px}}
+/* בבית הכללי יש כבר ⚙️ משלו – כפתור ההורים הצף לא מסתיר אותו */
+.kg:has(.hub) .pdoor{display:none}
