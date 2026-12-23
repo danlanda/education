@@ -65,6 +65,10 @@ h1,h2,h3{margin:0 0 12px}
 @media (max-width:520px){.ab .btn{position:relative}.ab .btn small.free{position:absolute;top:-11px;inset-inline-end:8px;font-size:12px;line-height:18px;padding:0 8px}}
 .btn small.cost{display:inline-flex;align-items:center;gap:3px}
 .pulse{animation:pulse 1.8s ease-in-out infinite}
+/* כפתור שמזמין ללחוץ: זוהר במקום להתנפח – הכפתור לא זז, אז אפשר תמיד ללחוץ עליו (גם בכלי בדיקה) */
+.btn.pulse,button.pulse{animation:btnGlow 1.8s ease-in-out infinite}
+@keyframes btnGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12) drop-shadow(0 0 10px rgba(255,201,40,.85))}}
+@media (prefers-reduced-motion:reduce){.btn.pulse,button.pulse{animation:none}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px}
 

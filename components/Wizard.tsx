@@ -10,7 +10,8 @@ import { authErrorHe } from '@/lib/authErrors';
 import { gAdult } from '@/lib/gender.js';
 import GoogleButton from '@/components/GoogleButton';
 import { nikudDefault } from '@/lib/game/diagnose.js';
-import { LADDER_REWARDS } from '@/lib/game/rewards.js';
+import { ladderFor } from '@/lib/game/rewards.js';
+import { maleHe } from '@/lib/male.js';
 
 /* הרשמה בארבעה שלבים (אותם ארבעה בפס ההתקדמות; בדף הנחיתה – שלושה צעדים, חשבון וטלפון בצעד אחד):
    1. על הילד – ההורה לבד: פרטים בסיסיים (שם, בן/בת, כיתה, מי עוזר) + "התמונה של הילד" (שאלון לפי הגיל, אפשר "אמשיך אחר כך").
@@ -247,8 +248,8 @@ export default function Wizard({ withAccount, resume }: { withAccount: boolean; 
             <div><span>🎁</span><b>{G('מחליף בפרס')}</b><small>שאתם קבעתם</small></div>
           </div>
           <label className="a-label">לדוגמה – כמה כרטיסים עולה כל פרס:</label>
-          <div className="w-ladder">{LADDER_REWARDS.filter(r => ['story', 'board', 'icecream', 'movie'].includes(r.id)).map(r =>
-            <div key={r.id}><span>{r.e}</span><b>{unNikud(r.title)}</b><i>{r.price} 🎟️</i></div>)}</div>
+          <div className="w-ladder">{ladderFor(d.grade).filter(r => ['story', 'board', 'icecream', 'movie', 'pickmovie', 'late', 'friends', 'funday'].includes(r.id)).map(r =>
+            <div key={r.id}><span>{r.e}</span><b>{maleHe(r.title)}</b><i>{r.price} 🎟️</i></div>)}</div>
           <div className="w-deal">🤝 <span><b>את הרשימה האמיתית סוגרים ביחד</b> – {he} ואתם, בכניסה הראשונה למשחק. כל פרס עובר דרככם, ואפשר לשנות מתי שרוצים.</span></div>
           <div className="w-nav"><button className="a-btn light" onClick={back}>→ חזרה</button><button className="a-btn gold" onClick={next}>הבנתי, לשאלון ←</button></div>
         </>}

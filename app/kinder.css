@@ -419,3 +419,7 @@
 @media (max-width:620px){.kd-track{grid-template-columns:repeat(6,46px)}.kd-sq{width:46px;height:46px;font-size:24px}.kd-sq.me b{font-size:30px}}
 
 .k-unlock-par{justify-self:center;border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:8px 16px;border-radius:999px;cursor:pointer}
+/* כפתורי הפתיחה של הגן: זוהר במקום להתנפח – הכפתור לא זז, אז אפשר תמיד ללחוץ עליו (גם בכלי בדיקה) */
+.k-unlock-btn,.kd-play{animation:kdglow 1.5s ease-in-out infinite}
+@keyframes kdglow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12) drop-shadow(0 0 14px rgba(255,201,40,.9))}}
+@media (prefers-reduced-motion:reduce){.k-unlock-btn,.kd-play{animation:none}}
