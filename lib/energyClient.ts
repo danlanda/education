@@ -63,7 +63,12 @@ function demoMeter(childId: string, tier: Tier, secs: number, ref: string): Chec
 }
 
 const post = (body: Row) => fetch('/api/energy', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json().catch(() => ({})));
-const getJ = (q: string) => fetch('/api/energy' + q, { cache: 'no-store', signal: AbortSignal.timeout(5000) }).then(r => r.json().catch(() => ({})));
+// AbortSignal.timeout לא קיים בספארי ישן (אייפד) – גרסה שעובדת בכל מקום
+const timeoutSignal = (ms: number): AbortSignal | undefined => {
+  try { if (typeof AbortSignal !== 'undefined' && typeof (AbortSignal as any).timeout === 'function') return (AbortSignal as any).timeout(ms); } catch {}
+  try { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; } catch { return undefined; }
+};
+const getJ = (q: string) => fetch('/api/energy' + q, { cache: 'no-store', signal: timeoutSignal(5000) }).then(r => r.json().catch(() => ({})));
 
 /** המכשיר של הילד: אפשר להתחיל לשחק? (שגיאה/איטיות → כן. לעולם לא נועלים בגלל תקלה) */
 export async function canPlayToday(childId: string, cloud: boolean): Promise<Check> {
