@@ -1625,6 +1625,8 @@ textarea{min-height:150px;resize:vertical;line-height:1.6;background-image:repea
 
 /* ✖️ לוח הכפל */
 .station.st-times{--sc:#ff9f43}
+.station.st-tricks{--sc:#a06bff}
+.station.st-logic{--sc:#2ec4b6}
 .st-x{font-size:44px;line-height:1}
 .tdots{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0;color:#7a4cff;font-size:20px;letter-spacing:3px;line-height:1.1}
 .tgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:340px;margin:0 auto 12px}
