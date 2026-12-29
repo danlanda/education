@@ -215,3 +215,9 @@ svg.ch-pcs.w, svg.ch-pcs.b{padding:0 !important; background:none !important; box
 .ch-ra.ok{background:linear-gradient(#7be08f,#3fb85a);color:#fff;box-shadow:0 4px 0 #2a8a40}
 .ch-ra.no{background:#ffd9d9;color:#a33;opacity:.75}
 @media (max-width:520px){.ch-rtext p{font-size:18px;line-height:1.7}.ch-ra{font-size:17px}}
+/* 📖 קטעי קריאה */
+.ch-cards .ch-cread{grid-column:1 / -1; min-height:86px; flex-direction:row; gap:12px; background:linear-gradient(180deg,#fff4d6,#ffe39a)}
+.ch-cards .ch-cread .ch-ce{font-size:34px}
+.ch-cards .ch-cread.done{opacity:.75}
+.ch-rdb{position:absolute; top:-6px; right:-6px; width:28px; height:28px; border-radius:50%; background:#fff4d6; display:grid; place-items:center; font-size:15px; box-shadow:0 2px 0 rgba(43,24,56,.2)}
+
